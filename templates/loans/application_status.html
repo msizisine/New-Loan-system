@@ -1,0 +1,264 @@
+{% extends 'lesedi_base.html' %}
+{% load static %}
+
+{% block title %}Application Status - Lesedi Cash Advances{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <!-- Header -->
+            <div class="text-center mb-4">
+                <h1 class="display-5">
+                    <i class="fas fa-search me-3"></i>
+                    Application Status
+                </h1>
+                <p class="lead text-muted">
+                    Application Number: <strong>{{ application.account_number }}</strong>
+                </p>
+            </div>
+
+            <!-- Status Card -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Application Details
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <strong>Applicant:</strong><br>
+                            {{ application.full_name }}
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Loan Amount:</strong><br>
+                            R {{ application.required_loan|floatformat:2 }}
+                        </div>
+                    </div>
+                    <hr>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <strong>Loan Period:</strong><br>
+                            {{ application.Loan_period }} months
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Status:</strong><br>
+                            {% if application.loan_approval == 'Pending' %}
+                                <span class="badge bg-warning">
+                                    <i class="fas fa-clock me-1"></i>{{ application.loan_approval }}
+                                </span>
+                            {% elif application.loan_approval == 'Approved' %}
+                                <span class="badge bg-success">
+                                    <i class="fas fa-check me-1"></i>{{ application.loan_approval }}
+                                </span>
+                            {% elif application.loan_approval == 'Rejected' %}
+                                <span class="badge bg-danger">
+                                    <i class="fas fa-times me-1"></i>{{ application.loan_approval }}
+                                </span>
+                            {% else %}
+                                <span class="badge bg-info">
+                                    <i class="fas fa-spinner me-1"></i>{{ application.loan_approval }}
+                                </span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <hr>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <strong>Submitted Date:</strong><br>
+                            {{ application.created_at|date:"d F Y" }}
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Last Updated:</strong><br>
+                            {{ application.created_at|date:"d F Y" }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Affordability Analysis -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-line me-2"></i>
+                        Affordability Analysis
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="text-center">
+                                <h4 class="text-primary">{{ affordability_score }}/100</h4>
+                                <small class="text-muted">Affordability Score</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-center">
+                                <h4 class="text-success">R {{ total_expenses|floatformat:2 }}</h4>
+                                <small class="text-muted">Total Expenses</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-center">
+                                <h4 class="text-info">R {{ net_disposable_income|floatformat:2 }}</h4>
+                                <small class="text-muted">Disposable Income</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-center">
+                                <h4 class="{% if affordability_ratio <= 60 %}text-success{% else %}text-danger{% endif %}">
+                                    {{ affordability_ratio|floatformat:1 }}%
+                                </h4>
+                                <small class="text-muted">Expense Ratio</small>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Affordability Status -->
+                    <div class="mt-3">
+                        {% if is_affordable %}
+                            <div class="alert alert-success">
+                                <i class="fas fa-check-circle me-2"></i>
+                                <strong>Application meets affordability requirements.</strong> Your loan application is financially viable according to NCR guidelines.
+                            </div>
+                        {% else %}
+                            <div class="alert alert-warning">
+                                <i class="fas fa-exclamation-triangle me-2"></i>
+                                <strong>Application may not meet affordability requirements.</strong> Please review your financial information.
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Document Status -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-file-alt me-2"></i>
+                        FICA Documents Status
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="text-center">
+                                {% if application.support_doc %}
+                                    <i class="fas fa-check-circle fa-2x text-success"></i>
+                                    <p class="mb-0 mt-2"><strong>ID Document</strong></p>
+                                    <small class="text-success">Uploaded</small>
+                                {% else %}
+                                    <i class="fas fa-times-circle fa-2x text-muted"></i>
+                                    <p class="mb-0 mt-2"><strong>ID Document</strong></p>
+                                    <small class="text-muted">Not Uploaded</small>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-center">
+                                {% if application.support_doc1 %}
+                                    <i class="fas fa-check-circle fa-2x text-success"></i>
+                                    <p class="mb-0 mt-2"><strong>Proof of Residence</strong></p>
+                                    <small class="text-success">Uploaded</small>
+                                {% else %}
+                                    <i class="fas fa-times-circle fa-2x text-muted"></i>
+                                    <p class="mb-0 mt-2"><strong>Proof of Residence</strong></p>
+                                    <small class="text-muted">Not Uploaded</small>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-center">
+                                {% if application.support_doc2 %}
+                                    <i class="fas fa-check-circle fa-2x text-success"></i>
+                                    <p class="mb-0 mt-2"><strong>Recent Payslips</strong></p>
+                                    <small class="text-success">Uploaded</small>
+                                {% else %}
+                                    <i class="fas fa-times-circle fa-2x text-muted"></i>
+                                    <p class="mb-0 mt-2"><strong>Recent Payslips</strong></p>
+                                    <small class="text-muted">Not Uploaded</small>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-center">
+                                {% if application.support_doc3 %}
+                                    <i class="fas fa-check-circle fa-2x text-success"></i>
+                                    <p class="mb-0 mt-2"><strong>Bank Statements</strong></p>
+                                    <small class="text-success">Uploaded</small>
+                                {% else %}
+                                    <i class="fas fa-times-circle fa-2x text-muted"></i>
+                                    <p class="mb-0 mt-2"><strong>Bank Statements</strong></p>
+                                    <small class="text-muted">Not Uploaded</small>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    {% if has_all_documents %}
+                        <div class="alert alert-success mt-3">
+                            <i class="fas fa-check-circle me-2"></i>
+                            <strong>All FICA documents have been uploaded.</strong> Your application is complete.
+                        </div>
+                    {% else %}
+                        <div class="alert alert-warning mt-3">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            <strong>Some FICA documents are missing.</strong> Please upload all required documents to complete your application.
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Contact Information -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-phone me-2"></i>
+                        Need Help?
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <strong>Call us:</strong><br>
+                            <i class="fas fa-phone me-2"></i>0800 123 456
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Email us:</strong><br>
+                            <i class="fas fa-envelope me-2"></i>support@sa-lending.co.za
+                        </div>
+                    </div>
+                    <hr>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <strong>WhatsApp:</strong><br>
+                            <i class="fab fa-whatsapp me-2"></i>+27 83 123 4567
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Office Hours:</strong><br>
+                            <i class="fas fa-clock me-2"></i>Mon-Fri: 8am-5pm
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="text-center">
+                {% if not has_all_documents %}
+                    <a href="{% url 'loans_online:document_upload' application.account_number %}" class="btn btn-primary btn-lg me-3">
+                        <i class="fas fa-upload me-2"></i>
+                        Upload Documents
+                    </a>
+                {% endif %}
+                
+                <a href="{% url 'loans_online:loan_application' %}" class="btn btn-outline-secondary btn-lg">
+                    <i class="fas fa-plus me-2"></i>
+                    New Application
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

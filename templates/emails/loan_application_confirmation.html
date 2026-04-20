@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Loan Application Confirmation - Lesedi Cash</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .header {
+            background: #0056b3;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            border-radius: 5px 5px 0 0;
+        }
+        .content {
+            background: white;
+            padding: 30px;
+            border: 1px solid #ddd;
+            border-radius: 0 0 5px 5px;
+        }
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        .highlight {
+            background: #f8f9fa;
+            padding: 15px;
+            border-left: 4px solid #0056b3;
+            margin: 20px 0;
+        }
+        .btn {
+            display: inline-block;
+            padding: 12px 24px;
+            background: #0056b3;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo">Lesedi Cash</div>
+        <h1>Loan Application Received</h1>
+    </div>
+    
+    <div class="content">
+        <p>Dear {{ full_name }},</p>
+        
+        <p>Thank you for choosing Lesedi Cash for your financial needs! We have successfully received your loan application.</p>
+        
+        <div class="highlight">
+            <h3>Application Details</h3>
+            <p><strong>Application Number:</strong> {{ application_number }}</p>
+            <p><strong>Loan Amount Requested:</strong> R {{ loan_amount|floatformat:2 }}</p>
+            <p><strong>Loan Period:</strong> {{ loan_period }} months</p>
+            <p><strong>Status:</strong> Pending Review</p>
+        </div>
+        
+        <h3>What Happens Next?</h3>
+        <ul>
+            <li>Our team will review your application within 24 hours</li>
+            <li>We'll verify your documents and affordability assessment</li>
+            <li>You'll receive an SMS and email with our decision</li>
+            <li>If approved, funds will be disbursed within 24 hours</li>
+        </ul>
+        
+        <h3>Important Information</h3>
+        <ul>
+            <li>Keep your phone available - we may contact you for additional information</li>
+            <li>Save your application number: <strong>{{ application_number }}</strong></li>
+            <li>You can check your application status anytime using the link below</li>
+        </ul>
+        
+        {% if status_url %}
+        <p style="text-align: center;">
+            <a href="{{ status_url }}" class="btn">Check Application Status</a>
+        </p>
+        {% endif %}
+        
+        <h3>Contact Information</h3>
+        <p>If you have any questions or need to provide additional information, please contact us:</p>
+        <ul>
+            <li>Phone: 078-735-8888</li>
+            <li>Email: info@lesedicash.co.za</li>
+            <li>Website: www.lesedicash.co.za</li>
+        </ul>
+        
+        <p>We appreciate your trust in Lesedi Cash and look forward to assisting you with your financial needs.</p>
+        
+        <p>Best regards,<br>
+        The Lesedi Cash Team</p>
+    </div>
+    
+    <div class="footer">
+        <p>© 2024 Lesedi Cash Advances. All rights reserved. | NCR Compliant | Registered Financial Services Provider</p>
+        <p>This is an automated message. Please do not reply to this email.</p>
+    </div>
+</body>
+</html>

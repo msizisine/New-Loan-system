@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container">
+    <h1>Test Template</h1>
+    <p>Testing the problematic syntax:</p>
+    <p>R{{ (transactions|last).balance_after|floatformat:2 }}</p>
+</div>
+{% endblock %}

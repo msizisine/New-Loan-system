@@ -1,0 +1,164 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}CSV Upload - Lesedi Cash{% endblock %}
+
+{% block extra_css %}
+<style>
+.upload-area {
+    border: 2px dashed #007bff;
+    border-radius: 10px;
+    padding: 3rem;
+    text-align: center;
+    background: #f8f9fa;
+    margin-bottom: 2rem;
+}
+.upload-icon {
+    font-size: 3rem;
+    color: #007bff;
+    margin-bottom: 1rem;
+}
+.csv-format {
+    background: #e9ecef;
+    padding: 1rem;
+    border-radius: 5px;
+    margin-top: 1rem;
+}
+.format-example {
+    font-family: 'Courier New', monospace;
+    font-size: 0.9rem;
+    background: #f8f9fa;
+    padding: 0.5rem;
+    border-radius: 3px;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-12">
+            <div class="repayment-form">
+                <!-- Header -->
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h1><i class="fas fa-file-csv"></i> CSV Upload</h1>
+                    <a href="{% url 'payments:dashboard' %}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Back to Dashboard
+                    </a>
+                </div>
+                
+                <!-- Upload Area -->
+                <div class="upload-area">
+                    <div class="upload-icon">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                    </div>
+                    <h3>Upload Repayment CSV File</h3>
+                    <p class="text-muted">Select a CSV file containing repayment data to process in bulk.</p>
+                    
+                    <form method="post" enctype="multipart/form-data" id="csvUploadForm">
+                        {% csrf_token %}
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    {{ form.source }}
+                                    <label for="{{ form.source.id_for_label }}">Repayment Source *</label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    {{ form.csv_file }}
+                                    <label for="{{ form.csv_file.id_for_label }}">CSV File *</label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="d-flex justify-content-center">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-upload"></i> Upload and Process
+                            </button>
+                            <a href="{% url 'payments:dashboard' %}" class="btn btn-secondary btn-lg">
+                                <i class="fas fa-times"></i> Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+                
+                <!-- CSV Format Information -->
+                <div class="csv-format">
+                    <h5><i class="fas fa-info-circle"></i> CSV Format Requirements</h5>
+                    <p>Your CSV file must include the following columns:</p>
+                    
+                    <div class="format-example">
+                        <strong>Required Columns:</strong><br>
+                        • <code>amount</code> - Repayment amount (decimal)<br>
+                        • <code>loan_id</code> - Loan ID (integer)<br>
+                        • <code>payment_date</code> - Payment date/time (YYYY-MM-DD HH:MM:SS)<br>
+                        
+                        <strong>Optional Columns:</strong><br>
+                        • <code>reference_number</code> - Payment reference number<br>
+                        • <code>transaction_id</code> - External transaction ID<br>
+                        • <code>payer_name</code> - Name of person making payment<br>
+                        • <code>payer_reference</code> - Payer's reference number<br>
+                        • <code>payment_method</code> - Payment method (defaults to EFT)<br>
+                    </div>
+                    
+                    <div class="format-example">
+                        <strong>Example CSV Row:</strong><br>
+                        <code>1500.00,123,2026-04-16 14:30:00,REF123456,TX789,John Doe,DOE789,EFT</code>
+                    </div>
+                </div>
+                
+                <!-- Download Template -->
+                <div class="text-center mt-4">
+                    <a href="{% url 'payments:download_csv_template' %}" class="btn btn-outline-primary">
+                        <i class="fas fa-download"></i> Download CSV Template
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const csvFileInput = document.getElementById('{{ form.csv_file.id_for_label }}');
+    const uploadForm = document.getElementById('csvUploadForm');
+    
+    // File validation
+    csvFileInput.addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (file) {
+            // Check file extension
+            if (!file.name.toLowerCase().endsWith('.csv')) {
+                alert('Please select a CSV file');
+                e.target.value = '';
+                return;
+            }
+            
+            // Check file size (10MB limit)
+            if (file.size > 10 * 1024 * 1024) {
+                alert('CSV file size cannot exceed 10MB');
+                e.target.value = '';
+                return;
+            }
+        }
+    });
+    
+    // Form submission with loading state
+    uploadForm.addEventListener('submit', function(e) {
+        const submitBtn = this.querySelector('button[type="submit"]');
+        const originalText = submitBtn.innerHTML;
+        
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+        submitBtn.disabled = true;
+        
+        // Re-enable after 5 seconds (in case of issues)
+        setTimeout(() => {
+            submitBtn.innerHTML = originalText;
+            submitBtn.disabled = false;
+        }, 5000);
+    });
+});
+</script>
+{% endblock %}

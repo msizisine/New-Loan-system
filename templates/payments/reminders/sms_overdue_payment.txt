@@ -1,0 +1,3 @@
+Lesedi Cash: URGENT - Overdue Payment
+
+Hi {{ customer_name }}, your payment of R{{ amount_due|floatformat:2 }} was due on {{ due_date }} and is {{ days_overdue }} days overdue. Loan: {{ loan_number }}. Total due: R{{ total_due|floatformat:2 }}. Pay now: {{ payment_url }}. Call {{ contact_phone }} immediately to avoid further action.

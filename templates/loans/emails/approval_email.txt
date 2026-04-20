@@ -1,0 +1,35 @@
+🎉 Lesedi Cash - Loan Application APPROVED!
+
+Dear {{ full_name }},
+
+We are pleased to inform you that your loan application #{{ application.id }} has been SUCCESSFULLY APPROVED!
+
+📋 Loan Details:
+Approved Amount: R{{ approved_amount|floatformat:2 }}
+Loan Term: {{ loan_term }} months
+Interest Rate: {{ interest_rate }} p.a.
+Monthly Payment: R{{ monthly_payment|floatformat:2 }}
+
+📄 Important Documents:
+Your loan agreement and quotation have been prepared in accordance with NCR regulations. Please review them carefully:
+
+📋 Loan Agreement: {{ agreement_url }}
+💰 Quotation: {{ quotation_url }}
+
+🏦 Next Steps:
+1. Review Documents: Carefully read your loan agreement and quotation
+2. Accept Terms: Follow the instructions in the loan agreement to accept the terms
+3. Funds Disbursement: Once accepted, funds will be disbursed to your designated account
+4. Payment Schedule: Your first payment will be due as specified in the agreement
+
+💡 Important Information:
+- NCR Compliant: This loan complies with National Credit Regulator requirements
+- No Hidden Fees: All costs are clearly disclosed in your quotation
+- Cooling-off Period: You have the right to cancel within 5 business days
+- Contact Support: Questions? Call us at {{ contact_phone }}
+
+---
+This is an automated message. Please do not reply to this email.
+
+© 2026 Lesedi Cash. All rights reserved.
+Registered Credit Provider: NCRCP1651

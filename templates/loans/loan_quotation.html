@@ -1,0 +1,288 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load loan_filters %}
+
+{% block title %}Loan Quotation - {{ title }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .quotation-container {
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 40px;
+        background: white;
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    .quotation-header {
+        text-align: center;
+        border-bottom: 2px solid #007bff;
+        padding-bottom: 20px;
+        margin-bottom: 30px;
+    }
+    .quotation-title {
+        font-size: 28px;
+        font-weight: bold;
+        color: #007bff;
+        margin-bottom: 10px;
+    }
+    .section {
+        margin-bottom: 30px;
+    }
+    .section-title {
+        font-size: 18px;
+        font-weight: bold;
+        color: #495057;
+        margin-bottom: 15px;
+        border-bottom: 1px solid #e9ecef;
+        padding-bottom: 10px;
+    }
+    .cost-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 20px;
+    }
+    .cost-table th,
+    .cost-table td {
+        border: 1px solid #dee2e6;
+        padding: 12px;
+        text-align: left;
+    }
+    .cost-table th {
+        background-color: #f8f9fa;
+        font-weight: bold;
+        width: 40%;
+    }
+    .cost-table .amount {
+        text-align: right;
+        font-weight: bold;
+    }
+    .total-row {
+        background-color: #e8f5e8;
+        font-weight: bold;
+    }
+    .footer {
+        margin-top: 40px;
+        text-align: center;
+        font-size: 12px;
+        color: #6c757d;
+        border-top: 1px solid #dee2e6;
+        padding-top: 20px;
+    }
+    .btn {
+        display: inline-block;
+        padding: 12px 24px;
+        background: #007bff;
+        color: white;
+        text-decoration: none;
+        border-radius: 4px;
+        margin: 10px 5px;
+    }
+    .btn-print {
+        background: #28a745;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="quotation-container">
+    <div class="quotation-header">
+        <div class="quotation-title">PRE-AGREEMENT STATEMENT AND QUOTATION</div>
+        <p><strong>Lesedi Cash (Pty) Ltd</strong> | NCRCP1651 | Valid for 30 days</p>
+        
+        <div class="alert alert-info" role="alert">
+            <h6><i class="fas fa-info-circle"></i> Quotation Details</h6>
+            <table class="table table-sm">
+                <tr>
+                    <th width="30%">Application ID:</th>
+                    <td><strong>#{{ application.id }}</strong></td>
+                </tr>
+                <tr>
+                    <th>Quotation Date:</th>
+                    <td>{% now "F j, Y" %}</td>
+                </tr>
+                <tr>
+                    <th>Valid Until:</th>
+                    <td>{% now "+30 days"|date:"F j, Y" %}</td>
+                </tr>
+                <tr>
+                    <th>Loan Amount:</th>
+                    <td class="amount">R {{ application.required_loan|floatformat:2 }}</td>
+                </tr>
+                <tr>
+                    <th>Loan Term:</th>
+                    <td>{{ application.Loan_period }} months</td>
+                </tr>
+                <tr>
+                    <th>Interest Rate:</th>
+                    <td>25% per annum (NCR compliant)</td>
+                </tr>
+                <tr>
+                    <th>Monthly Installment:</th>
+                    <td class="amount">R {{ application.required_loan|div:application.Loan_period|floatformat:2 }}</td>
+                </tr>
+            </table>
+        </div>
+        
+        <div class="text-center mt-3">
+            <button class="btn btn-primary" onclick="viewFullTerms()">
+                <i class="fas fa-file-contract"></i> View Full Terms & Conditions
+            </button>
+            <button class="btn btn-success" onclick="acceptQuotation()">
+                <i class="fas fa-check"></i> Accept Quotation
+            </button>
+        </div>
+    </div>
+
+    <div class="section">
+        <div class="section-title">Applicant Information</div>
+        
+        <table class="cost-table">
+            <tr>
+                <th>Name:</th>
+                <td>{{ application.title }} {{ application.first_name }} {{ application.last_name }}</td>
+            </tr>
+            <tr>
+                <th>ID Number:</th>
+                <td>{{ application.id_number }}</td>
+            </tr>
+            <tr>
+                <th>Contact:</th>
+                <td>{{ application.cellphone_number }} | {{ application.emailaddress }}</td>
+            </tr>
+            <tr>
+                <th>Application Date:</th>
+                <td>{{ application.created_at|date:"Y-m-d" }}</td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="section">
+        <div class="section-title">Loan Details</div>
+        
+        <table class="cost-table">
+            <tr>
+                <th>Requested Amount:</th>
+                <td class="amount">R {{ application.required_loan|floatformat:2 }}</td>
+            </tr>
+            <tr>
+                <th>Loan Term:</th>
+                <td>{{ application.Loan_period }} months</td>
+            </tr>
+            <tr>
+                <th>Interest Rate:</th>
+                <td>25% per annum (NCR compliant maximum for unsecured loans)</td>
+            </tr>
+            <tr>
+                <th>Monthly Installment:</th>
+                <td class="amount">R {{ application.required_loan|div:application.Loan_period|floatformat:2 }}</td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="section">
+        <div class="section-title">Cost Breakdown (NCR Compliant)</div>
+        
+        <table class="cost-table">
+            <tr>
+                <th>Fee Description</th>
+                <th>Amount</th>
+                <th>Calculation</th>
+            </tr>
+            <tr>
+                <td>Principal Amount:</td>
+                <td class="amount">R {{ application.required_loan|floatformat:2 }}</td>
+                <td>Loan amount</td>
+            </tr>
+            <tr>
+                <td>Initiation Fee:</td>
+                <td class="amount">R {{ application.required_loan|mul:0.01|floatformat:2 }}</td>
+                <td>1% of loan amount (NCR compliant)</td>
+            </tr>
+            <tr>
+                <td>Service Fee:</td>
+                <td class="amount">R {{ application.required_loan|mul:0.005|floatformat:2 }}</td>
+                <td>0.5% of loan amount (NCR compliant)</td>
+            </tr>
+            <tr>
+                <td>Total Credit Advanced:</td>
+                <td class="amount">R {{ application.required_loan|add:application.required_loan|mul:0.01|add:application.required_loan|mul:0.005|floatformat:2 }}</td>
+                <td>Principal + All Fees</td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="section">
+        <div class="section-title">Repayment Schedule</div>
+        
+        <table class="cost-table">
+            <tr>
+                <th>Payment #</th>
+                <th>Due Date</th>
+                <th>Amount</th>
+                <th>Principal</th>
+                <th>Interest</th>
+                <th>Balance</th>
+            </tr>
+            {% for month in application.Loan_period|make_list %}
+            {% with monthly_payment=application.required_loan|div:application.Loan_period %}
+            {% with total_interest=application.required_loan|mul:0.25 %}
+            {% with monthly_interest=total_interest|div:application.Loan_period %}
+            {% with monthly_principal=monthly_payment|sub:monthly_interest %}
+            {% with remaining_balance=application.required_loan|sub:monthly_principal|mul:forloop.counter %}
+            <tr>
+                <td>{{ forloop.counter }}</td>
+                <td>{% now "+30 days"|date:"F j, Y" %}</td>
+                <td class="amount">R {{ monthly_payment|floatformat:2 }}</td>
+                <td>R {{ monthly_principal|floatformat:2 }}</td>
+                <td>R {{ monthly_interest|floatformat:2 }}</td>
+                <td>R {{ remaining_balance|floatformat:2 }}</td>
+            </tr>
+            {% endwith %}{% endwith %}{% endwith %}{% endwith %}{% endwith %}
+            {% endfor %}
+            <tr class="total-row">
+                <td colspan="3"><strong>Total</strong></td>
+                <td class="amount">R {{ application.required_loan|mul:0.25|floatformat:2 }}</td>
+                <td>R {{ application.required_loan|floatformat:2 }}</td>
+                <td>R {{ application.required_loan|mul:0.25|floatformat:2 }}</td>
+                <td>R 0.00</td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="section">
+        <div class="section-title">Important Information</div>
+        
+        <ul>
+            <li><strong>NCR Compliant:</strong> This quotation complies with the National Credit Act requirements</li>
+            <li><strong>No Hidden Costs:</strong> All fees and charges are clearly disclosed</li>
+            <li><strong>Cooling-off Period:</strong> This quotation is valid for 30 days from date of issue</li>
+            <li><strong>Interest Rate:</strong> Maximum rate for unsecured loans as per NCR guidelines</li>
+            <li><strong>Affordability Check:</strong> Loan amount determined based on declared income and affordability assessment</li>
+        </ul>
+    </div>
+
+    <div class="footer">
+        <p><strong>Quotation Details:</strong></p>
+        <p>Quotation Number: Q-{{ application.id }}-{{ application.created_at|date:"Y-m-d" }}</p>
+        <p>Generated: {% now "Y-m-d H:i" %}</p>
+        <p>Valid Until: {% now "+30 days"|date:"Y-m-d" %}</p>
+        <p>Prepared by: Lesedi Cash (Pty) Ltd</p>
+        <p>Authorized Signatory: _________________________</p>
+        
+        <div style="margin-top: 30px;">
+            <button class="btn btn-print" onclick="window.print()">
+                <i class="fas fa-print"></i> Print Quotation
+            </button>
+            <a href="{% url 'loans_staff:application_detail' application.id %}" class="btn">
+                <i class="fas fa-arrow-left"></i> Back to Application
+            </a>
+        </div>
+    </div>
+</div>
+
+{% block extra_js %}
+<script src="{% static 'js/loan_agreement.js' %}"></script>
+{% endblock %}
+{% endblock %}

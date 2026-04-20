@@ -1,0 +1,389 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Create Disbursement - Lesedi Cash{% endblock %}
+
+{% block extra_css %}
+<style>
+    .disbursement-form {
+        max-width: 800px;
+        margin: 0 auto;
+    }
+    .loan-summary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 1.5rem;
+        border-radius: 10px;
+        margin-bottom: 2rem;
+    }
+    .amount-display {
+        font-size: 1.5rem;
+        font-weight: bold;
+    }
+    .bank-details-section {
+        background: #f8f9fa;
+        padding: 1.5rem;
+        border-radius: 8px;
+        margin-top: 1rem;
+    }
+    .form-floating label {
+        color: #6c757d;
+    }
+    .required-field::after {
+        content: " *";
+        color: #dc3545;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-12">
+            <div class="disbursement-form">
+                <!-- Header -->
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h1><i class="fas fa-money-bill-wave"></i> Create Disbursement</h1>
+                    <a href="{% url 'loans_staff:loan_detail' loan.id %}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Back to Loan
+                    </a>
+                </div>
+                
+                <!-- Loan Summary -->
+                <div class="loan-summary">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h5><i class="fas fa-file-contract"></i> Loan Details</h5>
+                            <p><strong>Loan Number:</strong> {{ loan.id|add:100000 }}</p>
+                            <p><strong>Customer:</strong> {{ loan.customer.full_name }}</p>
+                            <p><strong>Principal Amount:</strong> R {{ loan.principal_amount|floatformat:2 }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h5><i class="fas fa-calculator"></i> Disbursement Info</h5>
+                            <p><strong>Principal Amount:</strong> R {{ loan.principal_amount|floatformat:2 }}</p>
+                            <p><strong>Initiation Fee:</strong> R {{ loan.initiation_fee|floatformat:2 }}</p>
+                            <p><strong>Total Loan Amount:</strong> <span class="amount-display">R {{ loan.total_loan_amount|floatformat:2 }}</span></p>
+                            <p><strong>Already Disbursed:</strong> R {{ loan.amount_disbursed|floatformat:2 }}</p>
+                            <p><strong>Remaining to Disburse:</strong> <span class="amount-display">R {{ remaining_amount|floatformat:2 }}</span></p>
+                            <p><strong>Loan Status:</strong> {{ loan.get_status_display }}</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Disbursement Form -->
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="fas fa-edit"></i> Disbursement Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <form method="post" id="disbursementForm">
+                            {% csrf_token %}
+                            
+                            <!-- Basic Information -->
+                            <div class="row mb-4">
+                                <div class="col-md-6">
+                                    <div class="form-floating">
+                                        {{ form.disbursement_amount }}
+                                        <label for="{{ form.disbursement_amount.id_for_label }}" class="required-field">
+                                            Disbursement Amount
+                                        </label>
+                                        <div class="invalid-feedback">
+                                            Please enter a valid amount (max: R {{ remaining_amount|floatformat:2 }})
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-floating">
+                                        {{ form.method }}
+                                        <label for="{{ form.method.id_for_label }}" class="required-field">
+                                            Disbursement Method
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Bank Details (shown for EFT and online payments) -->
+                            <div id="bankDetails" class="bank-details-section" style="display: none;">
+                                <h6><i class="fas fa-university"></i> Recipient Bank Details</h6>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-floating mb-3">
+                                            {{ form.bank_name }}
+                                            <label for="{{ form.bank_name.id_for_label }}" class="required-field">
+                                                Bank Name
+                                            </label>
+                                        </div>
+                                        <div class="form-floating mb-3">
+                                            {{ form.bank_account_number }}
+                                            <label for="{{ form.bank_account_number.id_for_label }}" class="required-field">
+                                                Account Number
+                                            </label>
+                                        </div>
+                                        <div class="form-floating mb-3">
+                                            {{ form.bank_account_type }}
+                                            <label for="{{ form.bank_account_type.id_for_label }}" class="required-field">
+                                                Account Type
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-floating mb-3">
+                                            {{ form.bank_branch_code }}
+                                            <label for="{{ form.bank_branch_code.id_for_label }}" class="required-field">
+                                                Branch Code
+                                            </label>
+                                        </div>
+                                        <div class="form-floating mb-3">
+                                            {{ form.bank_account_holder }}
+                                            <label for="{{ form.bank_account_holder.id_for_label }}" class="required-field">
+                                                Account Holder Name
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Notes -->
+                            <div class="row mb-4">
+                                <div class="col-12">
+                                    <div class="form-floating">
+                                        {{ form.notes }}
+                                        <label for="{{ form.notes.id_for_label }}">
+                                            Additional Notes (Optional)
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Fee Information -->
+                            <div class="alert alert-info">
+                                <h6><i class="fas fa-info-circle"></i> Fee Information</h6>
+                                <p class="mb-0">
+                                    <strong>Processing Fee:</strong> R <span id="processingFee" title="Hover to see fee type">50.00</span><br>
+                                    <strong>Net Amount:</strong> R <span id="netAmount">0.00</span><br>
+                                    <small class="text-muted">Fees vary by disbursement method. Hover over fee to see details.</small>
+                                </p>
+                            </div>
+                            
+                            <!-- Payment Method Information -->
+                            <div id="paymentMethodInfo" class="alert alert-light" style="display: none;">
+                                <h6><i class="fas fa-credit-card"></i> <span id="methodTitle">Payment Method Details</span></h6>
+                                <p class="mb-0" id="methodDescription">
+                                    Select a payment method to see details.
+                                </p>
+                            </div>
+                            
+                            <!-- Submit Buttons -->
+                            <div class="d-flex justify-content-between">
+                                <a href="{% url 'loans_staff:loan_detail' loan.id %}" class="btn btn-secondary">
+                                    <i class="fas fa-times"></i> Cancel
+                                </a>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-save"></i> Create Disbursement
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const methodSelect = document.getElementById('{{ form.method.id_for_label }}');
+    const amountInput = document.getElementById('{{ form.disbursement_amount.id_for_label }}');
+    const bankDetailsSection = document.getElementById('bankDetails');
+    const processingFeeSpan = document.getElementById('processingFee');
+    const netAmountSpan = document.getElementById('netAmount');
+    const paymentMethodInfo = document.getElementById('paymentMethodInfo');
+    const methodTitle = document.getElementById('methodTitle');
+    const methodDescription = document.getElementById('methodDescription');
+    
+    // Toggle bank details based on method
+    function toggleBankDetails() {
+        const method = methodSelect.value;
+        const onlinePaymentMethods = ['EFT', 'OZOW', 'STRIPE', 'PAYGATE', 'PAYFAST', 'YOCO', 'PEACH_PAYMENTS', 'SILVERTAP'];
+        
+        if (onlinePaymentMethods.includes(method)) {
+            bankDetailsSection.style.display = 'block';
+            // Make bank fields required
+            document.getElementById('{{ form.bank_name.id_for_label }}').required = true;
+            document.getElementById('{{ form.bank_account_number.id_for_label }}').required = true;
+            document.getElementById('{{ form.bank_account_type.id_for_label }}').required = true;
+            document.getElementById('{{ form.bank_branch_code.id_for_label }}').required = true;
+            document.getElementById('{{ form.bank_account_holder.id_for_label }}').required = true;
+        } else {
+            bankDetailsSection.style.display = 'none';
+            // Make bank fields not required
+            document.getElementById('{{ form.bank_name.id_for_label }}').required = false;
+            document.getElementById('{{ form.bank_account_number.id_for_label }}').required = false;
+            document.getElementById('{{ form.bank_account_type.id_for_label }}').required = false;
+            document.getElementById('{{ form.bank_branch_code.id_for_label }}').required = false;
+            document.getElementById('{{ form.bank_account_holder.id_for_label }}').required = false;
+        }
+        
+        updateFeeCalculation();
+    }
+    
+    // Update fee calculation
+    function updateFeeCalculation() {
+        const amount = parseFloat(amountInput.value) || 0;
+        const method = methodSelect.value;
+        
+        let fee = 0;
+        let feeDescription = '';
+        
+        // Fee structure for different payment methods
+        switch(method) {
+            case 'EFT':
+                fee = 50;
+                feeDescription = 'Bank Transfer Fee';
+                break;
+            case 'OZOW':
+                fee = 25;
+                feeDescription = 'Instant EFT Fee';
+                break;
+            case 'STRIPE':
+                fee = 75;
+                feeDescription = 'Stripe Connect Fee';
+                break;
+            case 'PAYGATE':
+                fee = 65;
+                feeDescription = 'PayGate Processing Fee';
+                break;
+            case 'PAYFAST':
+                fee = 55;
+                feeDescription = 'PayFast Fee';
+                break;
+            case 'YOCO':
+                fee = 60;
+                feeDescription = 'Yoco Fee';
+                break;
+            case 'PEACH_PAYMENTS':
+                fee = 70;
+                feeDescription = 'Peach Payments Fee';
+                break;
+            case 'SILVERTAP':
+                fee = 45;
+                feeDescription = 'Silvertap Fee';
+                break;
+            case 'BANK_DEPOSIT':
+                fee = 30;
+                feeDescription = 'Bank Deposit Fee';
+                break;
+            default:
+                fee = 50;
+                feeDescription = 'Processing Fee';
+        }
+        
+        const netAmount = amount - fee;
+        
+        processingFeeSpan.textContent = fee.toFixed(2);
+        processingFeeSpan.title = feeDescription;
+        netAmountSpan.textContent = netAmount.toFixed(2);
+    }
+    
+    // Update payment method information
+    function updatePaymentMethodInfo() {
+        const method = methodSelect.value;
+        
+        const methodInfo = {
+            'EFT': {
+                title: 'Manual EFT',
+                description: 'Traditional electronic fund transfer. Process time: 1-2 business days. Requires proof of payment upload.'
+            },
+            'OZOW': {
+                title: 'Ozow Instant EFT',
+                description: 'Instant EFT payment via Ozow platform. Process time: Immediate. Supports all major South African banks.'
+            },
+            'STRIPE': {
+                title: 'Stripe Connect',
+                description: 'International payment processor with South African support. Process time: 1-3 business days. Advanced fraud protection.'
+            },
+            'PAYGATE': {
+                title: 'PayGate',
+                description: 'Leading South African payment gateway. Process time: 1-2 business days. Multiple payment options.'
+            },
+            'PAYFAST': {
+                title: 'PayFast',
+                description: 'Popular South African payment processor. Process time: 1-2 business days. Easy integration.'
+            },
+            'YOCO': {
+                title: 'Yoco Payment',
+                description: 'South African payment solutions. Process time: 1-2 business days. Local support.'
+            },
+            'PEACH_PAYMENTS': {
+                title: 'Peach Payments',
+                description: 'South African payment gateway. Process time: 1-2 business days. Advanced security.'
+            },
+            'SILVERTAP': {
+                title: 'Silvertap EFT',
+                description: 'South African EFT provider. Process time: 1-2 business days. Low fees.'
+            },
+            'BANK_DEPOSIT': {
+                title: 'Bank Deposit',
+                description: 'Direct bank deposit at branch. Process time: Immediate after deposit. Requires proof of deposit.'
+            },
+            'CASH': {
+                title: 'Cash Payment',
+                description: 'Manual cash payment. Process time: Immediate. Requires receipt upload and verification.'
+            },
+            'CHEQUE': {
+                title: 'Cheque Payment',
+                description: 'Traditional cheque payment. Process time: 5-7 business days. Requires clearance.'
+            }
+        };
+        
+        const info = methodInfo[method] || {
+            title: 'Payment Method',
+            description: 'Select a payment method to see details.'
+        };
+        
+        methodTitle.textContent = info.title;
+        methodDescription.textContent = info.description;
+        paymentMethodInfo.style.display = 'block';
+    }
+    
+    // Validate amount
+    function validateAmount() {
+        const amount = parseFloat(amountInput.value) || 0;
+        const maxAmount = parseFloat("{{ remaining_amount }}");
+        
+        if (amount > maxAmount) {
+            amountInput.setCustomValidity('Amount cannot exceed R ' + maxAmount.toFixed(2));
+            amountInput.classList.add('is-invalid');
+        } else if (amount <= 0) {
+            amountInput.setCustomValidity('Amount must be greater than 0');
+            amountInput.classList.add('is-invalid');
+        } else {
+            amountInput.setCustomValidity('');
+            amountInput.classList.remove('is-invalid');
+        }
+        
+        updateFeeCalculation();
+    }
+    
+    // Event listeners
+    methodSelect.addEventListener('change', toggleBankDetails);
+    amountInput.addEventListener('input', validateAmount);
+    
+    // Initialize
+    toggleBankDetails();
+    validateAmount();
+    updatePaymentMethodInfo();
+    
+    // Form validation
+    document.getElementById('disbursementForm').addEventListener('submit', function(e) {
+        if (!this.checkValidity()) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+        this.classList.add('was-validated');
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment Reminder - Lesedi Cash</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .header {
+            background: #007bff;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            border-radius: 5px 5px 0 0;
+        }
+        .content {
+            background: #f8f9fa;
+            padding: 30px;
+            border: 1px solid #ddd;
+            border-top: none;
+        }
+        .payment-details {
+            background: white;
+            padding: 20px;
+            border-radius: 5px;
+            margin: 20px 0;
+            border-left: 4px solid #007bff;
+        }
+        .amount {
+            font-size: 24px;
+            font-weight: bold;
+            color: #007bff;
+        }
+        .due-date {
+            font-size: 18px;
+            color: #dc3545;
+            font-weight: bold;
+        }
+        .btn {
+            display: inline-block;
+            padding: 12px 24px;
+            background: #28a745;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        .footer {
+            background: #f8f9fa;
+            padding: 20px;
+            text-align: center;
+            border: 1px solid #ddd;
+            border-top: none;
+            border-radius: 0 0 5px 5px;
+            font-size: 12px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Lesedi Cash</h1>
+        <p>Payment Reminder</p>
+    </div>
+    
+    <div class="content">
+        <h2>Payment Reminder</h2>
+        <p>Dear {{ customer_name }},</p>
+        
+        <p>This is a friendly reminder that you have an upcoming payment due for your loan.</p>
+        
+        <div class="payment-details">
+            <h3>Payment Details</h3>
+            <p><strong>Loan Number:</strong> {{ loan_number }}</p>
+            <p><strong>Payment Amount:</strong> <span class="amount">R{{ amount_due|floatformat:2 }}</span></p>
+            <p><strong>Due Date:</strong> <span class="due-date">{{ due_date }}</span></p>
+            {% if days_overdue > 0 %}
+            <p><strong>Days Overdue:</strong> {{ days_overdue }}</p>
+            {% endif %}
+            <p><strong>Installment Number:</strong> {{ installment_number }}</p>
+        </div>
+        
+        <p>To make your payment, please click the button below:</p>
+        <p>
+            <a href="{{ payment_url }}" class="btn">Make Payment Now</a>
+        </p>
+        
+        <p>You can also make a payment by:</p>
+        <ul>
+            <li>Visiting our payment portal</li>
+            <li>Calling us at {{ contact_phone }}</li>
+            <li>Visiting any of our branches</li>
+        </ul>
+        
+        <p>If you have already made this payment, please disregard this reminder.</p>
+        
+        <p>If you have any questions or need assistance with your payment, please don't hesitate to contact us.</p>
+    </div>
+    
+    <div class="footer">
+        <p><strong>{{ company_name }}</strong></p>
+        <p>{{ contact_phone }} | {{ contact_email }}</p>
+        <p>This is an automated message. Please do not reply to this email.</p>
+    </div>
+</body>
+</html>

@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ report.get_report_type_display }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="container mt-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1>{{ report.get_report_type_display }}</h1>
+            <div>
+                <a href="{% url 'compliance_normal:report_download_pdf' report.id %}" class="btn btn-primary">
+                    <i class="fas fa-file-pdf me-2"></i>Download PDF
+                </a>
+                <a href="{% url 'compliance_normal:report_download_csv' report.id %}" class="btn btn-success">
+                    <i class="fas fa-file-csv me-2"></i>Download CSV
+                </a>
+                <a href="{% url 'compliance_normal:reports_list' %}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left me-2"></i>Back to Reports
+                </a>
+            </div>
+        </div>
+
+        <div class="row mb-4">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">Report Information</h5>
+                        <div class="row">
+                            <div class="col-md-3"><strong>Report Type:</strong> {{ report.get_report_type_display }}</div>
+                            <div class="col-md-3"><strong>Period:</strong> {{ report.period_start }} to {{ report.period_end }}</div>
+                            <div class="col-md-3"><strong>Status:</strong> 
+                                <span class="badge bg-{% if report.status == 'SUBMITTED' %}success{% elif report.status == 'APPROVED' %}primary{% elif report.status == 'REJECTED' %}danger{% else %}warning{% endif %}">
+                                    {{ report.get_status_display }}
+                                </span>
+                            </div>
+                            <div class="col-md-3"><strong>Generated:</strong> {{ report.generated_date|date:"Y-m-d H:i" }}</div>
+                        </div>
+                        {% if report.submission_deadline %}
+                        <div class="row mt-2">
+                            <div class="col-md-12">
+                                <strong>Submission Deadline:</strong> {{ report.submission_deadline|date:"Y-m-d" }}
+                                {% if report.is_overdue %}
+                                <span class="badge bg-danger ms-2">OVERDUE</span>
+                                {% elif report.days_until_deadline <= 7 %}
+                                <span class="badge bg-warning ms-2">{{ report.days_until_deadline }} days remaining</span>
+                                {% else %}
+                                <span class="badge bg-success ms-2">{{ report.days_until_deadline }} days remaining</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-4">
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">Credit Agreement Statistics</h5>
+                    </div>
+                    <div class="card-body">
+                        <table class="table table-sm">
+                            <tr>
+                                <td>Total Applications:</td>
+                                <td class="text-end">{{ report.total_applications }}</td>
+                            </tr>
+                            <tr>
+                                <td>Approved Loans:</td>
+                                <td class="text-end">{{ report.approved_loans }}</td>
+                            </tr>
+                            <tr>
+                                <td>Rejected Loans:</td>
+                                <td class="text-end">{{ report.rejected_loans }}</td>
+                            </tr>
+                            <tr>
+                                <td>Total Disbursed:</td>
+                                <td class="text-end">R {{ report.total_disbursed }}</td>
+                            </tr>
+                            <tr>
+                                <td>Total Repayments:</td>
+                                <td class="text-end">R {{ report.total_repayments }}</td>
+                            </tr>
+                            <tr>
+                                <td>Terminated Agreements:</td>
+                                <td class="text-end">{{ report.terminated_agreements }}</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 mb-4">
+                <div class="card">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0">Portfolio Statistics</h5>
+                    </div>
+                    <div class="card-body">
+                        <table class="table table-sm">
+                            <tr>
+                                <td>Active Loans:</td>
+                                <td class="text-end">{{ report.active_loans }}</td>
+                            </tr>
+                            <tr>
+                                <td>Loans in Arrears:</td>
+                                <td class="text-end">{{ report.loans_in_arrears }}</td>
+                            </tr>
+                            <tr>
+                                <td>Written Off Loans:</td>
+                                <td class="text-end">{{ report.written_off_loans }}</td>
+                            </tr>
+                            <tr>
+                                <td>Arrears Percentage:</td>
+                                <td class="text-end">{{ report.arrears_percentage }}%</td>
+                            </tr>
+                            <tr>
+                                <td>Total Portfolio Value:</td>
+                                <td class="text-end">R {{ report.total_portfolio_value }}</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mb-4">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header bg-warning text-dark">
+                        <h5 class="mb-0">Arrears by Aging Buckets</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row text-center">
+                            <div class="col-md-3">
+                                <h3>{{ report.arrears_0_30_days }}</h3>
+                                <p>0-30 Days</p>
+                            </div>
+                            <div class="col-md-3">
+                                <h3>{{ report.arrears_31_60_days }}</h3>
+                                <p>31-60 Days</p>
+                            </div>
+                            <div class="col-md-3">
+                                <h3>{{ report.arrears_61_90_days }}</h3>
+                                <p>61-90 Days</p>
+                            </div>
+                            <div class="col-md-3">
+                                <h3>{{ report.arrears_over_90_days }}</h3>
+                                <p>Over 90 Days</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-4">
+                <div class="card">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0">Interest Rate Compliance</h5>
+                    </div>
+                    <div class="card-body">
+                        <table class="table table-sm">
+                            <tr>
+                                <td>Average Interest Rate:</td>
+                                <td class="text-end">{{ report.average_interest_rate }}%</td>
+                            </tr>
+                            <tr>
+                                <td>Maximum Interest Rate:</td>
+                                <td class="text-end">{{ report.maximum_interest_rate }}%</td>
+                            </tr>
+                            <tr>
+                                <td>Interest Rate Violations:</td>
+                                <td class="text-end">{{ report.interest_rate_violations }}</td>
+                            </tr>
+                            {% if report.interest_violations_amount %}
+                            <tr>
+                                <td>Violations Amount:</td>
+                                <td class="text-end text-danger">R {{ report.interest_violations_amount }}</td>
+                            </tr>
+                            {% endif %}
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 mb-4">
+                <div class="card">
+                    <div class="card-header bg-secondary text-white">
+                        <h5 class="mb-0">FICA Compliance</h5>
+                    </div>
+                    <div class="card-body">
+                        <table class="table table-sm">
+                            <tr>
+                                <td>FICA Compliance Rate:</td>
+                                <td class="text-end">{{ report.fica_compliance_rate }}%</td>
+                            </tr>
+                            <tr>
+                                <td>FICA Verified Customers:</td>
+                                <td class="text-end">{{ report.fica_verified_customers }}</td>
+                            </tr>
+                            <tr>
+                                <td>FICA Pending Customers:</td>
+                                <td class="text-end">{{ report.fica_pending_customers }}</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mb-4">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header bg-dark text-white">
+                        <h5 class="mb-0">Additional Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <h6>Complaints Handling</h6>
+                                <ul class="list-unstyled">
+                                    <li>Total Complaints: {{ report.total_complaints }}</li>
+                                    <li>Resolved: {{ report.complaints_resolved }}</li>
+                                    <li>Outstanding: {{ report.complaints_outstanding }}</li>
+                                    <li>Within Timeline: {{ report.complaints_within_timeline }}</li>
+                                </ul>
+                            </div>
+                            <div class="col-md-4">
+                                <h6>Staff Training</h6>
+                                <ul class="list-unstyled">
+                                    <li>Staff Trained: {{ report.staff_trained_count }}</li>
+                                    <li>Total Staff: {{ report.total_staff_count }}</li>
+                                    <li>Training Hours: {{ report.training_hours_completed }}</li>
+                                </ul>
+                            </div>
+                            <div class="col-md-4">
+                                <h6>Risk Management</h6>
+                                <ul class="list-unstyled">
+                                    <li>Risk Assessment: {{ report.risk_assessment_conducted|yesno:"Completed,Pending" }}</li>
+                                    {% if report.auditor_name %}
+                                    <li>Auditor: {{ report.auditor_name }}</li>
+                                    <li>Assurance Type: {{ report.get_auditor_assurance_type_display }}</li>
+                                    {% endif %}
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {% if report.report_type == 'FORM_39' %}
+        <div class="row mb-4">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">NCR Form 39 - Section 9.1: Value and Volume by Term (Short Term)</h5>
+                    </div>
+                    <div class="card-body">
+                        <table class="table table-bordered">
+                            <thead>
+                                <tr>
+                                    <th>Term Category</th>
+                                    <th>Number of Loans</th>
+                                    <th>Rand Value</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>&lt; 1 Month</td>
+                                    <td>{{ report.st_term_lt_1_month_count }}</td>
+                                    <td>R {{ report.st_term_lt_1_month_value }}</td>
+                                </tr>
+                                <tr>
+                                    <td>1 Month</td>
+                                    <td>{{ report.st_term_1_month_count }}</td>
+                                    <td>R {{ report.st_term_1_month_value }}</td>
+                                </tr>
+                                <tr>
+                                    <td>2-3 Months</td>
+                                    <td>{{ report.st_term_2_3_months_count }}</td>
+                                    <td>R {{ report.st_term_2_3_months_value }}</td>
+                                </tr>
+                                <tr>
+                                    <td>4-5 Months</td>
+                                    <td>{{ report.st_term_4_5_months_count }}</td>
+                                    <td>R {{ report.st_term_4_5_months_value }}</td>
+                                </tr>
+                                <tr>
+                                    <td>6 Months</td>
+                                    <td>{{ report.st_term_6_months_count }}</td>
+                                    <td>R {{ report.st_term_6_months_value }}</td>
+                                </tr>
+                                <tr class="table-primary">
+                                    <td><strong>Total</strong></td>
+                                    <td><strong>{{ report.st_term_total_count }}</strong></td>
+                                    <td><strong>R {{ report.st_term_total_value }}</strong></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mb-4">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0">NCR Form 39 - Section 9.2: Value and Volume by Size Bands</h5>
+                    </div>
+                    <div class="card-body">
+                        <table class="table table-bordered">
+                            <thead>
+                                <tr>
+                                    <th>Size Band</th>
+                                    <th>Number of Loans</th>
+                                    <th>Rand Value</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>R0 - R1000</td>
+                                    <td>{{ report.st_size_0_1000_count }}</td>
+                                    <td>R {{ report.st_size_0_1000_value }}</td>
+                                </tr>
+                                <tr>
+                                    <td>R1001 - R2000</td>
+                                    <td>{{ report.st_size_1001_2000_count }}</td>
+                                    <td>R {{ report.st_size_1001_2000_value }}</td>
+                                </tr>
+                                <tr>
+                                    <td>R2001 - R3000</td>
+                                    <td>{{ report.st_size_2001_3000_count }}</td>
+                                    <td>R {{ report.st_size_2001_3000_value }}</td>
+                                </tr>
+                                <tr>
+                                    <td>R3001 - R5000</td>
+                                    <td>{{ report.st_size_3001_5000_count }}</td>
+                                    <td>R {{ report.st_size_3001_5000_value }}</td>
+                                </tr>
+                                <tr>
+                                    <td>R5001 - R7000</td>
+                                    <td>{{ report.st_size_5001_7000_count }}</td>
+                                    <td>R {{ report.st_size_5001_7000_value }}</td>
+                                </tr>
+                                <tr>
+                                    <td>&gt; R7000</td>
+                                    <td>{{ report.st_size_over_7000_count }}</td>
+                                    <td>R {{ report.st_size_over_7000_value }}</td>
+                                </tr>
+                                <tr class="table-success">
+                                    <td><strong>Average Term</strong></td>
+                                    <td colspan="2"><strong>{{ report.st_size_average_term }} months</strong></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mb-4">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0">NCR Form 39 - Section 10: Debtors Book Summary</h5>
+                    </div>
+                    <div class="card-body">
+                        <table class="table table-bordered">
+                            <tr>
+                                <td>Gross Value (Pre-NCA)</td>
+                                <td>R {{ report.debtors_gross_value_pre_nca }}</td>
+                            </tr>
+                            <tr>
+                                <td>Gross Value (NCA)</td>
+                                <td>R {{ report.debtors_gross_value_nca }}</td>
+                            </tr>
+                            <tr>
+                                <td>Provision for Doubtful Debt</td>
+                                <td>R {{ report.debtors_provision_doubtful }}</td>
+                            </tr>
+                            <tr>
+                                <td>Net Value</td>
+                                <td>R {{ report.debtors_net_value }}</td>
+                            </tr>
+                            <tr>
+                                <td>Number of Accounts</td>
+                                <td>{{ report.debtors_accounts_count }}</td>
+                            </tr>
+                            <tr>
+                                <td>Write-offs Value</td>
+                                <td>R {{ report.debtors_writeoffs_value }}</td>
+                            </tr>
+                            <tr>
+                                <td>Write-offs Count</td>
+                                <td>{{ report.debtors_writeoffs_count }}</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mb-4">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header bg-warning text-dark">
+                        <h5 class="mb-0">NCR Form 39 - Age Analysis of Debtors Book</h5>
+                    </div>
+                    <div class="card-body">
+                        <table class="table table-bordered">
+                            <thead>
+                                <tr>
+                                    <th>Age Category</th>
+                                    <th>Number of Accounts</th>
+                                    <th>Rand Value</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Current</td>
+                                    <td>{{ report.age_analysis_current_count }}</td>
+                                    <td>R {{ report.age_analysis_current_value }}</td>
+                                </tr>
+                                <tr>
+                                    <td>30 Days</td>
+                                    <td>{{ report.age_analysis_30_days_count }}</td>
+                                    <td>R {{ report.age_analysis_30_days_value }}</td>
+                                </tr>
+                                <tr>
+                                    <td>31-60 Days</td>
+                                    <td>{{ report.age_analysis_31_60_days_count }}</td>
+                                    <td>R {{ report.age_analysis_31_60_days_value }}</td>
+                                </tr>
+                                <tr>
+                                    <td>61-90 Days</td>
+                                    <td>{{ report.age_analysis_61_90_days_count }}</td>
+                                    <td>R {{ report.age_analysis_61_90_days_value }}</td>
+                                </tr>
+                                <tr>
+                                    <td>91-120 Days</td>
+                                    <td>{{ report.age_analysis_91_120_days_count }}</td>
+                                    <td>R {{ report.age_analysis_91_120_days_value }}</td>
+                                </tr>
+                                <tr>
+                                    <td>120+ Days</td>
+                                    <td>{{ report.age_analysis_120_plus_days_count }}</td>
+                                    <td>R {{ report.age_analysis_120_plus_days_value }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>

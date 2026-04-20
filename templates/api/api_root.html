@@ -1,0 +1,181 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block extra_css %}
+<style>
+.api-section {
+    background: #f8f9fa;
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 20px;
+    border-left: 4px solid #007bff;
+}
+
+.api-endpoint {
+    background: white;
+    border-radius: 6px;
+    padding: 15px;
+    margin-bottom: 10px;
+    border: 1px solid #dee2e6;
+}
+
+.method-badge {
+    display: inline-block;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-weight: bold;
+    font-size: 12px;
+    min-width: 60px;
+    text-align: center;
+}
+
+.method-get { background: #28a745; color: white; }
+.method-post { background: #007bff; color: white; }
+.method-put { background: #ffc107; color: black; }
+.method-delete { background: #dc3545; color: white; }
+
+.endpoint-path {
+    font-family: 'Courier New', monospace;
+    background: #f1f3f4;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-size: 14px;
+}
+
+.api-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 30px;
+    border-radius: 10px;
+    margin-bottom: 30px;
+}
+
+.schema-link {
+    background: #17a2b8;
+    color: white;
+    padding: 10px 20px;
+    border-radius: 6px;
+    text-decoration: none;
+    display: inline-block;
+    margin-top: 15px;
+}
+
+.schema-link:hover {
+    background: #138496;
+    color: white;
+    text-decoration: none;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="api-header">
+    <h1><i class="fas fa-code me-3"></i>API Documentation</h1>
+    <p class="lead mb-0">South African Micro-Lending System - Complete API Reference</p>
+    <a href="{% url 'api_schema' %}" class="schema-link">
+        <i class="fas fa-file-code me-2"></i>Get JSON Schema
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        {% for category, data in api_endpoints.items %}
+        <div class="api-section">
+            <h3><i class="fas fa-folder me-2"></i>{{ data.name }}</h3>
+            <p class="text-muted">{{ data.description }}</p>
+            
+            {% for endpoint in data.endpoints %}
+            <div class="api-endpoint">
+                <div class="d-flex align-items-center mb-2">
+                    <span class="method-badge method-{{ endpoint.method|lower }}">{{ endpoint.method }}</span>
+                    <span class="endpoint-path ms-3">{{ endpoint.path }}</span>
+                </div>
+                <p class="mb-0 text-muted">{{ endpoint.description }}</p>
+            </div>
+            {% endfor %}
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h4><i class="fas fa-info-circle me-2"></i>API Usage Information</h4>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h5>Authentication</h5>
+                        <p>Most API endpoints require authentication. Include your session cookie or API token in requests.</p>
+                        
+                        <h5>Base URL</h5>
+                        <code>{{ request.build_absolute_uri }}/api/</code>
+                    </div>
+                    <div class="col-md-6">
+                        <h5>Response Format</h5>
+                        <p>All API responses are in JSON format. Check the HTTP status code for request success/failure.</p>
+                        
+                        <h5>Error Handling</h5>
+                        <p>Errors include descriptive messages and appropriate HTTP status codes.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h4><i class="fas fa-terminal me-2"></i>Quick Test Examples</h4>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>List All Customers</h6>
+                        <pre><code>curl -X GET {{ request.build_absolute_uri }}/api/customers/ \
+  -H "Cookie: sessionid=your_session_id"</code></pre>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Get System Statistics</h6>
+                        <pre><code>curl -X GET {{ request.build_absolute_uri }}/api/dashboard/statistics/ \
+  -H "Cookie: sessionid=your_session_id"</code></pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Add copy-to-clipboard functionality for code blocks
+document.addEventListener('DOMContentLoaded', function() {
+    const codeBlocks = document.querySelectorAll('pre code');
+    codeBlocks.forEach(function(block) {
+        const button = document.createElement('button');
+        button.className = 'btn btn-sm btn-outline-secondary position-absolute';
+        button.style.top = '10px';
+        button.style.right = '10px';
+        button.innerHTML = '<i class="fas fa-copy"></i> Copy';
+        button.onclick = function() {
+            navigator.clipboard.writeText(block.textContent);
+            button.innerHTML = '<i class="fas fa-check"></i> Copied!';
+            setTimeout(function() {
+                button.innerHTML = '<i class="fas fa-copy"></i> Copy';
+            }, 2000);
+        };
+        
+        const pre = block.parentElement;
+        pre.style.position = 'relative';
+        pre.appendChild(button);
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,277 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Loan Portfolio - {{ title }}{% endblock %}
+
+{% block extra_css %}
+<style>
+.portfolio-card {
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    padding: 20px;
+    margin-bottom: 20px;
+}
+.stat-card {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-radius: 8px;
+    padding: 20px;
+    text-align: center;
+}
+.stat-number {
+    font-size: 2rem;
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+.stat-label {
+    font-size: 0.9rem;
+    opacity: 0.9;
+}
+.status-badge {
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    font-weight: bold;
+}
+.status-active {
+    background-color: #d4edda;
+    color: #155724;
+}
+.status-arrears {
+    background-color: #f8d7da;
+    color: #721c24;
+}
+.status-pending_disbursement {
+    background-color: #fff3cd;
+    color: #856404;
+}
+.status-completed {
+    background-color: #d1ecf1;
+    color: #0c5460;
+}
+.status-defaulted {
+    background-color: #f8d7da;
+    color: #721c24;
+}
+.status-written_off {
+    background-color: #e2e3e5;
+    color: #383d41;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1>Loan Portfolio</h1>
+                <div>
+                    <a href="{% url 'loans_staff:staff_dashboard' %}" class="btn btn-secondary">Back to Dashboard</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Portfolio Statistics -->
+    <div class="row mb-4">
+        <div class="col-md-2">
+            <div class="stat-card">
+                <div class="stat-number">{{ portfolio_stats.total_loans|default:0 }}</div>
+                <div class="stat-label">Total Loans</div>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="stat-card">
+                <div class="stat-number">{{ portfolio_stats.active_loans|default:0 }}</div>
+                <div class="stat-label">Active Loans</div>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="stat-card">
+                <div class="stat-number">{{ portfolio_stats.arrears_loans|default:0 }}</div>
+                <div class="stat-label">Loans in Arrears</div>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="stat-card">
+                <div class="stat-number">{{ agreement_stats.accepted_agreements|default:0 }}</div>
+                <div class="stat-label">Accepted Agreements</div>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="stat-card">
+                <div class="stat-number">{{ agreement_stats.pending_agreements|default:0 }}</div>
+                <div class="stat-label">Pending Agreements</div>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="stat-card">
+                <div class="stat-number">R{{ portfolio_stats.total_disbursed|default:0|floatformat:0 }}</div>
+                <div class="stat-label">Total Disbursed</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters and Search -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="portfolio-card">
+                <form method="get" class="row g-3">
+                    <div class="col-md-4">
+                        <label for="search" class="form-label">Search</label>
+                        <input type="text" class="form-control" id="search" name="search" 
+                               value="{{ search_query }}" placeholder="Search by name, ID...">
+                    </div>
+                    <div class="col-md-2">
+                        <label for="status" class="form-label">Status</label>
+                        <select class="form-select" id="status" name="status">
+                            <option value="">All Statuses</option>
+                            <option value="PENDING_DISBURSEMENT" {% if status_filter == 'PENDING_DISBURSEMENT' %}selected{% endif %}>Pending Disbursement</option>
+                            <option value="ACTIVE" {% if status_filter == 'ACTIVE' %}selected{% endif %}>Active</option>
+                            <option value="ARREARS" {% if status_filter == 'ARREARS' %}selected{% endif %}>In Arrears</option>
+                            <option value="COMPLETED" {% if status_filter == 'COMPLETED' %}selected{% endif %}>Completed</option>
+                            <option value="DEFAULTED" {% if status_filter == 'DEFAULTED' %}selected{% endif %}>Defaulted</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label for="agreements" class="form-label">Agreements</label>
+                        <select class="form-select" id="agreements" name="agreements">
+                            <option value="">All Agreements</option>
+                            <option value="accepted" {% if agreements_filter == 'accepted' %}selected{% endif %}>Accepted</option>
+                            <option value="pending" {% if agreements_filter == 'pending' %}selected{% endif %}>Pending</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">&nbsp;</label>
+                        <div>
+                            <button type="submit" class="btn btn-primary">Filter</button>
+                            <a href="{% url 'loans_staff:loan_portfolio' %}" class="btn btn-outline-secondary">Clear</a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loans Table -->
+    <div class="row">
+        <div class="col-12">
+            <div class="portfolio-card">
+                <h3 class="mb-3">Loans ({{ loans.count }})</h3>
+                
+                {% if loans %}
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Loan ID</th>
+                                    <th>Customer</th>
+                                    <th>Product</th>
+                                    <th>Principal</th>
+                                    <th>Monthly Payment</th>
+                                    <th>Total Repayment</th>
+                                    <th>Outstanding</th>
+                                    <th>Status</th>
+                                    <th>Agreement</th>
+                                    <th>Application Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for loan in loans %}
+                                <tr>
+                                    <td><strong>#{{ loan.id }}</strong></td>
+                                    <td>{{ loan.customer.full_name }}</td>
+                                    <td>{{ loan.loan_product.name }}</td>
+                                    <td>R{{ loan.principal_amount|floatformat:2 }}</td>
+                                    <td>R{{ loan.monthly_payment|floatformat:2 }}</td>
+                                    <td>R{{ loan.total_repayment|floatformat:2 }}</td>
+                                    <td>R{{ loan.balance_outstanding|floatformat:2 }}</td>
+                                    <td>
+                                        <span class="status-badge status-{{ loan.status|lower }}">
+                                            {{ loan.get_status_display }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        {% if loan.loan_application.agreement_accepted %}
+                                            <span class="badge bg-success">
+                                                {% if loan.loan_application.acceptance_method == 'OTP' %}
+                                                    <i class="fas fa-mobile-alt"></i> OTP Verified
+                                                {% elif loan.loan_application.acceptance_method == 'SIGNATURE' %}
+                                                    <i class="fas fa-signature"></i> Digital Signature
+                                                {% endif %}
+                                            </span>
+                                            <br>
+                                            <small class="text-muted">{{ loan.loan_application.acceptance_date|date:"Y-m-d H:i" }}</small>
+                                        {% else %}
+                                            <span class="badge bg-warning">Pending</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ loan.application_date|date:"Y-m-d" }}</td>
+                                    <td>
+                                        <a href="{% url 'loans_staff:loan_transactions' loan.id %}" class="btn btn-sm btn-outline-primary">View</a>
+                                        {% if loan.status == 'PENDING_DISBURSEMENT' %}
+                                            <button class="btn btn-sm btn-success" onclick="disburseLoan({{ loan.id }})">Disburse</button>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center py-5">
+                        <h5>No loans found</h5>
+                        <p class="text-muted">No loans match your current filters.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function disburseLoan(loanId) {
+    if (confirm('Are you sure you want to disburse this loan?')) {
+        // Make AJAX call to disburse the loan
+        fetch(`/api/loans/${loanId}/disburse/`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCookie('csrftoken'),
+            },
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('Loan disbursed successfully!');
+                location.reload();
+            } else {
+                alert('Error disbursing loan: ' + (data.message || 'Unknown error'));
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error disbursing loan');
+        });
+    }
+}
+
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+</script>
+{% endblock %}

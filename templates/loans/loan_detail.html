@@ -1,0 +1,366 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Loan #{{ loan.id }} - {{ title }}{% endblock %}
+
+{% block extra_css %}
+<style>
+.detail-card {
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    padding: 20px;
+    margin-bottom: 20px;
+}
+.status-badge {
+    padding: 8px 12px;
+    border-radius: 4px;
+    font-weight: bold;
+    font-size: 0.9rem;
+}
+.status-active {
+    background-color: #d4edda;
+    color: #155724;
+}
+.status-arrears {
+    background-color: #f8d7da;
+    color: #721c24;
+}
+.status-pending_disbursement {
+    background-color: #fff3cd;
+    color: #856404;
+}
+.status-completed {
+    background-color: #d1ecf1;
+    color: #0c5460;
+}
+.status-defaulted {
+    background-color: #f8d7da;
+    color: #721c24;
+}
+.status-written_off {
+    background-color: #e2e3e5;
+    color: #383d41;
+}
+.payment-row {
+    border-bottom: 1px solid #eee;
+    padding: 10px 0;
+}
+.payment-row:last-child {
+    border-bottom: none;
+}
+.paid {
+    color: #28a745;
+    font-weight: bold;
+}
+.overdue {
+    color: #dc3545;
+    font-weight: bold;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1>Loan #{{ loan.id }}</h1>
+                <div>
+                    <a href="{% url 'loans_staff:loan_portfolio' %}" class="btn btn-secondary">Back to Portfolio</a>
+                    <a href="{% url 'loans_staff:loan_transactions' loan.id %}" class="btn btn-primary">
+                        <i class="fas fa-list-alt me-1"></i>View Transactions
+                    </a>
+                    <a href="{% url 'loans_staff:application_detail' loan.loan_application.id %}" class="btn btn-outline-primary">View Application</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Loan Details -->
+        <div class="col-md-6">
+            <div class="detail-card">
+                <h3 class="mb-3">Loan Details</h3>
+                
+                <div class="mb-3">
+                    <span class="status-badge status-{{ loan.status|lower }}">
+                        {{ loan.get_status_display }}
+                    </span>
+                </div>
+                
+                <table class="table table-borderless">
+                    <tr>
+                        <td><strong>Customer:</strong></td>
+                        <td>{{ loan.customer.full_name }}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>ID Number:</strong></td>
+                        <td>{{ loan.south_african_id }}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Product:</strong></td>
+                        <td>{{ loan.loan_product.name }}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Principal Amount:</strong></td>
+                        <td>R{{ loan.principal_amount|floatformat:2 }}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Initiation Fee:</strong></td>
+                        <td>R{{ loan.initiation_fee|floatformat:2 }}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Total Loan Amount:</strong></td>
+                        <td><strong>R{{ loan.total_loan_amount|floatformat:2 }}</strong></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Interest Rate:</strong></td>
+                        <td>{{ loan.interest_rate }}% p.a.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Term:</strong></td>
+                        <td>{{ loan.term_months }} months</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Monthly Payment:</strong></td>
+                        <td>R{{ loan.monthly_payment|floatformat:2 }}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Total Repayment:</strong></td>
+                        <td>R{{ loan.total_repayment|floatformat:2 }}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Monthly Service Fee:</strong></td>
+                        <td>R{{ loan.monthly_service_fee|floatformat:2 }}</td>
+                    </tr>
+                </table>
+            </div>
+
+            <!-- Financial Summary -->
+            <div class="detail-card">
+                <h3 class="mb-3">Financial Summary</h3>
+                
+                <table class="table table-borderless">
+                    <tr>
+                        <td><strong>Amount Disbursed:</strong></td>
+                        <td>R{{ loan.amount_disbursed|floatformat:2 }}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Total Paid:</strong></td>
+                        <td>R{{ loan.total_paid|floatformat:2 }}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Balance Outstanding:</strong></td>
+                        <td><strong>R{{ loan.balance_outstanding|floatformat:2 }}</strong></td>
+                    </tr>
+                    {% if loan.days_in_arrears > 0 %}
+                    <tr>
+                        <td><strong>Days in Arrears:</strong></td>
+                        <td class="text-danger">{{ loan.days_in_arrears }} days</td>
+                    </tr>
+                    {% endif %}
+                    <tr>
+                        <td><strong>Application Date:</strong></td>
+                        <td>{{ loan.application_date|date:"Y-m-d H:i" }}</td>
+                    </tr>
+                    {% if loan.approval_date %}
+                    <tr>
+                        <td><strong>Approval Date:</strong></td>
+                        <td>{{ loan.approval_date|date:"Y-m-d H:i" }}</td>
+                    </tr>
+                    {% endif %}
+                    {% if loan.disbursement_date %}
+                    <tr>
+                        <td><strong>Disbursement Date:</strong></td>
+                        <td>{{ loan.disbursement_date|date:"Y-m-d H:i" }}</td>
+                    </tr>
+                    {% endif %}
+                    {% if loan.first_payment_date %}
+                    <tr>
+                        <td><strong>First Payment Date:</strong></td>
+                        <td>{{ loan.first_payment_date|date:"Y-m-d" }}</td>
+                    </tr>
+                    {% endif %}
+                    {% if loan.maturity_date %}
+                    <tr>
+                        <td><strong>Maturity Date:</strong></td>
+                        <td>{{ loan.maturity_date|date:"Y-m-d" }}</td>
+                    </tr>
+                    {% endif %}
+                </table>
+            </div>
+        </div>
+
+        <!-- Payment Schedule -->
+        <div class="col-md-6">
+            <div class="detail-card">
+                <h3 class="mb-3">Payment Schedule</h3>
+                
+                {% if payment_schedule %}
+                    <div style="max-height: 400px; overflow-y: auto;">
+                        {% for payment in payment_schedule %}
+                        <div class="payment-row">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <strong>Installment {{ payment.installment_number }}</strong>
+                                    <br>
+                                    <small>Due: {{ payment.due_date|date:"Y-m-d" }}</small>
+                                </div>
+                                <div class="text-end">
+                                    <div>R{{ payment.amount_due|floatformat:2 }}</div>
+                                    {% if payment.is_paid %}
+                                        <small class="paid">Paid {{ payment.paid_date|date:"Y-m-d" }}</small>
+                                    {% else %}
+                                        {% if payment.days_late > 0 %}
+                                            <small class="overdue">{{ payment.days_late }} days late</small>
+                                        {% else %}
+                                            <small class="text-muted">Pending</small>
+                                        {% endif %}
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted">No payment schedule available.</p>
+                {% endif %}
+            </div>
+
+            <!-- Documents -->
+            <div class="detail-card">
+                <h3 class="mb-3">Documents</h3>
+                
+                {% if documents %}
+                    <div class="list-group">
+                        {% for doc in documents %}
+                        <div class="list-group-item">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="mb-1">{{ doc.get_document_type_display }}</h6>
+                                    <p class="mb-1">{{ doc.description }}</p>
+                                    <small>Uploaded: {{ doc.uploaded_at|date:"Y-m-d H:i" }} by {{ doc.uploaded_by.get_full_name|default:doc.uploaded_by.username }}</small>
+                                </div>
+                                {% if doc.document_file %}
+                                    <a href="{{ doc.document_file.url }}" class="btn btn-sm btn-outline-primary" target="_blank">View</a>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted">No documents uploaded for this loan.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="row">
+        <div class="col-12">
+            <div class="detail-card">
+                <h3 class="mb-3">Actions</h3>
+                
+                <div class="d-flex gap-2">
+                    {% if loan.status == 'PENDING_DISBURSEMENT' %}
+                        <a href="{% url 'loans_staff:create_disbursement' loan.id %}" class="btn btn-success">
+                            <i class="fas fa-money-bill-wave"></i> Disburse Loan
+                        </a>
+                    {% endif %}
+                    
+                    {% if loan.status == 'ACTIVE' or loan.status == 'ARREARS' %}
+                        <button class="btn btn-primary" onclick="updateLoanStatus(loanId)">Update Status</button>
+                        <button class="btn btn-info" onclick="viewPaymentSchedule(loanId)">View Full Schedule</button>
+                    {% endif %}
+                    
+                    <a href="/admin/loans/loan/{{ loan.id }}/change/" class="btn btn-secondary">Edit in Admin</a>
+                    <button class="btn btn-outline-primary" onclick="window.print()">Print</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Django template variables moved to JavaScript to avoid lint errors
+var loanId = "{{ loan.id }}";
+
+function disburseLoan(loanId) {
+    if (confirm('Are you sure you want to disburse this loan?')) {
+        fetch('/api/loans/loans/' + loanId + '/disburse_loan/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCookie('csrftoken'),
+            },
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status) {
+                alert('Loan disbursed successfully!');
+                location.reload();
+            } else {
+                alert('Error disbursing loan: ' + (data.detail || 'Unknown error'));
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error disbursing loan');
+        });
+    }
+}
+
+function updateLoanStatus(loanId) {
+    fetch('/api/loans/loans/' + loanId + '/update_status/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCookie('csrftoken'),
+        },
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.status) {
+            alert('Loan status updated successfully!');
+            location.reload();
+        } else {
+            alert('Error updating loan status: ' + (data.detail || 'Unknown error'));
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Error updating loan status');
+    });
+}
+
+function viewPaymentSchedule(loanId) {
+    fetch('/api/loans/loans/' + loanId + '/payment_schedule/')
+        .then(response => response.json())
+        .then(data => {
+            console.log('Payment Schedule:', data);
+            // You could display this in a modal or new page
+            alert('Payment schedule data logged to console');
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error fetching payment schedule');
+        });
+}
+
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+</script>
+{% endblock %}

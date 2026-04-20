@@ -1,0 +1,615 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}South African Micro-Lending System - Quick Cash Loans{% endblock %}
+
+{% block extra_css %}
+<style>
+/* Hero Section */
+.hero-section {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 60px 0;
+    position: relative;
+    overflow: hidden;
+}
+
+.hero-section::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M 10 0 L 0 0 0 10" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="0.5"/></pattern></defs><rect width="100" height="100" fill="url(%23grid)"/></svg>');
+    opacity: 0.3;
+}
+
+.hero-content {
+    position: relative;
+    z-index: 2;
+}
+
+.hero-title {
+    font-size: 2.8rem;
+    font-weight: 700;
+    margin-bottom: 1.5rem;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+    line-height: 1.2;
+}
+
+.hero-subtitle {
+    font-size: 1.2rem;
+    margin-bottom: 2rem;
+    opacity: 0.9;
+}
+
+/* Loan Products */
+.loan-product-card {
+    border: none;
+    border-radius: 15px;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    height: 100%;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+}
+
+.loan-product-card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+}
+
+.loan-product-header {
+    background: linear-gradient(45deg, #f093fb 0%, #f5576c 100%);
+    color: white;
+    padding: 2rem;
+    text-align: center;
+}
+
+.loan-product-icon {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+}
+
+.loan-amount {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: #28a745;
+}
+
+.loan-term {
+    font-size: 1.1rem;
+    color: #6c757d;
+    margin-bottom: 0.5rem;
+}
+
+/* Features Section */
+.feature-box {
+    text-align: center;
+    padding: 2rem;
+    border-radius: 10px;
+    background: white;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+    transition: all 0.3s ease;
+    height: 100%;
+}
+
+.feature-box:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.12);
+}
+
+.feature-icon {
+    font-size: 2.5rem;
+    color: #007bff;
+    margin-bottom: 1rem;
+}
+
+/* Process Steps */
+.process-step {
+    text-align: center;
+    padding: 2rem;
+}
+
+.step-number {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin: 0 auto 1rem;
+}
+
+/* CTA Section */
+.cta-section {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 60px 0;
+}
+
+.cta-title {
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin-bottom: 1.5rem;
+}
+
+/* Stats Section */
+.stats-box {
+    background: white;
+    border-radius: 10px;
+    padding: 2rem;
+    text-align: center;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+}
+
+.stat-number {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: #007bff;
+    margin-bottom: 0.5rem;
+}
+
+.stat-label {
+    font-size: 1rem;
+    color: #6c757d;
+}
+
+/* Testimonials */
+.testimonial-card {
+    background: white;
+    border-radius: 10px;
+    padding: 2rem;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+    height: 100%;
+}
+
+.testimonial-text {
+    font-style: italic;
+    margin-bottom: 1.5rem;
+    color: #495057;
+}
+
+.testimonial-author {
+    font-weight: 600;
+    color: #007bff;
+}
+
+.testimonial-rating {
+    color: #ffc107;
+    margin-bottom: 0.5rem;
+}
+
+/* Mobile Optimizations */
+@media (max-width: 768px) {
+    .hero-section {
+        padding: 40px 0;
+    }
+    
+    .hero-title {
+        font-size: 2rem;
+    }
+    
+    .hero-subtitle {
+        font-size: 1rem;
+    }
+    
+    .loan-amount {
+        font-size: 2rem;
+    }
+    
+    .cta-title {
+        font-size: 1.8rem;
+    }
+    
+    .trust-badge {
+        font-size: 0.75rem;
+        padding: 0.4rem 0.8rem;
+    }
+}
+
+/* Animations */
+@keyframes float {
+    0% { transform: translateY(0px); }
+    50% { transform: translateY(-10px); }
+    100% { transform: translateY(0px); }
+}
+
+.floating {
+    animation: float 3s ease-in-out infinite;
+}
+
+/* South African Colors */
+.sa-theme {
+    background: linear-gradient(90deg, #007a4d 0%, #000000 33%, #de3831 66%, #ffb612 100%);
+}
+
+.sa-accent {
+    color: #007a4d;
+}
+
+/* Trust Badges */
+.trust-badge {
+    display: inline-block;
+    padding: 0.5rem 1rem;
+    background: #e9ecef;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    margin: 0.25rem;
+}
+
+.trust-badge.ncr {
+    background: #d4edda;
+    color: #155724;
+}
+
+.trust-badge.secure {
+    background: #cce5ff;
+    color: #004085;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container">
+        <div class="row align-items-center py-5">
+            <div class="col-lg-6">
+                <div class="hero-content">
+                    <h1 class="hero-title">
+                        Quick Cash Loans for South Africans
+                    </h1>
+                    <p class="hero-subtitle">
+                        Get the cash you need, when you need it. Fast, easy, and secure loans up to R50,000.
+                    </p>
+                    <div class="d-flex flex-wrap gap-3 mb-4">
+                        <span class="trust-badge ncr">
+                            <i class="fas fa-shield-alt me-2"></i>NCR Compliant
+                        </span>
+                        <span class="trust-badge secure">
+                            <i class="fas fa-lock me-2"></i>Bank-Level Security
+                        </span>
+                    </div>
+                    <div class="d-grid gap-3 d-md-flex">
+                        <a href="{% url 'loans_online:loan_application' %}" class="btn btn-light btn-lg px-5">
+                            <i class="fas fa-rocket me-2"></i>Apply Now
+                        </a>
+                        <a href="#loan-products" class="btn btn-outline-light btn-lg px-5">
+                            <i class="fas fa-calculator me-2"></i>Calculate Loan
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6 d-none d-lg-block">
+                <div class="text-center">
+                    <div class="floating">
+                        <i class="fas fa-hand-holding-usd fa-5x opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Loan Products Section -->
+<section id="loan-products" class="py-5 bg-light">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="display-5">Find a Loan That Suits Your Needs</h2>
+            <p class="lead text-muted">Choose from our range of loan products designed for South Africans</p>
+        </div>
+        
+        <div class="row g-4">
+            <!-- Personal Loan -->
+            <div class="col-md-4 mb-4">
+                <div class="loan-product-card">
+                    <div class="loan-product-header">
+                        <div class="loan-product-icon">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <h4>Personal Loan</h4>
+                        <p>Up to R50,000</p>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="loan-amount">R 50,000</div>
+                        <div class="loan-term">Up to 24 months</div>
+                        <p class="text-muted mb-4">Perfect for larger expenses and personal needs</p>
+                        <ul class="list-unstyled">
+                            <li><i class="fas fa-check text-success me-2"></i>Low interest rates</li>
+                            <li><i class="fas fa-check text-success me-2"></i>Flexible repayment terms</li>
+                            <li><i class="fas fa-check text-success me-2"></i>Quick approval</li>
+                        </ul>
+                        <a href="{% url 'loans_online:loan_application' %}" class="btn btn-primary w-100">
+                            Apply Now
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Cash Advance -->
+            <div class="col-md-4 mb-4">
+                <div class="loan-product-card">
+                    <div class="loan-product-header">
+                        <div class="loan-product-icon">
+                            <i class="fas fa-bolt"></i>
+                        </div>
+                        <h4>Cash Advance</h4>
+                        <p>Up to R10,000</p>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="loan-amount">R 10,000</div>
+                        <div class="loan-term">Short-term</div>
+                        <p class="text-muted mb-4">Quick cash for emergency needs</p>
+                        <ul class="list-unstyled">
+                            <li><i class="fas fa-check text-success me-2"></i>Instant approval</li>
+                            <li><i class="fas fa-check text-success me-2"></i>Same-day payout</li>
+                            <li><i class="fas fa-check text-success me-2"></i>Minimal documentation</li>
+                        </ul>
+                        <a href="{% url 'loans_online:loan_application' %}" class="btn btn-success w-100">
+                            Get Cash Now
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Pay Day Loan -->
+            <div class="col-md-4 mb-4">
+                <div class="loan-product-card">
+                    <div class="loan-product-header">
+                        <div class="loan-product-icon">
+                            <i class="fas fa-calendar-day"></i>
+                        </div>
+                        <h4>Pay Day Loan</h4>
+                        <p>Up to R5,000</p>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="loan-amount">R 5,000</div>
+                        <div class="loan-term">Until next payday</div>
+                        <p class="text-muted mb-4">Bridge the gap until your next pay day</p>
+                        <ul class="list-unstyled">
+                            <li><i class="fas fa-check text-success me-2"></i>Super fast</li>
+                            <li><i class="fas fa-check text-success me-2"></i>Easy to qualify</li>
+                            <li><i class="fas fa-check text-success me-2"></i>No credit checks</li>
+                        </ul>
+                        <a href="{% url 'loans_online:loan_application' %}" class="btn btn-warning w-100">
+                            Apply Now
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="display-5">Why Choose Us?</h2>
+            <p class="lead text-muted">South Africa's trusted micro-lending partner</p>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-md-3">
+                <div class="feature-box">
+                    <div class="feature-icon">
+                        <i class="fas fa-rocket"></i>
+                    </div>
+                    <h5>Fast & Easy</h5>
+                    <p>Quick application process with same-day approval and payout</p>
+                </div>
+            </div>
+            
+            <div class="col-md-3">
+                <div class="feature-box">
+                    <div class="feature-icon">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <h5>Secure & Safe</h5>
+                    <p>Bank-level security and NCR compliant lending practices</p>
+                </div>
+            </div>
+            
+            <div class="col-md-3">
+                <div class="feature-box">
+                    <div class="feature-icon">
+                        <i class="fas fa-percentage"></i>
+                    </div>
+                    <h5>Low Rates</h5>
+                    <p>Competitive interest rates with no hidden fees</p>
+                </div>
+            </div>
+            
+            <div class="col-md-3">
+                <div class="feature-box">
+                    <div class="feature-icon">
+                        <i class="fas fa-headset"></i>
+                    </div>
+                    <h5>24/7 Support</h5>
+                    <p>Dedicated customer support whenever you need us</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Process Steps -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="display-5">Fast & Easy Application Process</h2>
+            <p class="lead text-muted">Get your cash in 3 simple steps</p>
+        </div>
+        
+        <div class="row">
+            <div class="col-md-3">
+                <div class="process-step">
+                    <div class="step-number">1</div>
+                    <h5>Apply Online</h5>
+                    <p>Fill out our simple online application form</p>
+                </div>
+            </div>
+            
+            <div class="col-md-3">
+                <div class="process-step">
+                    <div class="step-number">2</div>
+                    <h5>Get Approved</h5>
+                    <p>Receive instant approval decision</p>
+                </div>
+            </div>
+            
+            <div class="col-md-3">
+                <div class="process-step">
+                    <div class="step-number">3</div>
+                    <h5>Submit Documents</h5>
+                    <p>Upload required FICA documents</p>
+                </div>
+            </div>
+            
+            <div class="col-md-3">
+                <div class="process-step">
+                    <div class="step-number">4</div>
+                    <h5>Get Your Cash</h5>
+                    <p>Receive funds directly in your bank account</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Stats Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="display-5">Trusted by South Africans</h2>
+            <p class="lead text-muted">Join thousands of satisfied customers</p>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-md-3">
+                <div class="stats-box">
+                    <div class="stat-number">50,000+</div>
+                    <div class="stat-label">Happy Customers</div>
+                </div>
+            </div>
+            
+            <div class="col-md-3">
+                <div class="stats-box">
+                    <div class="stat-number">R 10M+</div>
+                    <div class="stat-label">Loans Disbursed</div>
+                </div>
+            </div>
+            
+            <div class="col-md-3">
+                <div class="stats-box">
+                    <div class="stat-number">98%</div>
+                    <div class="stat-label">Approval Rate</div>
+                </div>
+            </div>
+            
+            <div class="col-md-3">
+                <div class="stats-box">
+                    <div class="stat-number">24hr</div>
+                    <div class="stat-label">Average Payout</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Testimonials -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="display-5">What Our Customers Say</h2>
+            <p class="lead text-muted">Real stories from real South Africans</p>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="testimonial-card">
+                    <div class="testimonial-rating">
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <div class="testimonial-text">
+                        "Quick and easy process. Got my cash the same day I applied. Highly recommended!"
+                    </div>
+                    <div class="testimonial-author">
+                        - Thabo M., Johannesburg
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="testimonial-card">
+                    <div class="testimonial-rating">
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <div class="testimonial-text">
+                        "Best loan service in South Africa. Transparent fees and great customer service."
+                    </div>
+                    <div class="testimonial-author">
+                        - Sarah K., Cape Town
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="testimonial-card">
+                    <div class="testimonial-rating">
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <div class="testimonial-text">
+                        "Helped me through a tough time. Application was simple and approval was fast."
+                    </div>
+                    <div class="testimonial-author">
+                        - John D., Durban
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="cta-section">
+    <div class="container">
+        <div class="text-center">
+            <h2 class="cta-title">Ready to Get Your Cash?</h2>
+            <p class="lead mb-4">Join thousands of South Africans who trust us for their financial needs</p>
+            <div class="d-flex justify-content-center gap-3 flex-wrap">
+                <a href="{% url 'loans_online:loan_application' %}" class="btn btn-light btn-lg px-5">
+                    <i class="fas fa-rocket me-2"></i>Apply Now
+                </a>
+                <a href="tel:08001234567" class="btn btn-outline-light btn-lg px-5">
+                    <i class="fas fa-phone me-2"></i>Call Us
+                </a>
+            </div>
+            <div class="mt-4">
+                <small>
+                    <i class="fas fa-shield-alt me-2"></i>
+                    NCR Licensed • Secure • Confidential • No Hidden Fees
+                </small>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

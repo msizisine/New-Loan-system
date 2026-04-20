@@ -1,0 +1,209 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Repayment Management - Lesedi Cash{% endblock %}
+
+{% block extra_css %}
+<style>
+.dashboard-card {
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    padding: 20px;
+    margin-bottom: 20px;
+}
+.stat-card {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 1.5rem;
+    border-radius: 10px;
+    text-align: center;
+}
+.stat-number {
+    font-size: 2rem;
+    font-weight: bold;
+}
+.stat-label {
+    font-size: 0.9rem;
+    opacity: 0.9;
+}
+.repayment-row {
+    border-bottom: 1px solid #eee;
+    padding: 15px 0;
+}
+.repayment-row:last-child {
+    border-bottom: none;
+}
+.status-completed {
+    color: #28a745;
+    font-weight: bold;
+}
+.status-pending {
+    color: #ffc107;
+    font-weight: bold;
+}
+.status-failed {
+    color: #dc3545;
+    font-weight: bold;
+}
+.source-badge {
+    background: #e9ecef;
+    color: #495057;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 0.8rem;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <h1><i class="fas fa-hand-holding-usd"></i> Repayment Management</h1>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="stat-number">{{ total_repayments }}</div>
+                <div class="stat-label">Total Repayments</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="stat-number">{{ today_repayments }}</div>
+                <div class="stat-label">Today's Repayments</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="stat-number">{{ active_sources|length }}</div>
+                <div class="stat-label">Active Sources</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="stat-number">
+                    <a href="{% url 'payments:manual_repayment' %}" class="text-white text-decoration-none">
+                        <i class="fas fa-plus"></i> Add
+                    </a>
+                </div>
+                <div class="stat-label">Quick Actions</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Quick Actions -->
+        <div class="col-md-8">
+            <div class="dashboard-card">
+                <h3><i class="fas fa-bolt"></i> Quick Actions</h3>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <a href="{% url 'payments:manual_repayment' %}" class="btn btn-primary btn-lg w-100">
+                            <i class="fas fa-edit"></i> Manual Repayment
+                        </a>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <a href="{% url 'payments:csv_upload' %}" class="btn btn-success btn-lg w-100">
+                            <i class="fas fa-file-csv"></i> CSV Upload
+                        </a>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <a href="{% url 'payments:api_sources' %}" class="btn btn-info btn-lg w-100">
+                            <i class="fas fa-plug"></i> API Connectors
+                        </a>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <a href="{% url 'payments:repayment_list' %}" class="btn btn-secondary btn-lg w-100">
+                            <i class="fas fa-list"></i> View All
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Active Sources -->
+        <div class="col-md-4">
+            <div class="dashboard-card">
+                <h3><i class="fas fa-plug"></i> Active Sources</h3>
+                {% if active_sources %}
+                    {% for source in active_sources %}
+                    <div class="mb-2">
+                        <span class="source-badge">{{ source.get_source_type_display }}</span>
+                        <strong>{{ source.name }}</strong>
+                        {% if source.auto_sync %}
+                            <i class="fas fa-sync text-success" title="Auto-sync enabled"></i>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted">No active sources configured.</p>
+                {% endif %}
+                
+                <div class="mt-3">
+                    <a href="{% url 'payments:api_sources' %}" class="btn btn-sm btn-outline-primary">
+                        <i class="fas fa-cog"></i> Manage Sources
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Repayments -->
+    <div class="row">
+        <div class="col-12">
+            <div class="dashboard-card">
+                <h3><i class="fas fa-clock"></i> Recent Repayments</h3>
+                {% if recent_repayments %}
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Reference</th>
+                                    <th>Customer</th>
+                                    <th>Amount</th>
+                                    <th>Method</th>
+                                    <th>Date</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for payment in recent_repayments %}
+                                <tr>
+                                    <td>
+                                        <a href="{% url 'payments:repayment_detail' payment.id %}">
+                                            {{ payment.reference_number }}
+                                        </a>
+                                    </td>
+                                    <td>{{ payment.loan.customer.full_name }}</td>
+                                    <td>R{{ payment.amount|floatformat:2 }}</td>
+                                    <td>{{ payment.payment_method.name }}</td>
+                                    <td>{{ payment.payment_date|date:"Y-m-d H:i" }}</td>
+                                    <td>
+                                        <span class="status-{{ payment.status|lower }}">
+                                            {{ payment.get_status_display }}
+                                        </span>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="text-muted">No recent repayments found.</p>
+                {% endif %}
+                
+                <div class="mt-3">
+                    <a href="{% url 'payments:repayment_list' %}" class="btn btn-primary">
+                        <i class="fas fa-list"></i> View All Repayments
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

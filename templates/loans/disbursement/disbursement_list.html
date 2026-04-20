@@ -1,0 +1,237 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Loan Disbursements - Lesedi Cash{% endblock %}
+
+{% block extra_css %}
+<style>
+    .disbursement-card {
+        border-left: 4px solid #007bff;
+        transition: all 0.3s ease;
+    }
+    .disbursement-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+    .status-badge {
+        font-size: 0.8em;
+        padding: 0.25rem 0.5rem;
+    }
+    .amount {
+        font-weight: bold;
+        color: #28a745;
+    }
+    .method-badge {
+        background-color: #6c757d;
+        color: white;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1><i class="fas fa-money-bill-wave"></i> Loan Disbursements</h1>
+                <div>
+                    <a href="{% url 'loans_staff:disbursement_dashboard' %}" class="btn btn-info">
+                        <i class="fas fa-chart-line"></i> Dashboard
+                    </a>
+                    <a href="{% url 'loans_staff:export_disbursements' %}" class="btn btn-success">
+                        <i class="fas fa-download"></i> Export CSV
+                    </a>
+                </div>
+            </div>
+            
+            <!-- Search and Filter -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <form method="get" class="row g-3">
+                        <div class="col-md-3">
+                            {{ form.search }}
+                        </div>
+                        <div class="col-md-2">
+                            {{ form.status }}
+                        </div>
+                        <div class="col-md-2">
+                            {{ form.method }}
+                        </div>
+                        <div class="col-md-2">
+                            {{ form.date_from }}
+                        </div>
+                        <div class="col-md-2">
+                            {{ form.date_to }}
+                        </div>
+                        <div class="col-md-1">
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="fas fa-search"></i>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Statistics -->
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <div class="card bg-primary text-white">
+                        <div class="card-body">
+                            <h5 class="card-title">Total Disbursements</h5>
+                            <h3>{{ total_disbursements }}</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-warning text-white">
+                        <div class="card-body">
+                            <h5 class="card-title">Pending</h5>
+                            <h3>{{ pending_count }}</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-success text-white">
+                        <div class="card-body">
+                            <h5 class="card-title">Completed</h5>
+                            <h3>{{ completed_count }}</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-info text-white">
+                        <div class="card-body">
+                            <h5 class="card-title">Total Amount</h5>
+                            <h3>R {{ total_amount|floatformat:2 }}</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Disbursements List -->
+            <div class="card">
+                <div class="card-body">
+                    {% if disbursements %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Loan #</th>
+                                        <th>Customer</th>
+                                        <th>Amount</th>
+                                        <th>Method</th>
+                                        <th>Status</th>
+                                        <th>Created</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for disbursement in disbursements %}
+                                    <tr class="disbursement-card">
+                                        <td>#{{ disbursement.id }}</td>
+                                        <td>{{ disbursement.loan_number }}</td>
+                                        <td>{{ disbursement.customer_name }}</td>
+                                        <td class="amount">R {{ disbursement.disbursement_amount|floatformat:2 }}</td>
+                                        <td>
+                                            <span class="badge method-badge">{{ disbursement.get_method_display }}</span>
+                                        </td>
+                                        <td>
+                                            {% if disbursement.status == 'PENDING' %}
+                                                <span class="badge bg-warning">Pending</span>
+                                            {% elif disbursement.status == 'PROCESSING' %}
+                                                <span class="badge bg-info">Processing</span>
+                                            {% elif disbursement.status == 'COMPLETED' %}
+                                                <span class="badge bg-success">Completed</span>
+                                            {% elif disbursement.status == 'FAILED' %}
+                                                <span class="badge bg-danger">Failed</span>
+                                            {% elif disbursement.status == 'CANCELLED' %}
+                                                <span class="badge bg-secondary">Cancelled</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ disbursement.created_at|date:"Y-m-d H:i" }}</td>
+                                        <td>
+                                            <div class="btn-group">
+                                                <a href="{% url 'loans_staff:disbursement_detail' disbursement.id %}" 
+                                                   class="btn btn-sm btn-outline-primary">
+                                                    <i class="fas fa-eye"></i>
+                                                </a>
+                                                {% if disbursement.status == 'PENDING' %}
+                                                    <form method="post" action="{% url 'loans_staff:process_disbursement' disbursement.id %}" 
+                                                          class="d-inline">
+                                                        {% csrf_token %}
+                                                        <button type="submit" class="btn btn-sm btn-success"
+                                                                onclick="return confirm('Process this disbursement?')">
+                                                            <i class="fas fa-play"></i>
+                                                        </button>
+                                                    </form>
+                                                {% endif %}
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <!-- Pagination -->
+                        {% if is_paginated %}
+                        <nav aria-label="Disbursements pagination">
+                            <ul class="pagination justify-content-center">
+                                {% if page_obj.has_previous %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page=1">First</a>
+                                    </li>
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a>
+                                    </li>
+                                {% endif %}
+                                
+                                <li class="page-item active">
+                                    <span class="page-link">
+                                        Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                                    </span>
+                                </li>
+                                
+                                {% if page_obj.has_next %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a>
+                                    </li>
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}">Last</a>
+                                    </li>
+                                {% endif %}
+                            </ul>
+                        </nav>
+                        {% endif %}
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i class="fas fa-money-bill-wave fa-3x text-muted mb-3"></i>
+                            <h5 class="text-muted">No disbursements found</h5>
+                            <p class="text-muted">Try adjusting your search criteria</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Auto-refresh pending disbursements every 30 seconds
+setInterval(function() {
+    // Update pending count
+    fetch('{% url "loans_staff:ajax_disbursement_stats" %}', {
+        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+    })
+    .then(response => response.json())
+    .then(data => {
+        // Update statistics if needed
+        console.log('Disbursement stats updated:', data);
+    })
+    .catch(error => console.error('Error updating stats:', error));
+}, 30000);
+</script>
+{% endblock %}

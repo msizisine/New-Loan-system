@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>New Loan Application - Lesedi Cash</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .header {
+            background: #dc3545;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            border-radius: 5px 5px 0 0;
+        }
+        .content {
+            background: white;
+            padding: 30px;
+            border: 1px solid #ddd;
+            border-radius: 0 0 5px 5px;
+        }
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        .highlight {
+            background: #fff3cd;
+            padding: 15px;
+            border-left: 4px solid #ffc107;
+            margin: 20px 0;
+        }
+        .btn {
+            display: inline-block;
+            padding: 12px 24px;
+            background: #dc3545;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        .btn-primary {
+            background: #0056b3;
+        }
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+            font-size: 12px;
+        }
+        .urgent {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo">Lesedi Cash</div>
+        <h1>NEW LOAN APPLICATION</h1>
+    </div>
+    
+    <div class="content">
+        <div class="urgent">
+            <strong>URGENT:</strong> A new loan application has been submitted and requires immediate review.
+        </div>
+        
+        <h2>Application Details</h2>
+        <div class="highlight">
+            <p><strong>Application Number:</strong> {{ application_number }}</p>
+            <p><strong>Applicant Name:</strong> {{ full_name }}</p>
+            <p><strong>ID Number:</strong> {{ application.id_number }}</p>
+            <p><strong>Phone:</strong> {{ application.cellphone_number }}</p>
+            <p><strong>Email:</strong> {{ application.emailaddress }}</p>
+            <p><strong>Loan Amount Requested:</strong> R {{ loan_amount|floatformat:2 }}</p>
+            <p><strong>Loan Period:</strong> {{ loan_period }} months</p>
+            <p><strong>Net Monthly Income:</strong> R {{ application.net_pay|floatformat:2 }}</p>
+            <p><strong>Submitted:</strong> {{ application.created_at|date:"d F Y H:i" }}</p>
+        </div>
+        
+        <h3>Required Actions</h3>
+        <ol>
+            <li><strong>Document Verification:</strong> Check if all required documents have been uploaded</li>
+            <li><strong>Affordability Assessment:</strong> Verify that the loan meets NCR guidelines</li>
+            <li><strong>Credit Check:</strong> Perform necessary credit and affordability checks</li>
+            <li><strong>Contact Applicant:</strong> Call if additional information is needed</li>
+            <li><strong>Make Decision:</strong> Approve, decline, or request additional information</li>
+        </ol>
+        
+        <h3>Application Summary</h3>
+        <ul>
+            <li><strong>Employer:</strong> {{ application.employer_name }}</li>
+            <li><strong>Monthly Expenses:</strong> R {{ application.total_expenses|floatformat:2 }}</li>
+            <li><strong>Disposable Income:</strong> R {{ application.net_disposable_income|floatformat:2 }}</li>
+            <li><strong>Affordability Ratio:</strong> {{ application.affordability_ratio|floatformat:1 }}%</li>
+            <li><strong>Estimated Monthly Payment:</strong> R {{ application.monthly_payment|floatformat:2 }}</li>
+        </ul>
+        
+        {% if review_url %}
+        <p style="text-align: center;">
+            <a href="{{ review_url }}" class="btn btn-primary">Review Application in Admin</a>
+        </p>
+        {% endif %}
+        
+        <h3>Priority Level</h3>
+        <div class="highlight">
+            {% if loan_amount > 20000 %}
+                <strong>HIGH PRIORITY:</strong> Large loan amount (R {{ loan_amount|floatformat:2 }})
+            {% elif loan_amount > 10000 %}
+                <strong>MEDIUM PRIORITY:</strong> Medium loan amount (R {{ loan_amount|floatformat:2 }})
+            {% else %}
+                <strong>STANDARD PRIORITY:</strong> Regular loan amount (R {{ loan_amount|floatformat:2 }})
+            {% endif %}
+        </div>
+        
+        <h3>Contact Information</h3>
+        <p>If you need to contact the applicant:</p>
+        <ul>
+            <li><strong>Phone:</strong> {{ application.cellphone_number }}</li>
+            <li><strong>Email:</strong> {{ application.emailaddress }}</li>
+            <li><strong>Employer Contact:</strong> {{ application.employer_contact }}</li>
+        </ul>
+        
+        <p><strong>Next Steps:</strong> Please review this application as soon as possible to ensure timely processing and customer satisfaction.</p>
+        
+        <p>Best regards,<br>
+        Lesedi Cash Automated System</p>
+    </div>
+    
+    <div class="footer">
+        <p>© 2024 Lesedi Cash Advances. All rights reserved. | NCR Compliant | Registered Financial Services Provider</p>
+        <p>This is an automated notification. Please do not reply to this email.</p>
+    </div>
+</body>
+</html>

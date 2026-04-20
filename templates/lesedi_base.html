@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Lesedi Cash Advances - Your preferred loan partner{% endblock %}</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    
+    {% load static %}
+    <link href="{% static 'css/lesedi.css' %}" rel="stylesheet">
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="{% static 'manifest.json' %}">
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand fw-bold d-flex align-items-center" href="{% url 'lesedi_home' %}">
+                <img src="{% static 'images/lesedi-logo.png' %}" alt="Lesedi Cash" height="40" class="me-2">
+                Lesedi Cash
+            </a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'lesedi_home' %}">
+                            <i class="fas fa-home me-1"></i> Home
+                        </a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-money-bill-wave me-1"></i> Loan Products
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="{% url 'loans_online:loan_application' %}">
+                                <i class="fas fa-user me-1"></i> Personal Loan
+                            </a></li>
+                            <li><a class="dropdown-item" href="{% url 'loans_online:loan_application' %}">
+                                <i class="fas fa-bolt me-1"></i> Cash Advances
+                            </a></li>
+                            <li><a class="dropdown-item" href="{% url 'loans_online:loan_application' %}">
+                                <i class="fas fa-calendar-day me-1"></i> Pay Day Loan
+                            </a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'about_us' %}">
+                            <i class="fas fa-info-circle me-1"></i> About Us
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'contact' %}">
+                            <i class="fas fa-phone me-1"></i> Contact
+                        </a>
+                    </li>
+                </ul>
+                
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <a class="nav-link btn btn-outline-light px-3" href="{% url 'loans_auth:unified_login' %}">
+                            <i class="fas fa-sign-in-alt me-1"></i> Login
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link btn btn-warning text-dark px-3" href="{% url 'loans_online:loan_application' %}">
+                            <i class="fas fa-rocket me-1"></i> Apply Now
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-white" href="tel:078-735-8888">
+                            <i class="fas fa-phone-alt me-1"></i> 078-735-8888
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main>
+        {% if messages %}
+            <div class="container mt-3">
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-white py-5 mt-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <img src="{% static 'images/lesedi-logo.png' %}" alt="Lesedi Cash" height="60" class="mb-2">
+                    </div>
+                    <h5 class="fw-bold mb-3">Lesedi Cash</h5>
+                    <p>Your preferred loan partner in South Africa. We provide fast, easy, and reliable loan solutions to meet your financial needs.</p>
+                    <div class="social-links">
+                        <a href="#" class="text-white me-3"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#" class="text-white me-3"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="text-white me-3"><i class="fab fa-linkedin-in"></i></a>
+                        <a href="#" class="text-white"><i class="fab fa-instagram"></i></a>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <h5 class="fw-bold mb-3">Quick Links</h5>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><a href="{% url 'loans_online:loan_application' %}" class="text-white text-decoration-none">Personal Loan</a></li>
+                        <li class="mb-2"><a href="{% url 'loans_online:loan_application' %}" class="text-white text-decoration-none">Cash Advances</a></li>
+                        <li class="mb-2"><a href="{% url 'loans_online:loan_application' %}" class="text-white text-decoration-none">Pay Day Loan</a></li>
+                        <li class="mb-2"><a href="{% url 'about_us' %}" class="text-white text-decoration-none">About Us</a></li>
+                        <li class="mb-2"><a href="{% url 'contact' %}" class="text-white text-decoration-none">Contact</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4">
+                    <h5 class="fw-bold mb-3">Contact Info</h5>
+                    <ul class="list-unstyled">
+                        <li class="mb-2">
+                            <i class="fas fa-phone-alt me-2"></i>
+                            <a href="tel:078-735-8888" class="text-white text-decoration-none">078-735-8888</a>
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-envelope me-2"></i>
+                            <a href="mailto:info@lesedicash.co.za" class="text-white text-decoration-none">info@lesedicash.co.za</a>
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-clock me-2"></i>
+                            Mon - Fri: 8:00 AM - 5:00 PM
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-map-marker-alt me-2"></i>
+                            South Africa
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <hr class="my-4">
+            <div class="text-center">
+                <p class="mb-0">&copy; 2024 Lesedi Cash Advances. All rights reserved. | NCR Compliant | Registered Financial Services Provider</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- PWA Install Button -->
+    <div id="pwa-install-container" style="display: none; position: fixed; bottom: 20px; right: 20px; z-index: 1000;">
+        <button id="pwa-install-button" style="background: #0d6efd; color: white; padding: 12px 24px; border: none; border-radius: 8px; cursor: pointer; font-size: 16px; font-weight: 500; box-shadow: 0 4px 12px rgba(0,0,0,0.15);">
+            Install App
+        </button>
+    </div>
+    
+    <!-- Service Worker Registration with PWA Install Prompt -->
+    <script>
+        let deferredPrompt;
+        const installButton = document.getElementById('pwa-install-button');
+        const installContainer = document.getElementById('pwa-install-container');
+
+        // Register Service Worker
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', function() {
+                navigator.serviceWorker.register('/service-worker.js')
+                    .then(function(registration) {
+                        console.log('[PWA] Service Worker registered with scope:', registration.scope);
+                        console.log('[PWA] Service Worker state:', registration.state);
+                    })
+                    .catch(function(error) {
+                        console.log('[PWA] Service Worker registration failed:', error);
+                    });
+            });
+        }
+
+        // Listen for beforeinstallprompt event
+        window.addEventListener('beforeinstallprompt', (e) => {
+            console.log('[PWA] beforeinstallprompt event fired');
+            e.preventDefault();
+            deferredPrompt = e;
+            
+            // Show install button
+            installContainer.style.display = 'block';
+        });
+
+        // Handle install button click
+        installButton.addEventListener('click', async () => {
+            console.log('[PWA] Install button clicked');
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                const { outcome } = await deferredPrompt.userChoice;
+                console.log('[PWA] User response:', outcome);
+                deferredPrompt = null;
+                
+                // Hide install button
+                installContainer.style.display = 'none';
+            }
+        });
+
+        // Hide install button if app is already installed
+        window.addEventListener('appinstalled', () => {
+            console.log('[PWA] App installed');
+            installContainer.style.display = 'none';
+        });
+    </script>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

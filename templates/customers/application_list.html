@@ -1,0 +1,285 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Applications - South African Micro-Lending System{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-12">
+            <!-- Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="mb-0">
+                    <i class="fas fa-list me-2"></i>
+                    My Applications
+                </h1>
+                <a href="{% url 'loans_online:loan_application' %}" class="btn btn-primary">
+                    <i class="fas fa-plus me-2"></i>
+                    New Application
+                </a>
+            </div>
+
+            <!-- Filter Bar -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <form method="get" class="row g-3">
+                        <div class="col-md-4">
+                            <label for="status" class="form-label">Filter by Status</label>
+                            <select name="status" id="status" class="form-select">
+                                <option value="">All Status</option>
+                                {% for status_value, status_label in status_choices %}
+                                    <option value="{{ status_value }}" {% if current_status == status_value %}selected{% endif %}>
+                                        {{ status_label }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="search" class="form-label">Search</label>
+                            <input type="text" name="search" id="search" class="form-control" 
+                                   placeholder="Search by name, ID, or email..." value="{{ search_query }}">
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">&nbsp;</label>
+                            <button type="submit" class="btn btn-outline-primary w-100">
+                                <i class="fas fa-search"></i>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Applications List -->
+            {% if applications %}
+                <div class="row">
+                    {% for application in applications %}
+                        <div class="col-lg-6 mb-4">
+                            <div class="card">
+                                <div class="card-header">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <h6 class="mb-0">
+                                            Application #{{ forloop.counter }}
+                                        </h6>
+                                        <span class="badge bg-{{ application.loan_approval|lower }}">
+                                            {{ application.loan_approval }}
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <strong>Applicant:</strong><br>
+                                            {{ application.first_name }} {{ application.last_name }}
+                                        </div>
+                                        <div class="col-md-6">
+                                            <strong>Amount:</strong><br>
+                                            R {{ application.required_loan|floatformat:2 }}
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <strong>Period:</strong><br>
+                                            {{ application.Loan_period }} months
+                                        </div>
+                                        <div class="col-md-6">
+                                            <strong>Submitted:</strong><br>
+                                            {{ application.created_at|date:"d M Y" }}
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-12">
+                                            <strong>Purpose:</strong><br>
+                                            {{ application.purpose|default:"Not specified" }}
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <strong>Status:</strong><br>
+                                            {% if application.loan_approval == 'Pending' %}
+                                                <span class="badge bg-warning">
+                                                    <i class="fas fa-clock me-1"></i>{{ application.loan_approval }}
+                                                </span>
+                                            {% elif application.loan_approval == 'Approved' %}
+                                                <span class="badge bg-success">
+                                                    <i class="fas fa-check me-1"></i>{{ application.loan_approval }}
+                                                </span>
+                                            {% elif application.loan_approval == 'Rejected' %}
+                                                <span class="badge bg-danger">
+                                                    <i class="fas fa-times me-1"></i>{{ application.loan_approval }}
+                                                </span>
+                                            {% else %}
+                                                <span class="badge bg-info">
+                                                    <i class="fas fa-spinner me-1"></i>{{ application.loan_approval }}
+                                                </span>
+                                            {% endif %}
+                                        </div>
+                                        <div class="col-md-6">
+                                            <strong>Account #:</strong><br>
+                                            <code>{{ application.account_number }}</code>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Documents Status -->
+                                    <div class="mt-3">
+                                        <strong>Documents:</strong>
+                                        <div class="mt-2">
+                                            {% if application.support_doc %}
+                                                <span class="badge bg-success me-2">
+                                                    <i class="fas fa-check"></i> ID
+                                                </span>
+                                            {% else %}
+                                                <span class="badge bg-secondary me-2">
+                                                    <i class="fas fa-times"></i> ID
+                                                </span>
+                                            {% endif %}
+                                            
+                                            {% if application.support_doc1 %}
+                                                <span class="badge bg-success me-2">
+                                                    <i class="fas fa-check"></i> Residence
+                                                </span>
+                                            {% else %}
+                                                <span class="badge bg-secondary me-2">
+                                                    <i class="fas fa-times"></i> Residence
+                                                </span>
+                                            {% endif %}
+                                            
+                                            {% if application.support_doc2 %}
+                                                <span class="badge bg-success me-2">
+                                                    <i class="fas fa-check"></i> Payslips
+                                                </span>
+                                            {% else %}
+                                                <span class="badge bg-secondary me-2">
+                                                    <i class="fas fa-times"></i> Payslips
+                                                </span>
+                                            {% endif %}
+                                            
+                                            {% if application.support_doc3 %}
+                                                <span class="badge bg-success me-2">
+                                                    <i class="fas fa-check"></i> Statements
+                                                </span>
+                                            {% else %}
+                                                <span class="badge bg-secondary me-2">
+                                                    <i class="fas fa-times"></i> Statements
+                                                </span>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Action Buttons -->
+                                    <div class="mt-3 d-flex gap-2">
+                                        <a href="{% url 'loans_online:loan_application_status' application.account_number %}" 
+                                           class="btn btn-primary btn-sm">
+                                            <i class="fas fa-eye me-1"></i>View Status
+                                        </a>
+                                        {% if not application.support_doc or not application.support_doc1 or not application.support_doc2 or not application.support_doc3 %}
+                                            <a href="{% url 'customer_documents' %}" class="btn btn-warning btn-sm">
+                                                <i class="fas fa-upload me-1"></i>Upload Documents
+                                            </a>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-folder-open fa-5x text-muted mb-3"></i>
+                    <h3 class="text-muted">No Applications Found</h3>
+                    <p class="text-muted">You haven't submitted any loan applications yet.</p>
+                    <a href="{% url 'loans_online:loan_application' %}" class="btn btn-primary btn-lg">
+                        <i class="fas fa-plus me-2"></i>
+                        Apply for Your First Loan
+                    </a>
+                </div>
+            {% endif %}
+
+            <!-- Pagination -->
+            {% if is_paginated %}
+                <div class="d-flex justify-content-center mt-4">
+                    <nav>
+                        <ul class="pagination">
+                            {% if page_obj.has_previous %}
+                                <li>
+                                    <a href="?page={{ page_obj.previous_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if current_status %}&status={{ current_status }}{% endif %}" 
+                                       class="page-link">
+                                        <i class="fas fa-chevron-left"></i>
+                                    </a>
+                                </li>
+                            {% endif %}
+                            
+                            {% for num in page_obj.paginator.page_range %}
+                                {% if page_obj.number == num %}
+                                    <li class="active">
+                                        <span class="page-link">{{ num }}</span>
+                                    </li>
+                                {% else %}
+                                    <li>
+                                        <a href="?page={{ num }}{% if search_query %}&search={{ search_query }}{% endif %}{% if current_status %}&status={{ current_status }}{% endif %}" 
+                                           class="page-link">
+                                            {{ num }}
+                                        </a>
+                                    </li>
+                                {% endif %}
+                            {% endfor %}
+                            
+                            {% if page_obj.has_next %}
+                                <li>
+                                    <a href="?page={{ page_obj.next_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if current_status %}&status={{ current_status }}{% endif %}" 
+                                           class="page-link">
+                                        <i class="fas fa-chevron-right"></i>
+                                    </a>
+                                </li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+.card-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border: none;
+}
+
+.pagination {
+    display: flex;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.pagination li {
+    margin: 0 2px;
+}
+
+.page-link {
+    display: block;
+    padding: 8px 16px;
+    text-decoration: none;
+    color: #007bff;
+    border: 1px solid #dee2e6;
+    border-radius: 4px;
+    transition: all 0.3s ease;
+}
+
+.page-link:hover {
+    background-color: #007bff;
+    color: white;
+}
+
+.pagination .active .page-link {
+    background-color: #007bff;
+    color: white;
+    border-color: #007bff;
+}
+
+.badge {
+    font-size: 0.75rem;
+}
+</style>
+{% endblock %}

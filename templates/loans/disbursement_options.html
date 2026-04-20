@@ -1,0 +1,370 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Disbursement Options - {{ title }}{% endblock %}
+
+{% block extra_css %}
+<style>
+.dashboard-card {
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    padding: 20px;
+    margin-bottom: 20px;
+}
+.option-card {
+    background: white;
+    border: 2px solid #e9ecef;
+    border-radius: 8px;
+    padding: 20px;
+    text-align: center;
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+.option-card:hover, .option-card.active {
+    border-color: #007bff;
+    box-shadow: 0 4px 12px rgba(0,123,255,0.15);
+}
+.option-card.active {
+    background: #f0f7ff;
+}
+.option-icon {
+    font-size: 2.5rem;
+    color: #007bff;
+    margin-bottom: 10px;
+}
+.bank-details {
+    background: #f8f9fa;
+    padding: 15px;
+    border-radius: 5px;
+    margin-bottom: 20px;
+}
+.form-section {
+    display: none;
+    animation: fadeIn 0.3s ease;
+}
+.form-section.active {
+    display: block;
+}
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1>Disbursement Options</h1>
+                <a href="{% url 'loans_staff:disbursements' %}" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left me-1"></i> Back to Disbursements
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Application Details -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="dashboard-card">
+                <h4><i class="fas fa-user text-primary"></i> Application Details</h4>
+                <div class="row mt-3">
+                    <div class="col-md-4">
+                        <p><strong>Customer:</strong> {{ customer_name }}</p>
+                        <p><strong>Application ID:</strong> #{{ application.id }}</p>
+                    </div>
+                    <div class="col-md-4">
+                        <p><strong>Loan Amount:</strong> R {{ loan_amount|floatformat:2 }}</p>
+                        <p><strong>Initiation Fee:</strong> R {{ initiation_fee|floatformat:2 }}</p>
+                    </div>
+                    <div class="col-md-4">
+                        <p class="mb-0"><strong>Disbursement Amount:</strong></p>
+                        <p class="text-success" style="font-size: 1.4rem; font-weight: 700;">R {{ loan_amount|floatformat:2 }}</p>
+                        <small class="text-muted">Amount to be paid to borrower</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bank Details -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="bank-details">
+                <h5><i class="fas fa-university"></i> Borrower Bank Details</h5>
+                <div class="row mt-3">
+                    <div class="col-md-3">
+                        <p><strong>Bank:</strong> {{ bank_details.bank_name|default:"N/A" }}</p>
+                    </div>
+                    <div class="col-md-3">
+                        <p><strong>Account Number:</strong> {{ bank_details.account_number|default:"N/A" }}</p>
+                    </div>
+                    <div class="col-md-3">
+                        <p><strong>Account Type:</strong> {{ bank_details.account_type|default:"N/A" }}</p>
+                    </div>
+                    <div class="col-md-3">
+                        <p><strong>Branch Code:</strong> {{ bank_details.branch_code|default:"N/A" }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Disbursement Options -->
+    <div class="row mb-4" id="option-cards">
+        <div class="col-md-4">
+            <div class="option-card" id="card-manual" onclick="showForm('manual')">
+                <div class="option-icon"><i class="fas fa-hand-holding-usd"></i></div>
+                <h5>Manual EFT Payment</h5>
+                <p class="text-muted small">Manually process EFT payment to borrower's account</p>
+                <span class="btn btn-sm btn-primary">Select</span>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="option-card" id="card-integrator" onclick="showForm('integrator')">
+                <div class="option-icon"><i class="fas fa-plug"></i></div>
+                <h5>Payment Integrator</h5>
+                <p class="text-muted small">Use payment integration (EFT) to process disbursement</p>
+                <span class="btn btn-sm btn-primary">Select</span>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="option-card" id="card-bulk" onclick="showForm('bulk')">
+                <div class="option-icon"><i class="fas fa-file-csv"></i></div>
+                <h5>Bulk CSV Download</h5>
+                <p class="text-muted small">Download CSV for bulk payment processing</p>
+                <span class="btn btn-sm btn-primary">Select</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Manual EFT Form -->
+    <div class="form-section" id="form-manual">
+        <div class="dashboard-card">
+            <h4 class="mb-3"><i class="fas fa-hand-holding-usd text-primary"></i> Manual EFT Payment</h4>
+            <form method="post" action="{% url 'loans_staff:disbursement_manual' %}">
+                {% csrf_token %}
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="mb-3">
+                            <label class="form-label"><strong>Disbursement Amount (R)</strong></label>
+                            <input type="number" name="disbursement_amount" class="form-control" value="{{ loan_amount }}" step="0.01" readonly>
+                            <small class="text-muted">Amount to be paid to borrower</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label"><strong>Beneficiary Bank</strong></label>
+                            <input type="text" name="bank_name" class="form-control" value="{{ bank_details.bank_name|default:'' }}" placeholder="Enter bank name">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label"><strong>Account Number</strong></label>
+                            <input type="text" name="account_number" class="form-control" value="{{ bank_details.account_number|default:'' }}" placeholder="Enter account number">
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="mb-3">
+                            <label class="form-label"><strong>Account Type</strong></label>
+                            <select name="account_type" class="form-select">
+                                <option value="">Select account type</option>
+                                <option value="CHEQUE" {% if bank_details.account_type == 'CHEQUE' %}selected{% endif %}>Cheque Account</option>
+                                <option value="SAVINGS" {% if bank_details.account_type == 'SAVINGS' %}selected{% endif %}>Savings Account</option>
+                                <option value="TRANSMISSION" {% if bank_details.account_type == 'TRANSMISSION' %}selected{% endif %}>Transmission Account</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="mb-3">
+                            <label class="form-label"><strong>Branch Code</strong></label>
+                            <input type="text" name="branch_code" class="form-control" value="{{ bank_details.branch_code|default:'' }}" placeholder="Enter branch code">
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="mb-3">
+                            <label class="form-label"><strong>Payment Reference</strong></label>
+                            <input type="text" name="payment_reference" class="form-control" placeholder="E.g. DISB-{{ application.id }}" required>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label"><strong>Account Holder Name</strong></label>
+                            <input type="text" name="account_holder" class="form-control" value="{{ customer_name }}" placeholder="Enter account holder name">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label"><strong>Payment Date</strong></label>
+                            <input type="date" name="payment_date" class="form-control" value="{% now 'Y-m-d' %}" required>
+                        </div>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label"><strong>Notes</strong></label>
+                    <textarea name="notes" class="form-control" rows="2" placeholder="Additional notes (optional)"></textarea>
+                </div>
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-check me-1"></i> Confirm Manual EFT Disbursement
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary" onclick="hideForm()">
+                        Cancel
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Payment Integrator Form -->
+    <div class="form-section" id="form-integrator">
+        <div class="dashboard-card">
+            <h4 class="mb-3"><i class="fas fa-plug text-primary"></i> Payment Integrator</h4>
+            <form method="post" action="{% url 'loans_staff:disbursement_integrator' %}">
+                {% csrf_token %}
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label"><strong>Disbursement Amount (R)</strong></label>
+                            <input type="number" name="disbursement_amount" class="form-control" value="{{ loan_amount }}" step="0.01" readonly>
+                            <small class="text-muted">Amount to be paid to borrower</small>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label"><strong>Payment Provider</strong></label>
+                            <select name="provider" class="form-select">
+                                <option value="OZOW">Ozow</option>
+                                <option value="PAYGATE">PayGate</option>
+                                <option value="STRIPE">Stripe</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label"><strong>Beneficiary Bank</strong></label>
+                            <input type="text" name="bank_name" class="form-control" value="{{ bank_details.bank_name|default:'' }}">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label"><strong>Account Number</strong></label>
+                            <input type="text" name="account_number" class="form-control" value="{{ bank_details.account_number|default:'' }}">
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="mb-3">
+                            <label class="form-label"><strong>Account Type</strong></label>
+                            <select name="account_type" class="form-select">
+                                <option value="">Select</option>
+                                <option value="CHEQUE" {% if bank_details.account_type == 'CHEQUE' %}selected{% endif %}>Cheque</option>
+                                <option value="SAVINGS" {% if bank_details.account_type == 'SAVINGS' %}selected{% endif %}>Savings</option>
+                                <option value="TRANSMISSION" {% if bank_details.account_type == 'TRANSMISSION' %}selected{% endif %}>Transmission</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="mb-3">
+                            <label class="form-label"><strong>Branch Code</strong></label>
+                            <input type="text" name="branch_code" class="form-control" value="{{ bank_details.branch_code|default:'' }}">
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="mb-3">
+                            <label class="form-label"><strong>Account Holder</strong></label>
+                            <input type="text" name="account_holder" class="form-control" value="{{ customer_name }}">
+                        </div>
+                    </div>
+                </div>
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle me-1"></i> The payment will be processed through the selected provider's API. Ensure bank details are correct.
+                </div>
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-paper-plane me-1"></i> Process via Integrator
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary" onclick="hideForm()">
+                        Cancel
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Bulk CSV Form -->
+    <div class="form-section" id="form-bulk">
+        <div class="dashboard-card">
+            <h4 class="mb-3"><i class="fas fa-file-csv text-primary"></i> Bulk CSV Download</h4>
+            <p>Download a CSV file containing the disbursement details for bulk payment processing.</p>
+            <div class="table-responsive mb-3">
+                <table class="table table-sm table-bordered">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Customer</th>
+                            <th>Bank</th>
+                            <th>Account No.</th>
+                            <th>Account Type</th>
+                            <th>Branch Code</th>
+                            <th>Disbursement Amount</th>
+                            <th>Initiation Fee</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>{{ customer_name }}</td>
+                            <td>{{ bank_details.bank_name|default:"N/A" }}</td>
+                            <td>{{ bank_details.account_number|default:"N/A" }}</td>
+                            <td>{{ bank_details.account_type|default:"N/A" }}</td>
+                            <td>{{ bank_details.branch_code|default:"N/A" }}</td>
+                            <td><strong>R {{ loan_amount|floatformat:2 }}</strong></td>
+                            <td>R {{ initiation_fee|floatformat:2 }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="d-flex gap-2">
+                <a href="{% url 'loans_staff:disbursement_bulk' %}" class="btn btn-success">
+                    <i class="fas fa-download me-1"></i> Download CSV
+                </a>
+                <button type="button" class="btn btn-outline-secondary" onclick="hideForm()">
+                    Cancel
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function showForm(option) {
+    // Hide all forms
+    document.querySelectorAll('.form-section').forEach(el => el.classList.remove('active'));
+    // Remove active from all cards
+    document.querySelectorAll('.option-card').forEach(el => el.classList.remove('active'));
+    // Show selected form
+    document.getElementById('form-' + option).classList.add('active');
+    // Mark card as active
+    document.getElementById('card-' + option).classList.add('active');
+    // Scroll to form
+    document.getElementById('form-' + option).scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function hideForm() {
+    document.querySelectorAll('.form-section').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.option-card').forEach(el => el.classList.remove('active'));
+    document.getElementById('option-cards').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+</script>
+{% endblock %}

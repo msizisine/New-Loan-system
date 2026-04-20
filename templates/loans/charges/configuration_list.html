@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }} - Lesedi Cash{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h3>{{ title }}</h3>
+                    <a href="{% url 'loans_staff:charge_configuration_add' %}" class="btn btn-primary float-right">
+                        <i class="fas fa-plus"></i> Add Configuration
+                    </a>
+                </div>
+                <div class="card-body">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Configuration Type</th>
+                                <th>Value</th>
+                                <th>Description</th>
+                                <th>Effective From</th>
+                                <th>Effective To</th>
+                                <th>New Loans</th>
+                                <th>Existing Loans</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for config in configurations %}
+                            <tr>
+                                <td>{{ config.get_config_type_display }}</td>
+                                <td>{{ config.value }}{% if config.config_type == 'INTEREST_RATE' %}%{% endif %}</td>
+                                <td>{{ config.description|default:"-" }}</td>
+                                <td>{{ config.effective_from|date:"Y-m-d" }}</td>
+                                <td>{{ config.effective_to|date:"Y-m-d"|default:"-" }}</td>
+                                <td>{% if config.applies_to_new_loans %}<i class="fas fa-check text-success"></i>{% else %}<i class="fas fa-times text-danger"></i>{% endif %}</td>
+                                <td>{% if config.applies_to_existing_loans %}<i class="fas fa-check text-success"></i>{% else %}<i class="fas fa-times text-danger"></i>{% endif %}</td>
+                                <td>
+                                    <a href="{% url 'loans_staff:charge_configuration_edit' config.id %}" class="btn btn-sm btn-info">Edit</a>
+                                    <a href="{% url 'loans_staff:charge_configuration_delete' config.id %}" class="btn btn-sm btn-danger">Delete</a>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="8" class="text-center">No charge configurations found</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

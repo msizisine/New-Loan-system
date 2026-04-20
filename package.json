@@ -1,0 +1,26 @@
+{
+  "name": "sa-micro-lending-system",
+  "version": "1.0.0",
+  "description": "South African Micro-Lending Management System - Django-based",
+  "main": "manage.py",
+  "scripts": {
+    "start": "python manage.py runserver",
+    "migrate": "python manage.py migrate",
+    "makemigrations": "python manage.py makemigrations",
+    "collectstatic": "python manage.py collectstatic --noinput",
+    "createsuperuser": "python manage.py createsuperuser",
+    "shell": "python manage.py shell",
+    "test": "python manage.py test",
+    "requirements": "pip install -r requirements.txt"
+  },
+  "keywords": [
+    "micro-lending",
+    "south-africa",
+    "loan-management",
+    "django",
+    "fintech",
+    "credit-scoring"
+  ],
+  "author": "Your Name",
+  "license": "MIT"
+}

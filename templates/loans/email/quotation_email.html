@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pre-Agreement Statement and Quotation - Lesedi Cash</title>
+    <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+        .header { background: #007bff; color: white; padding: 20px; text-align: center; }
+        .content { padding: 20px; }
+        .quote-details { background: #f8f9fa; padding: 15px; border-radius: 5px; margin: 20px 0; }
+        .quote-details table { width: 100%; border-collapse: collapse; }
+        .quote-details th, .quote-details td { padding: 10px; text-align: left; border: 1px solid #ddd; }
+        .quote-details th { background: #007bff; color: white; }
+        .amount { font-weight: bold; color: #007bff; }
+        .footer { background: #f8f9fa; padding: 20px; text-align: center; font-size: 12px; color: #666; }
+        .btn { display: inline-block; padding: 12px 24px; background: #28a745; color: white; text-decoration: none; border-radius: 4px; margin: 10px 5px; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Pre-Agreement Statement and Quotation</h1>
+        <p>Lesedi Cash (Pty) Ltd | NCRCP1651</p>
+    </div>
+    
+    <div class="content">
+        <p>Dear {{ application.title }} {{ application.first_name }} {{ application.last_name }},</p>
+        
+        <p>Thank you for your loan application. Your Pre-Agreement Statement and Quotation is ready for review.</p>
+        
+        <div class="quote-details">
+            <h3>Quotation Details</h3>
+            <table>
+                <tr>
+                    <th>Application ID:</th>
+                    <td>#{{ application.id }}</td>
+                </tr>
+                <tr>
+                    <th>Quotation Date:</th>
+                    <td>{% now "F j, Y" %}</td>
+                </tr>
+                <tr>
+                    <th>Valid Until:</th>
+                    <td>{{ quotation_data.valid_until }}</td>
+                </tr>
+                <tr>
+                    <th>Loan Amount:</th>
+                    <td class="amount">R {{ application.required_loan|floatformat:2 }}</td>
+                </tr>
+                <tr>
+                    <th>Loan Term:</th>
+                    <td>{{ application.Loan_period }} months</td>
+                </tr>
+                <tr>
+                    <th>Interest Rate:</th>
+                    <td>25% per annum (NCR compliant)</td>
+                </tr>
+                <tr>
+                    <th>Monthly Installment:</th>
+                    <td class="amount">R {{ quotation_data.monthly_installment|floatformat:2 }}</td>
+                </tr>
+            </table>
+        </div>
+        
+        <p><strong>Next Steps:</strong></p>
+        <ol>
+            <li>Review the full terms and conditions online</li>
+            <li>Accept the quotation using any of our electronic methods</li>
+            <li>Complete debit order authorization if required</li>
+            <li>Receive loan disbursement upon acceptance</li>
+        </ol>
+        
+        <p><strong>Important:</strong> This quotation is valid for 30 days from the date of issue.</p>
+        
+        <p>For any questions, please contact us:</p>
+        <p>
+            Phone: +27 11 234 5678<br>
+            Email: support@lesedicash.co.za<br>
+            Website: {{ site_url }}
+        </p>
+    </div>
+    
+    <div class="footer">
+        <p>This communication contains confidential information intended solely for the addressee. If you are not the intended recipient, please notify us immediately.</p>
+        <p>&copy; 2026 Lesedi Cash (Pty) Ltd. All rights reserved.</p>
+    </div>
+</body>
+</html>

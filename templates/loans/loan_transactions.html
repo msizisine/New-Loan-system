@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container">
+    <h1>Loan Transactions</h1>
+    <p>Loan #{{ loan.id }} - {{ loan.customer.full_name }}</p>
+    
+    <div class="card">
+        <div class="card-body">
+            <h5>Balance Information</h5>
+            <p>Current Balance: R{{ (transactions|last).balance_after|floatformat:2 }}</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

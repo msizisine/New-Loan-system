@@ -1,0 +1,100 @@
+{% extends 'compliance/normal/base.html' %}
+{% load static %}
+
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block content_area %}
+<div class="row">
+    <div class="col-12">
+        <div class="table-responsive">
+            <div class="mb-3">
+                <a href="{% url 'compliance_normal:reports_list' %}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Back to Reports
+                </a>
+            </div>
+
+            <h5><i class="fas fa-plus-circle"></i> {{ title }}</h5>
+
+            <div class="card">
+                <div class="card-body">
+                    <form method="post" class="form">
+                        {% csrf_token %}
+
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="{{ form.report_type.id_for_label }}">Report Type</label>
+                                    {{ form.report_type }}
+                                    <small class="form-text text-muted">
+                                        Select the type of compliance report you want to create.
+                                    </small>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="{{ form.ncr_registration.id_for_label }}">NCR Registration</label>
+                                    {{ form.ncr_registration }}
+                                    <small class="form-text text-muted">
+                                        Select the NCR registration for this report (optional).
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="{{ form.period_start.id_for_label }}">Period Start</label>
+                                    {{ form.period_start }}
+                                    <small class="form-text text-muted">
+                                        Start date for the reporting period. Data will be pulled from applications and loans within this period.
+                                    </small>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="{{ form.period_end.id_for_label }}">Period End</label>
+                                    {{ form.period_end }}
+                                    <small class="form-text text-muted">
+                                        End date for the reporting period.
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="{{ form.status.id_for_label }}">Status</label>
+                                    {{ form.status }}
+                                    <small class="form-text text-muted">
+                                        Reports are created as Draft by default.
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle"></i>
+                            <strong>Note:</strong> When you click "Create Report", the system will automatically:
+                            <ul class="mb-0 mt-2">
+                                <li>Pull data from LoanApplication for credit agreement statistics</li>
+                                <li>Pull data from Loan for portfolio statistics</li>
+                                <li>Calculate arrears, interest rates, and FICA compliance</li>
+                                <li>Generate NCR Form 39 data if selected</li>
+                            </ul>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Create Report
+                        </button>
+                        <a href="{% url 'compliance_normal:reports_list' %}" class="btn btn-secondary">
+                            <i class="fas fa-times"></i> Cancel
+                        </a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

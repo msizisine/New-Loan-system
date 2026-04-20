@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }} - Lesedi Cash{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h3>{{ title }}</h3>
+                    <a href="{% url 'loans_staff:charge_configuration_list' %}" class="btn btn-secondary float-right">
+                        <i class="fas fa-arrow-left"></i> Back to List
+                    </a>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="form-group">
+                            <label for="config_type">Configuration Type</label>
+                            <select name="config_type" id="config_type" class="form-control" required>
+                                {% for value, label in config_types %}
+                                <option value="{{ value }}" {% if config and config.config_type == value %}selected{% endif %}>{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="value">Value</label>
+                            <input type="number" step="0.01" name="value" id="value" class="form-control" 
+                                   value="{% if config %}{{ config.value }}{% endif %}" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="description">Description</label>
+                            <textarea name="description" id="description" class="form-control" rows="3">{% if config %}{{ config.description }}{% endif %}</textarea>
+                        </div>
+                        <div class="form-check">
+                            <input type="checkbox" name="applies_to_new_loans" id="applies_to_new_loans" class="form-check-input" 
+                                   {% if not config or config.applies_to_new_loans %}checked{% endif %}>
+                            <label for="applies_to_new_loans" class="form-check-label">Applies to New Loans</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="checkbox" name="applies_to_existing_loans" id="applies_to_existing_loans" class="form-check-input"
+                                   {% if not config or config.applies_to_existing_loans %}checked{% endif %}>
+                            <label for="applies_to_existing_loans" class="form-check-label">Applies to Existing Loans</label>
+                        </div>
+                        <div class="form-group">
+                            <label for="effective_from">Effective From</label>
+                            <input type="date" name="effective_from" id="effective_from" class="form-control"
+                                   value="{% if config %}{{ config.effective_from|date:'Y-m-d' }}{% else %}{% now 'Y-m-d' %}{% endif %}" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="effective_to">Effective To (Optional)</label>
+                            <input type="date" name="effective_to" id="effective_to" class="form-control"
+                                   value="{% if config and config.effective_to %}{{ config.effective_to|date:'Y-m-d' }}{% endif %}">
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            {% if config %}Update{% else %}Create{% endif %} Configuration
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

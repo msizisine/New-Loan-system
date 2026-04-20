@@ -1,0 +1,351 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Customer Transactions - Lesedi Cash{% endblock %}
+
+{% block extra_css %}
+<style>
+.transaction-container {
+    background: #f8f9fa;
+    min-height: 100vh;
+}
+.transaction-card {
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+.customer-summary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 1.5rem;
+    border-radius: 10px;
+    margin-bottom: 1.5rem;
+}
+.summary-stat {
+    text-align: center;
+    padding: 1rem;
+}
+.summary-number {
+    font-size: 2rem;
+    font-weight: bold;
+}
+.summary-label {
+    font-size: 0.9rem;
+    opacity: 0.9;
+}
+.transaction-item {
+    background: white;
+    border-radius: 8px;
+    padding: 1rem;
+    margin-bottom: 0.5rem;
+    border-left: 4px solid #007bff;
+}
+.transaction-disbursement {
+    border-left-color: #28a745;
+}
+.transaction-payment {
+    border-left-color: #dc3545;
+}
+.transaction-charge {
+    border-left-color: #ffc107;
+}
+.transaction-amount {
+    font-weight: bold;
+    font-size: 1.1rem;
+}
+.amount-positive {
+    color: #28a745;
+}
+.amount-negative {
+    color: #dc3545;
+}
+.balance-amount {
+    color: #007bff;
+    font-weight: bold;
+}
+.type-badge {
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    font-weight: bold;
+}
+.type-disbursement {
+    background: #d4edda;
+    color: #155724;
+}
+.type-payment {
+    background: #f8d7da;
+    color: #721c24;
+}
+.type-charge {
+    background: #fff3cd;
+    color: #856404;
+}
+.loan-badge {
+    background: #e9ecef;
+    color: #495057;
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+    font-size: 0.8rem;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="transaction-container">
+    <div class="container-fluid">
+        <!-- Header -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h1><i class="fas fa-list-alt"></i> Customer Transactions</h1>
+                        <p class="text-muted">{{ customer.full_name }} - {{ customer.id_number }}</p>
+                    </div>
+                    <div>
+                        <a href="{% url 'loans_staff:customer_dashboard' customer.id %}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left"></i> Back to Customer
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Customer Summary -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="customer-summary">
+                    <h4><i class="fas fa-user"></i> Customer Summary</h4>
+                    <div class="row">
+                        <div class="col-md-2">
+                            <div class="summary-stat">
+                                <div class="summary-number">{{ loans.count }}</div>
+                                <div class="summary-label">Active Loans</div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="summary-stat">
+                                <div class="summary-number">{{ summary.total_transactions }}</div>
+                                <div class="summary-label">Transactions</div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="summary-stat">
+                                <div class="summary-number">R{{ summary.total_disbursed|floatformat:2 }}</div>
+                                <div class="summary-label">Total Disbursed</div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="summary-stat">
+                                <div class="summary-number">R{{ summary.total_paid|floatformat:2 }}</div>
+                                <div class="summary-label">Total Paid</div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="summary-stat">
+                                <div class="summary-number">R{{ summary.total_charges|floatformat:2 }}</div>
+                                <div class="summary-label">Total Charges</div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="summary-stat">
+                                <div class="summary-number">R{{ summary.current_balance|floatformat:2 }}</div>
+                                <div class="summary-label">Current Balance</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Customer Loans -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="transaction-card">
+                    <h4><i class="fas fa-hand-holding-usd"></i> Customer Loans</h4>
+                    {% if loans %}
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Loan Number</th>
+                                        <th>Amount</th>
+                                        <th>Status</th>
+                                        <th>Created Date</th>
+                                        <th>Balance</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for loan in loans %}
+                                    <tr>
+                                        <td>
+                                            <span class="loan-badge">LN{{ loan.id:06d }}</span>
+                                        </td>
+                                        <td>R{{ loan.principal_amount|floatformat:2 }}</td>
+                                        <td>
+                                            <span class="badge badge-{{ 'success' if loan.status == 'ACTIVE' else 'warning' if loan.status == 'ARREARS' else 'secondary' }}">
+                                                {{ loan.get_status_display }}
+                                            </span>
+                                        </td>
+                                        <td>{{ loan.created_at|date:"Y-m-d" }}</td>
+                                        <td>R{{ loan.balance_outstanding|floatformat:2 }}</td>
+                                        <td>
+                                            <a href="{% url 'loans_staff:loan_transactions' loan.id %}" class="btn btn-sm btn-outline-primary">
+                                                <i class="fas fa-list"></i> Transactions
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-hand-holding-usd fa-3x text-muted mb-3"></i>
+                            <h4 class="text-muted">No loans found</h4>
+                            <p class="text-muted">This customer has no active loans.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Transactions List -->
+        <div class="row">
+            <div class="col-12">
+                <div class="transaction-card">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h4><i class="fas fa-list"></i> All Transactions</h4>
+                        <div>
+                            <span class="badge badge-info">{{ total_transactions }} transactions</span>
+                            <button type="button" class="btn btn-success" onclick="exportAllTransactions()">
+                                <i class="fas fa-download"></i> Export CSV
+                            </button>
+                        </div>
+                    </div>
+                    
+                    {% if transactions %}
+                        {% for transaction in transactions %}
+                        <div class="transaction-item transaction-{{ transaction.type|lower }}">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div class="flex-grow-1">
+                                    <div class="d-flex align-items-center mb-2">
+                                        <span class="type-badge type-{{ transaction.type|lower }}">
+                                            {{ transaction.type }}
+                                        </span>
+                                        <span class="loan-badge ms-2">{{ transaction.loan_number }}</span>
+                                        <h6 class="mb-0 ms-2">{{ transaction.description }}</h6>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-3">
+                                            <small class="text-muted">Date:</small><br>
+                                            <strong>{{ transaction.date|date:"Y-m-d" }}</strong>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <small class="text-muted">Reference:</small><br>
+                                            <strong>{{ transaction.reference }}</strong>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <small class="text-muted">Status:</small><br>
+                                            <strong>{{ transaction.status }}</strong>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <small class="text-muted">Balance After:</small><br>
+                                            <strong class="balance-amount">R{{ transaction.balance_after|floatformat:2 }}</strong>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="text-end">
+                                <div class="transaction-amount {% if transaction.amount > 0 %}amount-positive{% else %}amount-negative{% endif %}">
+                                    {% if transaction.amount > 0 %}
+                                        +R{{ transaction.amount|floatformat:2 }}
+                                    {% else %}
+                                        R{{ transaction.amount|floatformat:2 }}
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                        
+                        <!-- Pagination -->
+                        {% if transactions.has_other_pages %}
+                        <nav aria-label="Transaction pagination">
+                            <ul class="pagination justify-content-center">
+                                {% if transactions.has_previous %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ transactions.previous_page_number }}">Previous</a>
+                                </li>
+                                {% endif %}
+                                
+                                {% for num in transactions.paginator.page_range %}
+                                <li class="page-item {% if transactions.number == num %}active{% endif %}">
+                                    <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                                </li>
+                                {% endfor %}
+                                
+                                {% if transactions.has_next %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ transactions.next_page_number }}">Next</a>
+                                </li>
+                                {% endif %}
+                            </ul>
+                        </nav>
+                        {% endif %}
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                            <h4 class="text-muted">No transactions found</h4>
+                            <p class="text-muted">No transactions found for this customer.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize tooltips
+    var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+    var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl)
+    });
+});
+
+function exportAllTransactions() {
+    // Create form for POST request
+    var form = document.createElement('form');
+    form.method = 'POST';
+    form.action = "{% url 'loans_staff:export_transactions' %}";
+    
+    // Add CSRF token
+    var csrfToken = document.createElement('input');
+    csrfToken.type = 'hidden';
+    csrfToken.name = 'csrfmiddlewaretoken';
+    csrfToken.value = '{{ csrf_token }}';
+    form.appendChild(csrfToken);
+    
+    // Add customer ID
+    var customerIdInput = document.createElement('input');
+    customerIdInput.type = 'hidden';
+    customerIdInput.name = 'customer_id';
+    customerIdInput.value = '{{ customer.id }}';
+    form.appendChild(customerIdInput);
+    
+    // Submit form
+    document.body.appendChild(form);
+    form.submit();
+    document.body.removeChild(form);
+}
+
+// Auto-refresh transactions every 30 seconds
+setInterval(function() {
+    window.location.reload();
+}, 30000);
+</script>
+{% endblock %}

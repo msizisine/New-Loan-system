@@ -1,0 +1,103 @@
+{% extends 'compliance/normal/base.html' %}
+{% load static %}
+
+{% block page_title %}Regulatory Alerts{% endblock %}
+
+{% block content_area %}
+<div class="row">
+    <div class="col-12">
+        <div class="table-responsive">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5><i class="fas fa-exclamation-triangle"></i> Regulatory Alerts</h5>
+                <span class="badge badge-info">{{ total_alerts }} alerts</span>
+            </div>
+            
+            <!-- Filters -->
+            <div class="filter-section mb-3">
+                <form method="get" class="form-inline">
+                    <div class="form-group mr-2">
+                        <label>Status:</label>
+                        <select name="status" class="form-control ml-2">
+                            <option value="">All</option>
+                            <option value="OPEN" {% if filters.status == 'OPEN' %}selected{% endif %}>Open</option>
+                            <option value="INVESTIGATING" {% if filters.status == 'INVESTIGATING' %}selected{% endif %}>Investigating</option>
+                            <option value="RESOLVED" {% if filters.status == 'RESOLVED' %}selected{% endif %}>Resolved</option>
+                        </select>
+                    </div>
+                    <div class="form-group mr-2">
+                        <label>Severity:</label>
+                        <select name="severity" class="form-control ml-2">
+                            <option value="">All</option>
+                            <option value="LOW" {% if filters.severity == 'LOW' %}selected{% endif %}>Low</option>
+                            <option value="MEDIUM" {% if filters.severity == 'MEDIUM' %}selected{% endif %}>Medium</option>
+                            <option value="HIGH" {% if filters.severity == 'HIGH' %}selected{% endif %}>High</option>
+                            <option value="CRITICAL" {% if filters.severity == 'CRITICAL' %}selected{% endif %}>Critical</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Filter</button>
+                </form>
+            </div>
+            
+            <table class="table table-striped table-hover">
+                <thead class="thead-light">
+                    <tr>
+                        <th>Type</th>
+                        <th>Title</th>
+                        <th>Severity</th>
+                        <th>Status</th>
+                        <th>Created</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for alert in alerts %}
+                    <tr>
+                        <td>{{ alert.get_alert_type_display }}</td>
+                        <td><strong>{{ alert.title }}</strong></td>
+                        <td>
+                            {% if alert.severity == 'LOW' %}
+                                <span class="badge badge-low">Low</span>
+                            {% elif alert.severity == 'MEDIUM' %}
+                                <span class="badge badge-medium">Medium</span>
+                            {% elif alert.severity == 'HIGH' %}
+                                <span class="badge badge-high">High</span>
+                            {% elif alert.severity == 'CRITICAL' %}
+                                <span class="badge badge-critical">Critical</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if alert.status == 'OPEN' %}
+                                <span class="badge badge-open">Open</span>
+                            {% elif alert.status == 'INVESTIGATING' %}
+                                <span class="badge badge-processing">Investigating</span>
+                            {% elif alert.status == 'RESOLVED' %}
+                                <span class="badge badge-resolved">Resolved</span>
+                            {% elif alert.status == 'IGNORED' %}
+                                <span class="badge badge-secondary">Ignored</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ alert.created_at|date:"Y-m-d H:i" }}</td>
+                        <td>
+                            {% if alert.status == 'OPEN' or alert.status == 'INVESTIGATING' %}
+                                <a href="{% url 'compliance_normal:resolve_alert' alert.id %}" class="btn btn-sm btn-success">
+                                    <i class="fas fa-check"></i> Resolve
+                                </a>
+                            {% else %}
+                                <button class="btn btn-sm btn-secondary" disabled>Closed</button>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-4">
+                            <i class="fas fa-inbox fa-2x mb-2"></i>
+                            <p>No regulatory alerts found</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

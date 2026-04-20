@@ -1,0 +1,43 @@
+LOAN APPLICATION CONFIRMATION - LESEDI CASH
+
+Dear {{ full_name }},
+
+Thank you for choosing Lesedi Cash for your financial needs! We have successfully received your loan application.
+
+APPLICATION DETAILS
+==================
+Application Number: {{ application_number }}
+Loan Amount Requested: R {{ loan_amount|floatformat:2 }}
+Loan Period: {{ loan_period }} months
+Status: Pending Review
+
+WHAT HAPPENS NEXT?
+==================
+- Our team will review your application within 24 hours
+- We'll verify your documents and affordability assessment
+- You'll receive an SMS and email with our decision
+- If approved, funds will be disbursed within 24 hours
+
+IMPORTANT INFORMATION
+==================
+- Keep your phone available - we may contact you for additional information
+- Save your application number: {{ application_number }}
+- You can check your application status anytime
+
+CONTACT INFORMATION
+==================
+Phone: 078-735-8888
+Email: info@lesedicash.co.za
+Website: www.lesedicash.co.za
+
+{% if status_url %}
+Check your application status here: {{ status_url }}
+{% endif %}
+
+We appreciate your trust in Lesedi Cash and look forward to assisting you with your financial needs.
+
+Best regards,
+The Lesedi Cash Team
+
+© 2024 Lesedi Cash Advances. All rights reserved. | NCR Compliant | Registered Financial Services Provider
+This is an automated message. Please do not reply to this email.

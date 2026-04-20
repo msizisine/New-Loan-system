@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>{{ report.get_report_type_display }}</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            font-size: 12px;
+            line-height: 1.4;
+        }
+        .header {
+            background-color: #d32f2f;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        .section {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .section-title {
+            background-color: #f8f9fa;
+            padding: 10px;
+            margin: -15px -15px 15px -15px;
+            border-bottom: 1px solid #ddd;
+            font-weight: bold;
+            color: #d32f2f;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 10px 0;
+        }
+        table th, table td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+        table th {
+            background-color: #f8f9fa;
+            font-weight: bold;
+        }
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        .info-item {
+            padding: 5px 0;
+            border-bottom: 1px solid #eee;
+        }
+        .info-label {
+            font-weight: bold;
+        }
+        .badge {
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-size: 11px;
+        }
+        .badge-success { background-color: #28a745; color: white; }
+        .badge-warning { background-color: #ffc107; color: black; }
+        .badge-danger { background-color: #dc3545; color: white; }
+        .badge-primary { background-color: #007bff; color: white; }
+        .footer {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #ddd;
+            text-align: center;
+            font-size: 10px;
+            color: #666;
+        }
+        .warning-box {
+            background-color: #fff3cd;
+            border: 1px solid #ffc107;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>{{ report.get_report_type_display }}</h1>
+        <p>Financial Intelligence Centre (FIC) Report</p>
+    </div>
+
+    <div class="section">
+        <div class="section-title">Report Information</div>
+        <div class="info-grid">
+            <div class="info-item">
+                <span class="info-label">Report Type:</span> {{ report.get_report_type_display }}
+            </div>
+            <div class="info-item">
+                <span class="info-label">Transaction Date:</span> {{ report.transaction_date|date:"Y-m-d H:i" }}
+            </div>
+            <div class="info-item">
+                <span class="info-label">Status:</span> 
+                <span class="badge {% if report.status == 'SUBMITTED' %}badge-success{% elif report.status == 'ACKNOWLEDGED' %}badge-primary{% elif report.status == 'REJECTED' %}badge-danger{% else %}badge-warning{% endif %}">
+                    {{ report.get_status_display }}
+                </span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">Amount:</span> R {{ report.transaction_amount }}
+            </div>
+            {% if report.fic_reference_number %}
+            <div class="info-item">
+                <span class="info-label">FIC Reference:</span> {{ report.fic_reference_number }}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="section">
+        <div class="section-title">Transaction Details</div>
+        <table>
+            <tr>
+                <th>Field</th>
+                <th>Value</th>
+            </tr>
+            <tr>
+                <td>Transaction Type</td>
+                <td>{{ report.transaction_type }}</td>
+            </tr>
+            <tr>
+                <td>Transaction Amount</td>
+                <td>R {{ report.transaction_amount }}</td>
+            </tr>
+            <tr>
+                <td>Currency</td>
+                <td>{{ report.currency }}</td>
+            </tr>
+            <tr>
+                <td>Transaction Date</td>
+                <td>{{ report.transaction_date|date:"Y-m-d H:i:s" }}</td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="section">
+        <div class="section-title">Customer/Account Details</div>
+        <table>
+            <tr>
+                <th>Field</th>
+                <th>Value</th>
+            </tr>
+            <tr>
+                <td>Account Number</td>
+                <td>{{ report.account_number }}</td>
+            </tr>
+            <tr>
+                <td>Account Holder Name</td>
+                <td>{{ report.account_holder_name }}</td>
+            </tr>
+            {% if report.customer %}
+            <tr>
+                <td>Customer Name</td>
+                <td>{{ report.customer.full_name }}</td>
+            </tr>
+            <tr>
+                <td>Customer ID Number</td>
+                <td>{{ report.customer.south_african_id|default:"N/A" }}</td>
+            </tr>
+            {% endif %}
+        </table>
+    </div>
+
+    {% if report.report_type in ['STR', 'TPR'] %}
+    <div class="section">
+        <div class="section-title">Suspicion Details</div>
+        <div class="warning-box">
+            <h3 style="color: #856404; margin-top: 0;">⚠️ Suspicious Activity Report</h3>
+            <table>
+                <tr>
+                    <th>Field</th>
+                    <th>Value</th>
+                </tr>
+                <tr>
+                    <td>Suspicious Activity Description</td>
+                    <td>{{ report.suspicious_activity_description|default:"Not provided" }}</td>
+                </tr>
+                <tr>
+                    <td>Reason for Suspicion</td>
+                    <td>{{ report.reason_for_suspicion|default:"Not provided" }}</td>
+                </tr>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="section">
+        <div class="section-title">Reporting Information</div>
+        <table>
+            <tr>
+                <th>Field</th>
+                <th>Value</th>
+            </tr>
+            <tr>
+                <td>Reporting Date</td>
+                <td>{{ report.reporting_date|date:"Y-m-d H:i:s" }}</td>
+            </tr>
+            <tr>
+                <td>Reported By</td>
+                <td>{{ report.reported_by_name|default:"System" }}</td>
+            </tr>
+            <tr>
+                <td>Supporting Documents</td>
+                <td>{% if report.supporting_documents %}Attached{% else %}None{% endif %}</td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="section">
+        <div class="section-title">Declaration</div>
+        <p style="margin: 10px 0;">
+            This report is submitted in accordance with the Financial Intelligence Centre Act (FIC Act) of 2001.
+            The information provided is accurate and complete to the best of my knowledge.
+        </p>
+        {% if report.report_type == 'CTR' %}
+        <p style="margin: 10px 0;">
+            <strong>Cash Threshold Report (CTR)</strong> - This report is submitted for transactions meeting or exceeding the cash threshold as specified in the FIC Act.
+        </p>
+        {% elif report.report_type == 'STR' %}
+        <p style="margin: 10px 0;">
+            <strong>Suspicious Transaction Report (STR)</strong> - This report is submitted for transactions that are suspected of being related to money laundering, terrorist financing, or other criminal activities.
+        </p>
+        {% elif report.report_type == 'TPR' %}
+        <p style="margin: 10px 0;">
+            <strong>Terrorist Property Report (TPR)</strong> - This report is submitted immediately upon discovery of property owned or controlled by a terrorist or terrorist organization.
+        </p>
+        {% endif %}
+    </div>
+
+    <div class="footer">
+        <p>This report was generated by Lesedi Cash FIC Compliance System</p>
+        <p>Generated on: {% now "Y-m-d H:i:s" %}</p>
+        <p>Report ID: {{ report.id }}</p>
+    </div>
+</body>
+</html>

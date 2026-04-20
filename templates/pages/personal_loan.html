@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+
+{% block title %}Personal Loans - Lesedi Cash{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section bg-primary text-white py-5">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <h1 class="display-4 fw-bold">Personal Loans</h1>
+                <p class="lead">Quick access to cash when you need it most. Get up to R50,000 with flexible repayment terms.</p>
+                <a href="{% url 'loans_online:loan_application' %}" class="btn btn-light btn-lg">Apply Now</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-6 mb-4">
+                <h2>Why Choose Our Personal Loans?</h2>
+                <p>Our personal loans are designed to help you meet your financial needs with ease and flexibility.</p>
+                
+                <ul class="list-unstyled mt-4">
+                    <li class="mb-3">
+                        <i class="fas fa-check-circle text-success me-2"></i>
+                        <strong>Fast Approval:</strong> Get approved within 24 hours
+                    </li>
+                    <li class="mb-3">
+                        <i class="fas fa-check-circle text-success me-2"></i>
+                        <strong>Flexible Terms:</strong> Choose repayment terms from 1 to 12 months
+                    </li>
+                    <li class="mb-3">
+                        <i class="fas fa-check-circle text-success me-2"></i>
+                        <strong>Competitive Rates:</strong> NCR-compliant interest rates
+                    </li>
+                    <li class="mb-3">
+                        <i class="fas fa-check-circle text-success me-2"></i>
+                        <strong>No Hidden Fees:</strong> Transparent pricing with no surprises
+                    </li>
+                    <li class="mb-3">
+                        <i class="fas fa-check-circle text-success me-2"></i>
+                        <strong>Easy Application:</strong> Apply online in minutes
+                    </li>
+                </ul>
+            </div>
+            
+            <div class="col-lg-6">
+                <div class="card">
+                    <div class="card-body">
+                        <h3 class="card-title">Loan Amounts & Terms</h3>
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Loan Amount</th>
+                                    <th>Term</th>
+                                    <th>Interest Rate</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>R1,000 - R5,000</td>
+                                    <td>1 - 6 months</td>
+                                    <td>From 5% per month</td>
+                                </tr>
+                                <tr>
+                                    <td>R5,001 - R15,000</td>
+                                    <td>3 - 9 months</td>
+                                    <td>From 4.5% per month</td>
+                                </tr>
+                                <tr>
+                                    <td>R15,001 - R50,000</td>
+                                    <td>6 - 12 months</td>
+                                    <td>From 4% per month</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Requirements Section -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <h2 class="text-center mb-4">Requirements</h2>
+        <div class="row">
+            <div class="col-md-4 mb-4">
+                <div class="text-center">
+                    <i class="fas fa-id-card fa-3x text-primary mb-3"></i>
+                    <h4>Valid ID</h4>
+                    <p>South African ID document</p>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="text-center">
+                    <i class="fas fa-briefcase fa-3x text-primary mb-3"></i>
+                    <h4>Proof of Income</h4>
+                    <p>3 months bank statements or payslips</p>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="text-center">
+                    <i class="fas fa-phone fa-3x text-primary mb-3"></i>
+                    <h4>Contact Details</h4>
+                    <p>Valid cellphone number</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="py-5">
+    <div class="container text-center">
+        <h2 class="mb-4">Ready to Apply?</h2>
+        <p class="lead mb-4">Get your personal loan today with our simple online application.</p>
+        <a href="{% url 'loans_online:loan_application' %}" class="btn btn-primary btn-lg">Apply for Personal Loan</a>
+    </div>
+</section>
+{% endblock %}

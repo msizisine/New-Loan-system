@@ -1,0 +1,444 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Document Upload - South African Micro-Lending System{% endblock %}
+
+{% block extra_css %}
+<style>
+.document-upload-area {
+    border: 2px dashed #dee2e6;
+    border-radius: 10px;
+    padding: 30px;
+    text-align: center;
+    background: #f8f9fa;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    margin-bottom: 20px;
+}
+
+.document-upload-area:hover {
+    border-color: #007bff;
+    background: #e3f2fd;
+}
+
+.document-upload-area.dragover {
+    border-color: #007bff;
+    background: #e3f2fd;
+    transform: scale(1.02);
+}
+
+.document-icon {
+    font-size: 3rem;
+    color: #007bff;
+    margin-bottom: 1rem;
+}
+
+.uploaded-document {
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 15px;
+    transition: all 0.3s ease;
+}
+
+.uploaded-document:hover {
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+.document-status {
+    display: inline-block;
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.status-uploaded {
+    background: #d4edda;
+    color: #155724;
+}
+
+.status-pending {
+    background: #fff3cd;
+    color: #856404;
+}
+
+.status-missing {
+    background: #f8d7da;
+    color: #721c24;
+}
+
+.progress-bar-custom {
+    height: 8px;
+    background: #e9ecef;
+    border-radius: 4px;
+    overflow: hidden;
+    margin: 10px 0;
+}
+
+.progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #28a745, #20c997);
+    border-radius: 4px;
+    transition: width 0.3s ease;
+}
+
+@media (max-width: 768px) {
+    .document-upload-area {
+        padding: 20px;
+    }
+    
+    .document-icon {
+        font-size: 2rem;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <!-- Header -->
+            <div class="text-center mb-5">
+                <h1 class="display-5">
+                    <i class="fas fa-file-upload me-3"></i>
+                    FICA Document Upload
+                </h1>
+                <p class="lead text-muted">
+                    Complete your application by uploading required documents
+                </p>
+            </div>
+
+            <!-- Document Upload Areas -->
+            <div class="row">
+                <!-- ID Document -->
+                <div class="col-md-6 mb-4">
+                    <div class="card h-100">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="fas fa-id-card me-2"></i>
+                                ID Document
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="document-upload-area" onclick="document.getElementById('id-doc').click()">
+                                <div class="document-icon">
+                                    <i class="fas fa-id-card"></i>
+                                </div>
+                                <h6>Click to upload or drag and drop</h6>
+                                <p class="text-muted small">ID Document (PDF, JPG, PNG - Max 5MB)</p>
+                                <input type="file" id="id-doc" accept=".pdf,.jpg,.jpeg,.png" style="display: none;">
+                            </div>
+                            
+                            {% if customer and customer.support_doc %}
+                                <div class="uploaded-document">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <i class="fas fa-file-pdf me-2"></i>
+                                            <strong>{{ customer.support_doc.name }}</strong>
+                                        </div>
+                                        <div>
+                                            <span class="document-status status-uploaded">
+                                                <i class="fas fa-check me-1"></i>Uploaded
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <div class="progress-bar-custom">
+                                        <div class="progress-fill" style="width: 100%"></div>
+                                    </div>
+                                </div>
+                            {% else %}
+                                <div class="document-status status-missing">
+                                    <i class="fas fa-exclamation-triangle me-1"></i>Not Uploaded
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Proof of Residence -->
+                <div class="col-md-6 mb-4">
+                    <div class="card h-100">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="fas fa-home me-2"></i>
+                                Proof of Residence
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="document-upload-area" onclick="document.getElementById('residence-doc').click()">
+                                <div class="document-icon">
+                                    <i class="fas fa-home"></i>
+                                </div>
+                                <h6>Click to upload or drag and drop</h6>
+                                <p class="text-muted small">Proof of Residence (PDF, JPG, PNG - Max 5MB)</p>
+                                <input type="file" id="residence-doc" accept=".pdf,.jpg,.jpeg,.png" style="display: none;">
+                            </div>
+                            
+                            {% if customer and customer.support_doc1 %}
+                                <div class="uploaded-document">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <i class="fas fa-file-pdf me-2"></i>
+                                            <strong>{{ customer.support_doc1.name }}</strong>
+                                        </div>
+                                        <div>
+                                            <span class="document-status status-uploaded">
+                                                <i class="fas fa-check me-1"></i>Uploaded
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <div class="progress-bar-custom">
+                                        <div class="progress-fill" style="width: 100%"></div>
+                                    </div>
+                                </div>
+                            {% else %}
+                                <div class="document-status status-missing">
+                                    <i class="fas fa-exclamation-triangle me-1"></i>Not Uploaded
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Financial Documents -->
+            <div class="row">
+                <!-- Recent Payslips -->
+                <div class="col-md-6 mb-4">
+                    <div class="card h-100">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="fas fa-money-bill-wave me-2"></i>
+                                Recent Payslips
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="document-upload-area" onclick="document.getElementById('payslips-doc').click()">
+                                <div class="document-icon">
+                                    <i class="fas fa-money-bill-wave"></i>
+                                </div>
+                                <h6>Click to upload or drag and drop</h6>
+                                <p class="text-muted small">Recent Payslips (PDF, JPG, PNG - Max 10MB)</p>
+                                <input type="file" id="payslips-doc" accept=".pdf,.jpg,.jpeg,.png" style="display: none;">
+                            </div>
+                            
+                            {% if customer and customer.support_doc2 %}
+                                <div class="uploaded-document">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <i class="fas fa-file-pdf me-2"></i>
+                                            <strong>{{ customer.support_doc2.name }}</strong>
+                                        </div>
+                                        <div>
+                                            <span class="document-status status-uploaded">
+                                                <i class="fas fa-check me-1"></i>Uploaded
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <div class="progress-bar-custom">
+                                        <div class="progress-fill" style="width: 100%"></div>
+                                    </div>
+                                </div>
+                            {% else %}
+                                <div class="document-status status-missing">
+                                    <i class="fas fa-exclamation-triangle me-1"></i>Not Uploaded
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Bank Statements -->
+                <div class="col-md-6 mb-4">
+                    <div class="card h-100">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="fas fa-university me-2"></i>
+                                Bank Statements
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="document-upload-area" onclick="document.getElementById('bank-statements-doc').click()">
+                                <div class="document-icon">
+                                    <i class="fas fa-university"></i>
+                                </div>
+                                <h6>Click to upload or drag and drop</h6>
+                                <p class="text-muted small">3 Months Bank Statements (PDF, JPG, PNG - Max 10MB)</p>
+                                <input type="file" id="bank-statements-doc" accept=".pdf,.jpg,.jpeg,.png" style="display: none;">
+                            </div>
+                            
+                            {% if customer and customer.support_doc3 %}
+                                <div class="uploaded-document">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <i class="fas fa-file-pdf me-2"></i>
+                                            <strong>{{ customer.support_doc3.name }}</strong>
+                                        </div>
+                                        <div>
+                                            <span class="document-status status-uploaded">
+                                                <i class="fas fa-check me-1"></i>Uploaded
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <div class="progress-bar-custom">
+                                        <div class="progress-fill" style="width: 100%"></div>
+                                    </div>
+                                </div>
+                            {% else %}
+                                <div class="document-status status-missing">
+                                    <i class="fas fa-exclamation-triangle me-1"></i>Not Uploaded
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Document Requirements -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Document Requirements
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6><i class="fas fa-check-circle text-success me-2"></i>Accepted Formats</h6>
+                            <ul class="list-unstyled">
+                                <li>PDF files up to 10MB</li>
+                                <li>JPG/JPEG images up to 5MB</li>
+                                <li>PNG images up to 5MB</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6><i class="fas fa-shield-alt text-warning me-2"></i>Security Notice</h6>
+                            <ul class="list-unstyled">
+                                <li>All documents are encrypted</li>
+                                <li>Only authorized staff can view your documents</li>
+                                <li>Documents are automatically deleted after verification</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="text-center mt-4">
+                {% if has_all_documents %}
+                    <div class="alert alert-success">
+                        <i class="fas fa-check-circle me-2"></i>
+                        <strong>All documents uploaded successfully!</strong> Your application is complete and ready for review.
+                    </div>
+                    <a href="{% url 'customer_dashboard' %}" class="btn btn-primary btn-lg me-3">
+                        <i class="fas fa-tachometer-alt me-2"></i>
+                        Back to Dashboard
+                    </a>
+                {% else %}
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Please upload all required documents to complete your application.
+                    </div>
+                    <button class="btn btn-success btn-lg me-3" onclick="uploadAllDocuments()">
+                        <i class="fas fa-upload me-2"></i>
+                        Upload All Documents
+                    </button>
+                    <a href="{% url 'customer_dashboard' %}" class="btn btn-outline-secondary btn-lg">
+                        <i class="fas fa-arrow-left me-2"></i>
+                        Back to Dashboard
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Drag and drop functionality
+function setupDragAndDrop(dropArea, fileInput) {
+    ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+        dropArea.addEventListener(eventName, preventDefaults, false);
+    });
+    
+    ['dragenter', 'dragover'].forEach(eventName => {
+        dropArea.addEventListener(eventName, highlight, false);
+    });
+    
+    ['dragleave', 'drop'].forEach(eventName => {
+        dropArea.addEventListener(eventName, unhighlight, false);
+    });
+    
+    dropArea.addEventListener('drop', handleDrop, false);
+    fileInput.addEventListener('change', handleFileSelect);
+}
+
+function preventDefaults(e) {
+    e.preventDefault();
+    e.stopPropagation();
+}
+
+function highlight(e) {
+    e.target.classList.add('dragover');
+}
+
+function unhighlight(e) {
+    e.target.classList.remove('dragover');
+}
+
+function handleDrop(e) {
+    const dt = e.dataTransfer;
+    const files = dt.files;
+    
+    if (files.length > 0) {
+        const fileInput = e.target.querySelector('input[type="file"]');
+        fileInput.files = files;
+        
+        // Trigger upload
+        uploadDocument(e.target, files[0]);
+    }
+}
+
+function handleFileSelect(e) {
+    const files = e.target.files;
+    if (files.length > 0) {
+        uploadDocument(e.target, files[0]);
+    }
+}
+
+function uploadDocument(dropArea, file) {
+    // Show loading state
+    const icon = dropArea.querySelector('.document-icon');
+    const title = dropArea.querySelector('h6');
+    
+    icon.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+    title.textContent = 'Uploading...';
+    
+    // Simulate upload (in real implementation, this would be an AJAX call)
+    setTimeout(() => {
+        icon.innerHTML = '<i class="fas fa-check"></i>';
+        title.textContent = 'Uploaded successfully!';
+        dropArea.classList.add('uploaded');
+        
+        // Update progress bar
+        const progressBar = dropArea.querySelector('.progress-fill');
+        progressBar.style.width = '100%';
+    }, 2000);
+}
+
+// Setup drag and drop for all upload areas
+document.addEventListener('DOMContentLoaded', function() {
+    setupDragAndDrop(document.getElementById('id-doc').parentElement, document.getElementById('id-doc'));
+    setupDragAndDrop(document.getElementById('residence-doc').parentElement, document.getElementById('residence-doc'));
+    setupDragAndDrop(document.getElementById('payslips-doc').parentElement, document.getElementById('payslips-doc'));
+    setupDragAndDrop(document.getElementById('bank-statements-doc').parentElement, document.getElementById('bank-statements-doc'));
+});
+
+function uploadAllDocuments() {
+    // In real implementation, this would trigger all document uploads
+    alert('Upload all documents feature would be implemented here');
+}
+</script>
+{% endblock %}

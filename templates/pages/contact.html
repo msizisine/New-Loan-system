@@ -1,0 +1,141 @@
+{% extends 'base.html' %}
+
+{% block title %}Contact Us - Lesedi Cash{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section bg-primary text-white py-5">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <h1 class="display-4 fw-bold">Contact Us</h1>
+                <p class="lead">Get in touch with us for any questions or assistance with your loan application.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Contact Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-6 mb-4">
+                <h2>Get In Touch</h2>
+                <p class="mb-4">We're here to help you with any questions about our loans, applications, or account management.</p>
+                
+                <div class="mb-4">
+                    <h5><i class="fas fa-phone me-2"></i>Phone</h5>
+                    <p>+27 11 123 4567</p>
+                </div>
+                
+                <div class="mb-4">
+                    <h5><i class="fas fa-envelope me-2"></i>Email</h5>
+                    <p>info@lesedicash.co.za</p>
+                    <p>support@lesedicash.co.za</p>
+                </div>
+                
+                <div class="mb-4">
+                    <h5><i class="fas fa-clock me-2"></i>Business Hours</h5>
+                    <p>Monday - Friday: 8:00 AM - 5:00 PM</p>
+                    <p>Saturday: 9:00 AM - 1:00 PM</p>
+                    <p>Sunday: Closed</p>
+                </div>
+                
+                <div class="mb-4">
+                    <h5><i class="fas fa-map-marker-alt me-2"></i>Address</h5>
+                    <p>123 Finance Street<br>Johannesburg, South Africa<br>2001</p>
+                </div>
+            </div>
+            
+            <div class="col-lg-6">
+                <div class="card">
+                    <div class="card-body">
+                        <h3 class="card-title mb-4">Send Us a Message</h3>
+                        <form method="post">
+                            {% csrf_token %}
+                            <div class="mb-3">
+                                <label for="name" class="form-label">Full Name</label>
+                                <input type="text" class="form-control" id="name" name="name" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="email" class="form-label">Email Address</label>
+                                <input type="email" class="form-control" id="email" name="email" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="phone" class="form-label">Phone Number</label>
+                                <input type="tel" class="form-control" id="phone" name="phone">
+                            </div>
+                            <div class="mb-3">
+                                <label for="subject" class="form-label">Subject</label>
+                                <select class="form-control" id="subject" name="subject" required>
+                                    <option value="">Select a subject</option>
+                                    <option value="loan_inquiry">Loan Inquiry</option>
+                                    <option value="application_help">Application Help</option>
+                                    <option value="account_support">Account Support</option>
+                                    <option value="complaint">Complaint</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label for="message" class="form-label">Message</label>
+                                <textarea class="form-control" id="message" name="message" rows="5" required></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100">Send Message</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- FAQ Section -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <h2 class="text-center mb-4">Frequently Asked Questions</h2>
+        <div class="row">
+            <div class="col-md-6 mb-4">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">How long does approval take?</h5>
+                        <p class="card-text">Most applications are approved within 24 hours during business days.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 mb-4">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">What documents do I need?</h5>
+                        <p class="card-text">You'll need a valid SA ID, proof of income (bank statements or payslips), and bank account details.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 mb-4">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">How do I receive my loan?</h5>
+                        <p class="card-text">Once approved, funds are deposited directly into your bank account within hours.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 mb-4">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">Can I repay early?</h5>
+                        <p class="card-text">Yes, you can repay your loan early without any penalties. Interest is calculated daily.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="py-5">
+    <div class="container text-center">
+        <h2 class="mb-4">Need a Loan?</h2>
+        <p class="lead mb-4">Apply online today and get approved within hours.</p>
+        <a href="{% url 'loans_online:loan_application' %}" class="btn btn-primary btn-lg">Apply Now</a>
+    </div>
+</section>
+{% endblock %}

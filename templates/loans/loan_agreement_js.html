@@ -1,0 +1,629 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Loan Agreement - {{ title }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .agreement-container {
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 40px;
+        background: white;
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    .agreement-header {
+        text-align: center;
+        border-bottom: 2px solid #007bff;
+        padding: 20px;
+        margin-bottom: 30px;
+    }
+    .agreement-title {
+        font-size: 24px;
+        font-weight: bold;
+        color: #007bff;
+        margin-bottom: 10px;
+    }
+    .section {
+        margin-bottom: 30px;
+    }
+    .section-title {
+        font-size: 18px;
+        font-weight: bold;
+        color: #495057;
+        margin-bottom: 15px;
+        border-bottom: 1px solid #e9ecef;
+        padding-bottom: 10px;
+    }
+    .terms-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 20px;
+    }
+    .terms-table th,
+    .terms-table td {
+        border: 1px solid #dee2e6;
+        padding: 12px;
+        text-align: left;
+    }
+    .terms-table th {
+        background-color: #f8f9fa;
+        font-weight: bold;
+        width: 40%;
+    }
+    .signature-section {
+        margin-top: 40px;
+        border-top: 2px solid #dee2e6;
+        padding-top: 20px;
+    }
+    .footer {
+        margin-top: 40px;
+        text-align: center;
+        font-size: 12px;
+        color: #6c757d;
+        border-top: 1px solid #dee2e6;
+        padding-top: 20px;
+    }
+    .btn {
+        display: inline-block;
+        padding: 12px 24px;
+        background: #007bff;
+        color: white;
+        text-decoration: none;
+        border-radius: 4px;
+        margin: 10px 5px;
+    }
+    .btn-print {
+        background: #28a745;
+    }
+    .form-group {
+        margin-bottom: 20px;
+    }
+    .form-control {
+        width: 100%;
+        padding: 8px 12px;
+        border: 1px solid #ced4da;
+        border-radius: 4px;
+        font-size: 14px;
+    }
+    .form-check-input {
+        width: auto;
+        height: auto;
+    }
+    .form-check-label {
+        font-size: 14px;
+        margin-bottom: 8px;
+        display: block;
+    }
+    .canvas-container {
+        margin-bottom: 15px;
+    }
+    .signature-canvas {
+        border: 1px solid #ccc;
+        background: white;
+        border-radius: 4px;
+        cursor: crosshair;
+        touch-action: none;
+    }
+    .method-option {
+        display: none;
+        padding: 20px;
+        background: #f8f9fa;
+        border-radius: 8px;
+        margin-bottom: 20px;
+    }
+    .otp-input {
+        letter-spacing: 4px;
+        font-size: 18px;
+        text-align: center;
+        font-weight: bold;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="agreement-container">
+    <div class="agreement-header">
+        <div class="agreement-title">LOAN AGREEMENT</div>
+        <p><strong>NCRCP1651 | Registered Credit Provider</strong></p>
+        <p>Lesedi Cash (Pty) Ltd | Registration Number: 2023/123456</p>
+    </div>
+
+    <div class="section">
+        <div class="section-title">Parties to the Agreement</div>
+        
+        <table class="terms-table">
+            <tr>
+                <th width="30%">Lender:</th>
+                <td width="70%">Lesedi Cash (Pty) Ltd<br>
+                    Company Registration: 2023/123456<br>
+                    Registered Credit Provider: NCRCP1651<br>
+                    Physical Address: 123 Main Street, Johannesburg, 2000<br>
+                    Contact: +27 11 234 5678<br>
+                    Email: support@lesedicash.co.za
+                </td>
+            </tr>
+            <tr>
+                <th width="30%">Borrower:</th>
+                <td width="70%">
+                    <strong>{{ application.title }} {{ application.first_name }} {{ application.last_name }}</strong><br>
+                    ID Number: {{ application.id_number }}<br>
+                    Contact: {{ application.cellphone_number }}<br>
+                    Email: {{ application.emailaddress }}<br>
+                    Address: {{ application.address_street }}, {{ application.address_town }}, {{ application.address_postcode }}
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="section">
+        <div class="section-title">Loan Details</div>
+        
+        <table class="terms-table">
+            <tr>
+                <th width="40%">Loan Amount:</th>
+                <td width="60%">R {{ application.required_loan|floatformat:2 }}</td>
+            </tr>
+            <tr>
+                <th width="40%">Loan Term:</th>
+                <td width="60%">{{ application.Loan_period }} months</td>
+            </tr>
+            <tr>
+                <th width="40%">Interest Rate:</th>
+                <td width="60%">25% per annum (NCR compliant maximum for unsecured loans)</td>
+            </tr>
+            <tr>
+                <th width="40%">Initiation Fee:</th>
+                <td width="60%">R {{ application.required_loan|mul:0.01|floatformat:2 }} (1% of loan amount - NCR compliant)</td>
+            </tr>
+            <tr>
+                <th width="40%">Service Fee:</th>
+                <td width="60%">R {{ application.required_loan|mul:0.005|floatformat:2 }} (0.5% of loan amount - NCR compliant)</td>
+            </tr>
+            <tr>
+                <th width="40%">Total Repayable Amount:</th>
+                <td width="60%">R {{ application.required_loan|add:application.required_loan|mul:0.01|add:application.required_loan|mul:0.005|floatformat:2 }}</td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="section">
+        <div class="section-title">Repayment Terms</div>
+        
+        <table class="terms-table">
+            <tr>
+                <th width="40%">Monthly Installment:</th>
+                <td width="60%">R {{ application.required_loan|mul:0.25|div:application.Loan_period|floatformat:2 }}</td>
+            </tr>
+            <tr>
+                <th width="40%">Payment Due Date:</th>
+                <td width="60%">1st day of each month</td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="section">
+        <div class="section-title">NCR Compliance Disclosures</div>
+        
+        <table class="terms-table">
+            <tr>
+                <th width="40%">Cooling-off Period:</th>
+                <td width="60%">5 business days from date of this agreement</td>
+            </tr>
+            <tr>
+                <th width="40%">Right to Cancel:</th>
+                <td width="60%">Borrower may cancel this agreement within the cooling-off period without penalty</td>
+            </tr>
+            <tr>
+                <th width="40%">Credit Life Insurance:</th>
+                <td width="60%">Optional - Borrower may arrange own insurance</td>
+            </tr>
+            <tr>
+                <th width="40%">Default Interest Rate:</th>
+                <td width="60%">5% per annum plus collection costs as permitted by NCR</td>
+            </tr>
+            <tr>
+                <th width="40%">Complaints:</th>
+                <td width="60%">Submit complaints to support@lesedicash.co.za or call +27 11 234 5678</td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="section">
+        <div class="section-title">Acknowledgments</div>
+        
+        <p>The borrower acknowledges that:</p>
+        <ol>
+            <li>They have read, understood, and agreed to all terms and conditions of this loan agreement</li>
+            <li>They understand the cost of credit and all charges payable</li>
+            <li>They understand their rights and obligations under the National Credit Act</li>
+            <li>They confirm that all information provided is true and correct</li>
+            <li>They understand that this is a legally binding agreement</li>
+        </ol>
+    </div>
+
+    <div class="signature-section">
+        <div class="section-title">Electronic Signatures</div>
+        
+        <!-- Borrower Electronic Acceptance -->
+        <div class="method-option">
+            <div class="form-group">
+                <label for="acceptance_method" class="form-label">Choose Acceptance Method:</label>
+                <select class="form-select" id="acceptance_method" onchange="toggleAcceptanceMethod()">
+                    <option value="signature">Electronic Signature</option>
+                    <option value="otp">OTP Verification</option>
+                    <option value="pin">One-Time PIN</option>
+                </select>
+            </div>
+        </div>
+        
+        <!-- Electronic Signature Option -->
+        <div id="signature_option" class="method-option">
+            <div class="form-group">
+                <p class="mb-3">I, <strong>{{ application.title }} {{ application.first_name }} {{ application.last_name }}</strong>, hereby acknowledge that I have read, understood, and agree to the terms and conditions outlined in this loan agreement.</p>
+                
+                <div class="form-check mb-3">
+                    <input type="checkbox" id="borrower_acceptance" name="borrower_acceptance" class="form-check-input" required>
+                    <label class="form-check-label" for="borrower_acceptance">
+                        I have read and agree to the terms and conditions of this loan agreement
+                    </label>
+                </div>
+                
+                <div class="canvas-container">
+                    <label for="borrower_signature" class="form-label">Electronic Signature:</label>
+                    <canvas id="borrower_signature_canvas" width="400" height="100" class="signature-canvas"></canvas>
+                    <input type="hidden" id="borrower_signature_data" name="borrower_signature_data">
+                    <small class="form-text text-muted">Draw your signature above using mouse or touch</small>
+                </div>
+                
+                <div class="form-group">
+                    <label for="borrower_full_name" class="form-label">Full Name:</label>
+                    <input type="text" id="borrower_full_name" name="borrower_full_name" class="form-control" required value="{{ application.title }} {{ application.first_name }} {{ application.last_name }}">
+                </div>
+                
+                <div class="form-group">
+                    <label for="borrower_acceptance_date" class="form-label">Acceptance Date:</label>
+                    <input type="date" id="borrower_acceptance_date" name="borrower_acceptance_date" class="form-control" required value="{% now 'Y-m-d' %}">
+                </div>
+                
+                <div class="d-flex gap-2">
+                    <button type="button" class="btn btn-secondary" onclick="clearBorrowerSignature()">Clear Signature</button>
+                    <button type="submit" class="btn btn-primary" onclick="saveBorrowerAcceptance()">Accept & Sign</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- OTP Verification Option -->
+        <div id="otp_option" class="method-option">
+            <div class="form-group">
+                <p class="mb-3">I, <strong>{{ application.title }} {{ application.first_name }} {{ application.last_name }}</strong>, hereby acknowledge that I have read, understood, and agree to the terms and conditions outlined in this loan agreement.</p>
+                
+                <div class="form-group">
+                    <label for="borrower_otp" class="form-label">Enter OTP sent to your phone:</label>
+                    <input type="text" id="borrower_otp" name="borrower_otp" class="form-control otp-input" placeholder="Enter 6-digit OTP" maxlength="6">
+                </div>
+                
+                <div class="form-group">
+                    <label for="borrower_phone" class="form-label">Confirm Phone Number:</label>
+                    <input type="tel" id="borrower_phone" name="borrower_phone" class="form-control" placeholder="+27 XX XXX XXXX" value="{{ application.cellphone_number }}">
+                </div>
+                
+                <div class="form-group">
+                    <label for="borrower_full_name_otp" class="form-label">Full Name:</label>
+                    <input type="text" id="borrower_full_name_otp" name="borrower_full_name_otp" class="form-control" required value="{{ application.title }} {{ application.first_name }} {{ application.last_name }}">
+                </div>
+                
+                <div class="d-flex gap-2">
+                    <button type="button" class="btn btn-secondary" onclick="requestOTP()">Request OTP</button>
+                    <button type="submit" class="btn btn-primary" onclick="verifyOTP()">Verify & Accept</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- PIN Verification Option -->
+        <div id="pin_option" class="method-option">
+            <div class="form-group">
+                <p class="mb-3">I, <strong>{{ application.title }} {{ application.first_name }} {{ application.last_name }}</strong>, hereby acknowledge that I have read, understood, and agree to the terms and conditions outlined in this loan agreement.</p>
+                
+                <div class="form-group">
+                    <label for="borrower_pin" class="form-label">Enter One-Time PIN received via SMS:</label>
+                    <input type="password" id="borrower_pin" name="borrower_pin" class="form-control" placeholder="Enter 4-6 digit PIN" maxlength="6">
+                </div>
+                
+                <div class="form-group">
+                    <label for="borrower_phone_pin" class="form-label">Confirm Phone Number:</label>
+                    <input type="tel" id="borrower_phone_pin" name="borrower_phone_pin" class="form-control" placeholder="+27 XX XXX XXXX" value="{{ application.cellphone_number }}">
+                </div>
+                
+                <div class="form-group">
+                    <label for="borrower_full_name_pin" class="form-label">Full Name:</label>
+                    <input type="text" id="borrower_full_name_pin" name="borrower_full_name_pin" class="form-control" required value="{{ application.title }} {{ application.first_name }} {{ application.last_name }}">
+                </div>
+                
+                <div class="d-flex gap-2">
+                    <button type="button" class="btn btn-secondary" onclick="requestPIN()">Request PIN</button>
+                    <button type="submit" class="btn btn-primary" onclick="verifyPIN()">Verify & Accept</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lender Signature -->
+    <div class="mb-4">
+        <div class="card">
+            <div class="card-body">
+                <h6 class="card-title">Lender Representative</h6>
+                <div class="form-group">
+                    <label for="lender_name" class="form-label">Name:</label>
+                    <input type="text" id="lender_name" name="lender_name" class="form-control" required placeholder="Enter representative name">
+                </div>
+                
+                <div class="form-group">
+                    <label for="lender_signature" class="form-label">Electronic Signature:</label>
+                    <canvas id="lender_signature_canvas" width="400" height="100" class="signature-canvas"></canvas>
+                    <input type="hidden" id="lender_signature_data" name="lender_signature_data">
+                    <small class="form-text text-muted">Draw your signature above using mouse or touch</small>
+                </div>
+                
+                <div class="form-group">
+                    <label for="lender_acceptance_date" class="form-label">Date:</label>
+                    <input type="date" id="lender_acceptance_date" name="lender_acceptance_date" class="form-control" required value="{% now 'Y-m-d' %}">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p><strong>Important:</strong> This is a legally binding document. Please read carefully before signing.</p>
+        <p><strong>Generated:</strong> {% now "Y-m-d H:i" %}</p>
+        <p><strong>Application ID:</strong> #{{ application.id }}</p>
+        
+        <div style="margin-top: 30px;">
+            <button class="btn btn-print" onclick="window.print()">
+                <i class="fas fa-print"></i> Print Agreement
+            </button>
+            <a href="{% url 'loans_staff:application_detail' application.id %}" class="btn">
+                <i class="fas fa-arrow-left"></i> Back to Application
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+<script>
+// Electronic signature functionality
+let isDrawing = false;
+let lastX = 0;
+let lastY = 0;
+
+// Initialize signature canvases
+document.addEventListener('DOMContentLoaded', function() {
+    const borrowerCanvas = document.getElementById('borrower_signature_canvas');
+    const lenderCanvas = document.getElementById('lender_signature_canvas');
+    
+    if (borrowerCanvas && lenderCanvas) {
+        setupCanvas(borrowerCanvas, 'borrower');
+        setupCanvas(lenderCanvas, 'lender');
+    }
+});
+
+function setupCanvas(canvas, prefix) {
+    const ctx = canvas.getContext('2d');
+    const signatureData = document.getElementById(prefix + '_signature_data');
+    
+    canvas.addEventListener('mousedown', startDrawing);
+    canvas.addEventListener('mousemove', draw);
+    canvas.addEventListener('mouseup', stopDrawing);
+    canvas.addEventListener('mouseout', stopDrawing);
+    
+    // Touch events for mobile
+    canvas.addEventListener('touchstart', handleTouch);
+    canvas.addEventListener('touchmove', handleTouch);
+    canvas.addEventListener('touchend', stopDrawing);
+}
+
+function startDrawing(e) {
+    isDrawing = true;
+    const rect = e.target.getBoundingClientRect();
+    lastX = e.clientX - rect.left;
+    lastY = e.clientY - rect.top;
+}
+
+function draw(e) {
+    if (!isDrawing) return;
+    
+    const canvas = e.target;
+    const ctx = canvas.getContext('2d');
+    const rect = canvas.getBoundingClientRect();
+    
+    ctx.lineWidth = 2;
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = '#000';
+    
+    ctx.beginPath();
+    ctx.moveTo(lastX - rect.left, lastY - rect.top);
+    ctx.lineTo(e.clientX - rect.left, e.clientY - rect.top);
+    ctx.stroke();
+    
+    lastX = e.clientX;
+    lastY = e.clientY;
+}
+
+function stopDrawing() {
+    isDrawing = false;
+}
+
+function handleTouch(e) {
+    e.preventDefault();
+    const touch = e.touches[0];
+    const mouseEvent = new MouseEvent('mousedown', {
+        clientX: touch.clientX,
+        clientY: touch.clientY
+    });
+    e.target.dispatchEvent(mouseEvent);
+}
+
+function clearBorrowerSignature() {
+    const canvas = document.getElementById('borrower_signature_canvas');
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    document.getElementById('borrower_signature_data').value = '';
+}
+
+function clearLenderSignature() {
+    const canvas = document.getElementById('lender_signature_canvas');
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    document.getElementById('lender_signature_data').value = '';
+}
+
+// Toggle between acceptance methods
+function toggleAcceptanceMethod() {
+    const method = document.getElementById('acceptance_method').value;
+    const signatureOption = document.getElementById('signature_option');
+    const otpOption = document.getElementById('otp_option');
+    const pinOption = document.getElementById('pin_option');
+    
+    // Hide all options first
+    signatureOption.style.display = 'none';
+    otpOption.style.display = 'none';
+    pinOption.style.display = 'none';
+    
+    // Show selected option
+    if (method === 'signature') {
+        signatureOption.style.display = 'block';
+    } else if (method === 'otp') {
+        otpOption.style.display = 'block';
+    } else if (method === 'pin') {
+        pinOption.style.display = 'block';
+    }
+}
+
+// Request OTP
+function requestOTP() {
+    const phoneNumber = document.getElementById('borrower_phone').value;
+    
+    if (!phoneNumber) {
+        alert('Please enter your phone number first.');
+        return;
+    }
+    
+    // Here you would integrate with SMS API
+    alert(`OTP has been sent to ${phoneNumber}. In production, this would call your SMS service.`);
+    
+    // Show OTP input field
+    document.getElementById('borrower_otp').style.display = 'block';
+    document.getElementById('borrower_full_name_otp').style.display = 'block';
+    document.getElementById('borrower_phone_otp').style.display = 'block';
+}
+
+// Verify OTP
+function verifyOTP() {
+    const otp = document.getElementById('borrower_otp').value;
+    const fullName = document.getElementById('borrower_full_name_otp').value;
+    const phoneNumber = document.getElementById('borrower_phone_otp').value;
+    
+    if (!otp || otp.length !== 6) {
+        alert('Please enter a valid 6-digit OTP.');
+        return;
+    }
+    
+    // Here you would verify OTP with your backend
+    alert(`OTP verified for ${fullName} (${phoneNumber}). In production, this would call your verification API.`);
+    
+    // Save acceptance
+    saveBorrowerAcceptance();
+}
+
+// Request PIN
+function requestPIN() {
+    const phoneNumber = document.getElementById('borrower_phone_pin').value;
+    
+    if (!phoneNumber) {
+        alert('Please enter your phone number first.');
+        return;
+    }
+    
+    // Here you would integrate with SMS API
+    alert(`One-Time PIN has been sent to ${phoneNumber}. In production, this would call your SMS service.`);
+    
+    // Show PIN input field
+    document.getElementById('borrower_pin').style.display = 'block';
+    document.getElementById('borrower_full_name_pin').style.display = 'block';
+    document.getElementById('borrower_phone_pin').style.display = 'block';
+}
+
+// Verify PIN
+function verifyPIN() {
+    const pin = document.getElementById('borrower_pin').value;
+    const fullName = document.getElementById('borrower_full_name_pin').value;
+    const phoneNumber = document.getElementById('borrower_phone_pin').value;
+    
+    if (!pin || pin.length !== 4) {
+        alert('Please enter a valid 4-digit PIN.');
+        return;
+    }
+    
+    // Here you would verify PIN with your backend
+    alert(`PIN verified for ${fullName} (${phoneNumber}). In production, this would call your verification API.`);
+    
+    // Save acceptance
+    saveBorrowerAcceptance();
+}
+
+// Enhanced save function for multiple methods
+function saveBorrowerAcceptance() {
+    const method = document.getElementById('acceptance_method').value;
+    const acceptCheckbox = document.getElementById('borrower_acceptance');
+    
+    if (!acceptCheckbox.checked) {
+        alert('Please accept the terms and conditions before proceeding.');
+        return;
+    }
+    
+    let acceptanceData = {
+        method: method,
+        timestamp: new Date().toISOString(),
+        ipAddress: document.getElementById('borrower_ip_address').value
+    };
+    
+    if (method === 'signature') {
+        const signatureData = document.getElementById('borrower_signature_data').value;
+        if (!signatureData || !validateSignature('borrower_signature_canvas')) {
+            alert('Please provide your electronic signature.');
+            return;
+        }
+        acceptanceData.signature = signatureData;
+    } else if (method === 'otp') {
+        const otp = document.getElementById('borrower_otp').value;
+        if (!otp) {
+            alert('Please enter the OTP received.');
+            return;
+        }
+        acceptanceData.otp = otp;
+    } else if (method === 'pin') {
+        const pin = document.getElementById('borrower_pin').value;
+        if (!pin) {
+            alert('Please enter the PIN received.');
+            return;
+        }
+        acceptanceData.pin = pin;
+    }
+    
+    // Here you would save the acceptance data to your backend
+    console.log('Acceptance data saved:', acceptanceData);
+    
+    // Show success message
+    alert(`Thank you! Your electronic acceptance has been recorded using ${method.toUpperCase()}.`);
+    
+    // Redirect or show completion message
+    setTimeout(() => {
+        alert('Your loan agreement will be processed within 24 hours. You will receive confirmation via email and SMS.');
+    }, 2000);
+}
+</script>
+{% endblock %}

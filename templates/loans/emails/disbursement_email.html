@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Funds Disbursed - Lesedi Cash</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .header {
+            background: #007bff;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            border-radius: 5px 5px 0 0;
+        }
+        .content {
+            background: #f8f9fa;
+            padding: 30px;
+            border: 1px solid #dee2e6;
+        }
+        .disbursement-details {
+            background: white;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+            border-left: 4px solid #28a745;
+        }
+        .amount {
+            font-size: 24px;
+            font-weight: bold;
+            color: #28a745;
+        }
+        .footer {
+            background: #343a40;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            border-radius: 0 0 5px 5px;
+        }
+        .btn {
+            display: inline-block;
+            padding: 12px 24px;
+            background: #28a745;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>?? Funds Disbursed Successfully!</h1>
+        <p>Lesedi Cash - Your Trusted Financial Partner</p>
+    </div>
+    
+    <div class="content">
+        <p>Dear {{ full_name }},</p>
+        
+        <p>Great news! Your loan funds have been successfully disbursed to your account. Please find the details below:</p>
+        
+        <div class="disbursement-details">
+            <h3>Disbursement Details</h3>
+            <p><strong>Disbursement ID:</strong> #{{ disbursement.id }}</p>
+            <p><strong>Amount Disbursed:</strong> <span class="amount">R {{ disbursement_amount|floatformat:2 }}</span></p>
+            <p><strong>Net Amount (after fees):</strong> R {{ net_amount|floatformat:2 }}</p>
+            <p><strong>Disbursement Method:</strong> {{ method }}</p>
+            {% if transaction_reference %}
+            <p><strong>Transaction Reference:</strong> {{ transaction_reference }}</p>
+            {% endif %}
+            <p><strong>Processing Date:</strong> {{ disbursement.completed_at|date:"Y-m-d H:i:s" }}</p>
+        </div>
+        
+        <div class="disbursement-details">
+            <h3>Important Information</h3>
+            <ul>
+                <li>The funds should reflect in your bank account within 1-2 business days</li>
+                <li>Your first loan repayment will be due on the 1st of next month</li>
+                <li>You can view your loan details and repayment schedule in your customer portal</li>
+                <li>Please keep this email for your records</li>
+            </ul>
+        </div>
+        
+        <div style="text-align: center; margin: 30px 0;">
+            <a href="#" class="btn">View Loan Details</a>
+            <a href="#" class="btn">Download Statement</a>
+        </div>
+        
+        <p>If you have any questions or concerns about your disbursement, please don't hesitate to contact us:</p>
+        
+        <p>
+            <strong>{{ company_name }}</strong><br>
+            Email: {{ contact_email }}<br>
+            Phone: {{ contact_phone }}
+        </p>
+        
+        <p>Thank you for choosing Lesedi Cash for your financial needs!</p>
+    </div>
+    
+    <div class="footer">
+        <p>&copy; 2026 Lesedi Cash (Pty) Ltd. All rights reserved.</p>
+        <p>NCRCP1651 | Registered Credit Provider</p>
+        <p>This is an automated message. Please do not reply to this email.</p>
+    </div>
+</body>
+</html>

@@ -1,0 +1,40 @@
+{% extends 'compliance/normal/base.html' %}
+{% load static %}
+
+{% block page_title %}Run Compliance Check{% endblock %}
+
+{% block content_area %}
+<div class="row">
+    <div class="col-12">
+        <div class="table-responsive">
+            <div class="mb-3">
+                <a href="{% url 'compliance_normal:checks_list' %}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Back to Checks
+                </a>
+            </div>
+            
+            <h5><i class="fas fa-play-circle"></i> Run Compliance Check</h5>
+            
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h6 class="card-title">{{ check.name }}</h6>
+                    <p class="card-text">{{ check.description }}</p>
+                    <hr>
+                    <p><strong>Type:</strong> {{ check.get_check_type_display }}</p>
+                    <p><strong>Frequency:</strong> {{ check.get_frequency_display }}</p>
+                    {% if check.last_run_date %}
+                    <p><strong>Last Run:</strong> {{ check.last_run_date|date:"Y-m-d H:i" }}</p>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <form method="post">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-play"></i> Run Check
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

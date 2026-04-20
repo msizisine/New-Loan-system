@@ -1,0 +1,43 @@
+{% extends 'compliance/normal/base.html' %}
+{% load static %}
+
+{% block page_title %}Resolve Alert{% endblock %}
+
+{% block content_area %}
+<div class="row">
+    <div class="col-12">
+        <div class="table-responsive">
+            <div class="mb-3">
+                <a href="{% url 'compliance_normal:alerts_list' %}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Back to Alerts
+                </a>
+            </div>
+            
+            <h5><i class="fas fa-check-circle"></i> Resolve Regulatory Alert</h5>
+            
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h6 class="card-title">{{ alert.title }}</h6>
+                    <p class="card-text">{{ alert.description }}</p>
+                    <hr>
+                    <p><strong>Type:</strong> {{ alert.get_alert_type_display }}</p>
+                    <p><strong>Severity:</strong> {{ alert.get_severity_display }}</p>
+                    <p><strong>Status:</strong> {{ alert.get_status_display }}</p>
+                    <p><strong>Created:</strong> {{ alert.created_at|date:"Y-m-d H:i" }}</p>
+                </div>
+            </div>
+            
+            <form method="post">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label for="resolution_notes">Resolution Notes:</label>
+                    <textarea name="resolution_notes" id="resolution_notes" class="form-control" rows="4" required></textarea>
+                </div>
+                <button type="submit" class="btn btn-success">
+                    <i class="fas fa-check"></i> Resolve Alert
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

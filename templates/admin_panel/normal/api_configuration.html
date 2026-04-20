@@ -1,0 +1,592 @@
+{% extends 'admin_panel/normal/base.html' %}
+{% load static %}
+
+{% block title %}API Configuration{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h2><i class="fas fa-code me-2"></i>API Configuration</h2>
+        <p class="text-muted">Configure API settings, integrations, and external services</p>
+    </div>
+</div>
+
+<!-- API Status Overview -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <h5 class="card-title text-success">{{ api_status.total_endpoints }}</h5>
+                <p class="card-text">Total Endpoints</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <h5 class="card-title text-info">{{ api_status.active_endpoints }}</h5>
+                <p class="card-text">Active Endpoints</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <h5 class="card-title text-warning">{{ api_status.daily_requests }}</h5>
+                <p class="card-text">Daily Requests</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <h5 class="card-title text-primary">{{ api_status.integrations }}</h5>
+                <p class="card-text">Integrations</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- API Keys Management -->
+<div class="card mb-4">
+    <div class="card-header">
+        <h5><i class="fas fa-key me-2"></i>API Keys Management</h5>
+        <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#addApiKeyModal">
+            <i class="fas fa-plus me-1"></i>Generate New Key
+        </button>
+    </div>
+    <div class="card-body">
+        {% if api_keys %}
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Key Name</th>
+                        <th>API Key</th>
+                        <th>Created</th>
+                        <th>Last Used</th>
+                        <th>Usage</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for key in api_keys %}
+                    <tr>
+                        <td>
+                            <strong>{{ key.name }}</strong>
+                            {% if key.description %}
+                            <br><small class="text-muted">{{ key.description }}</small>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <code>{{ key.key|truncatechars:20 }}...</code>
+                            <button class="btn btn-sm btn-outline-secondary ms-1" onclick="copyApiKey('{{ key.key }}')">
+                                <i class="fas fa-copy"></i>
+                            </button>
+                        </td>
+                        <td>{{ key.created_at|date:"Y-m-d H:i" }}</td>
+                        <td>
+                            {% if key.last_used %}
+                                {{ key.last_used|date:"Y-m-d H:i" }}
+                            {% else %}
+                                <span class="text-muted">Never</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ key.usage_count }} requests</td>
+                        <td>
+                            <span class="badge {% if key.is_active %}bg-success{% else %}bg-secondary{% endif %}">
+                                {% if key.is_active %}Active{% else %}Inactive{% endif %}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="btn-group">
+                                <button class="btn btn-sm btn-outline-warning" onclick="toggleApiKey({{ key.id }})">
+                                    <i class="fas fa-toggle-{% if key.is_active %}on{% else %}off{% endif %}"></i>
+                                </button>
+                                <button class="btn btn-sm btn-outline-info" onclick="regenerateApiKey({{ key.id }})">
+                                    <i class="fas fa-sync"></i>
+                                </button>
+                                <button class="btn btn-sm btn-outline-danger" onclick="deleteApiKey({{ key.id }})">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-4">
+            <i class="fas fa-key fa-3x text-muted mb-3"></i>
+            <h6>No API keys configured</h6>
+            <p class="text-muted">Generate API keys to enable external integrations.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- External Integrations -->
+<div class="card mb-4">
+    <div class="card-header">
+        <h5><i class="fas fa-plug me-2"></i>External Integrations</h5>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <!-- SMS Gateway -->
+            <div class="col-md-6 mb-4">
+                <div class="card border">
+                    <div class="card-header bg-light">
+                        <h6 class="mb-0"><i class="fas fa-sms me-2"></i>SMS Gateway</h6>
+                    </div>
+                    <div class="card-body">
+                        <form method="POST" id="smsConfigForm">
+                            {% csrf_token %}
+                            <div class="mb-3">
+                                <label for="sms_provider" class="form-label">SMS Provider</label>
+                                <select class="form-select" id="sms_provider" name="sms_provider">
+                                    <option value="twilio" {% if integrations.sms.provider == 'twilio' %}selected{% endif %}>Twilio</option>
+                                    <option value="africastalking" {% if integrations.sms.provider == 'africastalking' %}selected{% endif %}>Africa's Talking</option>
+                                    <option value="clickatell" {% if integrations.sms.provider == 'clickatell' %}selected{% endif %}>Clickatell</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label for="sms_api_key" class="form-label">API Key</label>
+                                <input type="password" class="form-control" id="sms_api_key" name="sms_api_key" 
+                                       value="{{ integrations.sms.api_key|default:'' }}">
+                            </div>
+                            <div class="mb-3">
+                                <label for="sms_api_secret" class="form-label">API Secret</label>
+                                <input type="password" class="form-control" id="sms_api_secret" name="sms_api_secret" 
+                                       value="{{ integrations.sms.api_secret|default:'' }}">
+                            </div>
+                            <div class="mb-3">
+                                <label for="sms_sender_id" class="form-label">Sender ID</label>
+                                <input type="text" class="form-control" id="sms_sender_id" name="sms_sender_id" 
+                                       value="{{ integrations.sms.sender_id|default:'' }}">
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="sms_enabled" name="sms_enabled" 
+                                       {% if integrations.sms.enabled|default:False %}checked{% endif %}>
+                                <label class="form-check-label" for="sms_enabled">
+                                    Enable SMS Integration
+                                </label>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="card-footer">
+                        <button type="button" class="btn btn-sm btn-primary" onclick="saveIntegration('sms')">Save SMS Config</button>
+                        <button type="button" class="btn btn-sm btn-outline-info" onclick="testIntegration('sms')">Test Connection</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Email Service -->
+            <div class="col-md-6 mb-4">
+                <div class="card border">
+                    <div class="card-header bg-light">
+                        <h6 class="mb-0"><i class="fas fa-envelope me-2"></i>Email Service</h6>
+                    </div>
+                    <div class="card-body">
+                        <form method="POST" id="emailConfigForm">
+                            {% csrf_token %}
+                            <div class="mb-3">
+                                <label for="email_provider" class="form-label">Email Provider</label>
+                                <select class="form-select" id="email_provider" name="email_provider">
+                                    <option value="smtp" {% if integrations.email.provider == 'smtp' %}selected{% endif %}>SMTP</option>
+                                    <option value="sendgrid" {% if integrations.email.provider == 'sendgrid' %}selected{% endif %}>SendGrid</option>
+                                    <option value="mailgun" {% if integrations.email.provider == 'mailgun' %}selected{% endif %}>Mailgun</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label for="email_host" class="form-label">SMTP Host</label>
+                                <input type="text" class="form-control" id="email_host" name="email_host" 
+                                       value="{{ integrations.email.host|default:'' }}">
+                            </div>
+                            <div class="mb-3">
+                                <label for="email_port" class="form-label">Port</label>
+                                <input type="number" class="form-control" id="email_port" name="email_port" 
+                                       value="{{ integrations.email.port|default:587 }}">
+                            </div>
+                            <div class="mb-3">
+                                <label for="email_username" class="form-label">Username</label>
+                                <input type="text" class="form-control" id="email_username" name="email_username" 
+                                       value="{{ integrations.email.username|default:'' }}">
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="email_enabled" name="email_enabled" 
+                                       {% if integrations.email.enabled|default:False %}checked{% endif %}>
+                                <label class="form-check-label" for="email_enabled">
+                                    Enable Email Integration
+                                </label>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="card-footer">
+                        <button type="button" class="btn btn-sm btn-primary" onclick="saveIntegration('email')">Save Email Config</button>
+                        <button type="button" class="btn btn-sm btn-outline-info" onclick="testIntegration('email')">Test Connection</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Payment Gateway -->
+            <div class="col-md-6 mb-4">
+                <div class="card border">
+                    <div class="card-header bg-light">
+                        <h6 class="mb-0"><i class="fas fa-credit-card me-2"></i>Payment Gateway</h6>
+                    </div>
+                    <div class="card-body">
+                        <form method="POST" id="paymentConfigForm">
+                            {% csrf_token %}
+                            <div class="mb-3">
+                                <label for="payment_provider" class="form-label">Payment Provider</label>
+                                <select class="form-select" id="payment_provider" name="payment_provider">
+                                    <option value="payfast" {% if integrations.payment.provider == 'payfast' %}selected{% endif %}>PayFast</option>
+                                    <option value="ozow" {% if integrations.payment.provider == 'ozow' %}selected{% endif %}>Ozow</option>
+                                    <option value="yoco" {% if integrations.payment.provider == 'yoco' %}selected{% endif %}>Yoco</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label for="payment_merchant_id" class="form-label">Merchant ID</label>
+                                <input type="text" class="form-control" id="payment_merchant_id" name="payment_merchant_id" 
+                                       value="{{ integrations.payment.merchant_id|default:'' }}">
+                            </div>
+                            <div class="mb-3">
+                                <label for="payment_merchant_key" class="form-label">Merchant Key</label>
+                                <input type="password" class="form-control" id="payment_merchant_key" name="payment_merchant_key" 
+                                       value="{{ integrations.payment.merchant_key|default:'' }}">
+                            </div>
+                            <div class="mb-3">
+                                <label for="payment_passphrase" class="form-label">Passphrase</label>
+                                <input type="password" class="form-control" id="payment_passphrase" name="payment_passphrase" 
+                                       value="{{ integrations.payment.passphrase|default:'' }}">
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="payment_enabled" name="payment_enabled" 
+                                       {% if integrations.payment.enabled|default:False %}checked{% endif %}>
+                                <label class="form-check-label" for="payment_enabled">
+                                    Enable Payment Gateway
+                                </label>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="card-footer">
+                        <button type="button" class="btn btn-sm btn-primary" onclick="saveIntegration('payment')">Save Payment Config</button>
+                        <button type="button" class="btn btn-sm btn-outline-info" onclick="testIntegration('payment')">Test Connection</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Credit Bureau -->
+            <div class="col-md-6 mb-4">
+                <div class="card border">
+                    <div class="card-header bg-light">
+                        <h6 class="mb-0"><i class="fas fa-user-check me-2"></i>Credit Bureau</h6>
+                    </div>
+                    <div class="card-body">
+                        <form method="POST" id="creditConfigForm">
+                            {% csrf_token %}
+                            <div class="mb-3">
+                                <label for="credit_provider" class="form-label">Credit Bureau</label>
+                                <select class="form-select" id="credit_provider" name="credit_provider">
+                                    <option value="transunion" {% if integrations.credit.provider == 'transunion' %}selected{% endif %}>TransUnion</option>
+                                    <option value="experian" {% if integrations.credit.provider == 'experian' %}selected{% endif %}>Experian</option>
+                                    <option value="compuscan" {% if integrations.credit.provider == 'compuscan' %}selected{% endif %}>Compuscan</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label for="credit_api_key" class="form-label">API Key</label>
+                                <input type="password" class="form-control" id="credit_api_key" name="credit_api_key" 
+                                       value="{{ integrations.credit.api_key|default:'' }}">
+                            </div>
+                            <div class="mb-3">
+                                <label for="credit_api_endpoint" class="form-label">API Endpoint</label>
+                                <input type="url" class="form-control" id="credit_api_endpoint" name="credit_api_endpoint" 
+                                       value="{{ integrations.credit.api_endpoint|default:'' }}">
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="credit_enabled" name="credit_enabled" 
+                                       {% if integrations.credit.enabled|default:False %}checked{% endif %}>
+                                <label class="form-check-label" for="credit_enabled">
+                                    Enable Credit Bureau Integration
+                                </label>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="card-footer">
+                        <button type="button" class="btn btn-sm btn-primary" onclick="saveIntegration('credit')">Save Credit Config</button>
+                        <button type="button" class="btn btn-sm btn-outline-info" onclick="testIntegration('credit')">Test Connection</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- API Usage Logs -->
+<div class="card">
+    <div class="card-header">
+        <h5><i class="fas fa-chart-line me-2"></i>Recent API Activity</h5>
+        <div class="d-flex gap-2">
+            <select class="form-select form-select-sm" id="logFilter" style="width: 150px;">
+                <option value="">All Logs</option>
+                <option value="success">Success</option>
+                <option value="error">Errors</option>
+                <option value="warning">Warnings</option>
+            </select>
+            <button class="btn btn-sm btn-outline-secondary" onclick="refreshLogs()">
+                <i class="fas fa-sync"></i> Refresh
+            </button>
+        </div>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-sm" id="apiLogsTable">
+                <thead>
+                    <tr>
+                        <th>Timestamp</th>
+                        <th>Endpoint</th>
+                        <th>Method</th>
+                        <th>Status</th>
+                        <th>Response Time</th>
+                        <th>IP Address</th>
+                        <th>User</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for log in api_logs %}
+                    <tr>
+                        <td>{{ log.timestamp|date:"H:i:s" }}</td>
+                        <td><code>{{ log.endpoint }}</code></td>
+                        <td>
+                            <span class="badge bg-{{ log.method|lower }}">{{ log.method }}</span>
+                        </td>
+                        <td>
+                            <span class="badge {% if log.status_code < 300 %}bg-success{% elif log.status_code < 400 %}bg-warning{% else %}bg-danger{% endif %}">
+                                {{ log.status_code }}
+                            </span>
+                        </td>
+                        <td>{{ log.response_time }}ms</td>
+                        <td>{{ log.ip_address }}</td>
+                        <td>{{ log.user|default:"Anonymous" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center text-muted">No recent API activity</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Add API Key Modal -->
+<div class="modal fade" id="addApiKeyModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Generate New API Key</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form method="POST" id="addApiKeyForm">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="key_name" class="form-label">Key Name</label>
+                        <input type="text" class="form-control" id="key_name" name="key_name" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="key_description" class="form-label">Description</label>
+                        <textarea class="form-control" id="key_description" name="key_description" rows="2"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="key_permissions" class="form-label">Permissions</label>
+                        <select class="form-select" id="key_permissions" name="key_permissions">
+                            <option value="read">Read Only</option>
+                            <option value="write">Read & Write</option>
+                            <option value="admin">Full Access</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="generateApiKey()">Generate Key</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function generateApiKey() {
+    const form = document.getElementById('addApiKeyForm');
+    const formData = new FormData(form);
+    
+    fetch('/admin/normal/api/keys/generate/', {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-CSRFToken': getCookie('csrftoken')
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('API Key generated: ' + data.api_key);
+            location.reload();
+        } else {
+            alert('Error: ' + data.message);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('An error occurred while generating the API key');
+    });
+}
+
+function copyApiKey(key) {
+    navigator.clipboard.writeText(key).then(() => {
+        alert('API key copied to clipboard!');
+    });
+}
+
+function toggleApiKey(keyId) {
+    fetch(`/admin/normal/api/keys/${keyId}/toggle/`, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': getCookie('csrftoken')
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            location.reload();
+        } else {
+            alert('Error: ' + data.message);
+        }
+    });
+}
+
+function regenerateApiKey(keyId) {
+    if (confirm('Are you sure you want to regenerate this API key? The old key will be invalidated.')) {
+        fetch(`/admin/normal/api/keys/${keyId}/regenerate/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': getCookie('csrftoken')
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('New API Key: ' + data.api_key);
+                location.reload();
+            } else {
+                alert('Error: ' + data.message);
+            }
+        });
+    }
+}
+
+function deleteApiKey(keyId) {
+    if (confirm('Are you sure you want to delete this API key? This action cannot be undone.')) {
+        fetch(`/admin/normal/api/keys/${keyId}/delete/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': getCookie('csrftoken')
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                alert('Error: ' + data.message);
+            }
+        });
+    }
+}
+
+function saveIntegration(type) {
+    const form = document.getElementById(type + 'ConfigForm');
+    const formData = new FormData(form);
+    
+    fetch(`/admin/normal/api/integrations/${type}/save/`, {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-CSRFToken': getCookie('csrftoken')
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showAlert(type.charAt(0).toUpperCase() + type.slice(1) + ' configuration saved successfully!', 'success');
+        } else {
+            showAlert('Error: ' + data.message, 'danger');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showAlert('An error occurred while saving the configuration', 'danger');
+    });
+}
+
+function testIntegration(type) {
+    fetch(`/admin/normal/api/integrations/${type}/test/`, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': getCookie('csrftoken')
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showAlert(type.charAt(0).toUpperCase() + type.slice(1) + ' connection test successful!', 'success');
+        } else {
+            showAlert('Connection test failed: ' + data.message, 'danger');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showAlert('An error occurred during the connection test', 'danger');
+    });
+}
+
+function refreshLogs() {
+    location.reload();
+}
+
+function showAlert(message, type) {
+    const alertDiv = document.createElement('div');
+    alertDiv.className = `alert alert-${type} alert-dismissible fade show`;
+    alertDiv.innerHTML = `
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    
+    const container = document.querySelector('.container-fluid');
+    container.insertBefore(alertDiv, container.firstChild);
+    
+    setTimeout(() => {
+        alertDiv.remove();
+    }, 5000);
+}
+
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+</script>
+{% endblock %}

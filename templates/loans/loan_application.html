@@ -1,0 +1,722 @@
+{% extends 'lesedi_base.html' %}
+{% load static %}
+
+{% block title %}Apply for a Loan - Lesedi Cash Advances{% endblock %}
+
+{% block extra_css %}
+<style>
+.loan-form-section {
+    background: white;
+    border-radius: 10px;
+    padding: 30px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    margin-bottom: 30px;
+}
+
+.section-title {
+    color: #007bff;
+    border-bottom: 2px solid #007bff;
+    padding-bottom: 10px;
+    margin-bottom: 20px;
+    font-weight: 600;
+}
+
+.form-section {
+    margin-bottom: 40px;
+}
+
+.affordability-indicator {
+    padding: 15px;
+    border-radius: 5px;
+    margin-top: 20px;
+}
+
+.affordable {
+    background-color: #d4edda;
+    border: 1px solid #c3e6cb;
+    color: #155724;
+}
+
+.not-affordable {
+    background-color: #f8d7da;
+    border: 1px solid #f5c6cb;
+    color: #721c24;
+}
+
+.progress-indicator {
+    height: 8px;
+    background-color: #e9ecef;
+    border-radius: 4px;
+    overflow: hidden;
+    margin: 10px 0;
+}
+
+.progress-bar-fill {
+    height: 100%;
+    background-color: #007bff;
+    transition: width 0.3s ease;
+}
+
+.required-field::after {
+    content: " *";
+    color: #dc3545;
+}
+
+.file-upload-area {
+    border: 2px dashed #dee2e6;
+    border-radius: 8px;
+    padding: 20px;
+    text-align: center;
+    background-color: #f8f9fa;
+    transition: all 0.3s ease;
+}
+
+.file-upload-area:hover {
+    border-color: #007bff;
+    background-color: #e3f2fd;
+}
+
+.loan-calculator {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 20px;
+    border-radius: 10px;
+    margin-bottom: 30px;
+}
+
+.calculation-result {
+    font-size: 1.2em;
+    font-weight: bold;
+    margin: 10px 0;
+}
+
+@media (max-width: 768px) {
+    .loan-form-section {
+        padding: 20px;
+    }
+    
+    .form-row {
+        margin-bottom: 15px;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <!-- Header -->
+            <div class="text-center mb-4">
+                <h1 class="display-4">
+                    <i class="fas fa-hand-holding-usd me-3"></i>
+                    Apply for a Loan
+                </h1>
+                <p class="lead text-muted">
+                    Quick, easy, and secure loan application process
+                </p>
+            </div>
+
+            <!-- Loan Calculator -->
+            <div class="loan-calculator">
+                <h4><i class="fas fa-calculator me-2"></i>Quick Calculator</h4>
+                <div class="row">
+                    <div class="col-md-4">
+                        <label for="calc-loan-amount" class="form-label">Loan Amount (R)</label>
+                        <input type="number" id="calc-loan-amount" class="form-control"
+                               placeholder="{{ min_loan_amount }} - {{ max_loan_amount }}">
+                    </div>
+                    <div class="col-md-4">
+                        <label for="calc-loan-period" class="form-label">Loan Period</label>
+                        <select id="calc-loan-period" class="form-select">
+                            <option value="1">1 Month</option>
+                            <option value="3">3 Months</option>
+                            <option value="6">6 Months</option>
+                            <option value="12">12 Months</option>
+                            <option value="24">24 Months</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Monthly Payment</label>
+                        <div class="calculation-result" id="calc-monthly-payment">R 0.00</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Application Form -->
+            <form method="post" enctype="multipart/form-data" id="loanApplicationForm">
+                {% csrf_token %}
+
+                <!-- Progress Indicator -->
+                <div class="progress-indicator mb-4">
+                    <div class="progress-bar-fill" id="formProgress" style="width: 0%"></div>
+                </div>
+
+                <!-- Loan Details Section -->
+                <div class="loan-form-section" style="border: 3px solid #007bff;">
+                    <h3 class="section-title">
+                        <i class="fas fa-hand-holding-usd me-2"></i>Loan Details
+                    </h3>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label for="{{ form.required_loan.id_for_label }}" class="form-label required-field">Required Loan Amount (R)</label>
+                            {{ form.required_loan }}
+                            <small class="text-muted">{{ form.required_loan.help_text }}</small>
+                            {% if form.required_loan.errors %}
+                                <div class="text-danger small">{{ form.required_loan.errors }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="{{ form.Loan_period.id_for_label }}" class="form-label required-field">Loan Period (Months)</label>
+                            {{ form.Loan_period }}
+                            {% if form.Loan_period.errors %}
+                                <div class="text-danger small">{{ form.Loan_period.errors }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="row mt-3">
+                        <div class="col-md-12">
+                            <label for="{{ form.purpose.id_for_label }}" class="form-label">Loan Purpose</label>
+                            {{ form.purpose }}
+                            <small class="text-muted">Please specify the purpose of this loan (e.g., home improvements, education, emergency expenses)</small>
+                            {% if form.purpose.errors %}
+                                <div class="text-danger small">{{ form.purpose.errors }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="alert alert-info mt-3">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <strong>Loan Range:</strong> R {{ min_loan_amount }} - R {{ max_loan_amount }}
+                        | <strong>Available Periods:</strong> 1, 3, 6, 12, or 24 months
+                    </div>
+                </div>
+
+                <!-- Personal Information -->
+                <div class="loan-form-section">
+                    <h3 class="section-title">
+                        <i class="fas fa-user me-2"></i>Personal Information
+                    </h3>
+                    
+                    <div class="row form-section">
+                        <div class="col-md-2">
+                            <label for="{{ form.title.id_for_label }}" class="form-label required-field">Title</label>
+                            {{ form.title }}
+                            {% if form.title.errors %}
+                                <div class="text-danger small">{{ form.title.errors }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-5">
+                            <label for="{{ form.first_name.id_for_label }}" class="form-label">First Name</label>
+                            {{ form.first_name }}
+                            {% if form.first_name.errors %}
+                                <div class="text-danger small">{{ form.first_name.errors }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-5">
+                            <label for="{{ form.last_name.id_for_label }}" class="form-label required-field">Last Name</label>
+                            {{ form.last_name }}
+                            {% if form.last_name.errors %}
+                                <div class="text-danger small">{{ form.last_name.errors }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-3">
+                            <label for="{{ form.id_number.id_for_label }}" class="form-label">SA ID Number</label>
+                            {{ form.id_number }}
+                            <small class="text-muted">{{ form.id_number.help_text }}</small>
+                            {% if form.id_number.errors %}
+                                <div class="text-danger small">{{ form.id_number.errors }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-3">
+                            <label for="{{ form.gender.id_for_label }}" class="form-label">Gender</label>
+                            {{ form.gender }}
+                            {% if form.gender.errors %}
+                                <div class="text-danger small">{{ form.gender.errors }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-3">
+                            <label for="{{ form.nationality.id_for_label }}" class="form-label">Nationality</label>
+                            {{ form.nationality }}
+                            {% if form.nationality.errors %}
+                                <div class="text-danger small">{{ form.nationality.errors }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-3">
+                            <label for="{{ form.race.id_for_label }}" class="form-label">Race</label>
+                            {{ form.race }}
+                            {% if form.race.errors %}
+                                <div class="text-danger small">{{ form.race.errors }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Contact Information -->
+                <div class="loan-form-section">
+                    <h3 class="section-title">
+                        <i class="fas fa-address-card me-2"></i>Contact Information
+                    </h3>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label for="{{ form.address_street.id_for_label }}" class="form-label required-field">Street Address</label>
+                            {{ form.address_street }}
+                            {% if form.address_street.errors %}
+                                <div class="text-danger small">{{ form.address_street.errors }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-3">
+                            <label for="{{ form.address_town.id_for_label }}" class="form-label required-field">Town/City</label>
+                            {{ form.address_town }}
+                            {% if form.address_town.errors %}
+                                <div class="text-danger small">{{ form.address_town.errors }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-3">
+                            <label for="{{ form.address_postcode.id_for_label }}" class="form-label required-field">Postal Code</label>
+                            {{ form.address_postcode }}
+                            {% if form.address_postcode.errors %}
+                                <div class="text-danger small">{{ form.address_postcode.errors }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label class="form-label required-field">Cellphone Number</label>
+                            <div class="input-group">
+                                {{ form.cellphone_country_code }}
+                                {{ form.cellphone_number_only }}
+                            </div>
+                            <small class="text-muted">{{ form.cellphone_number_only.help_text }}</small>
+                            {% if form.cellphone_country_code.errors %}
+                                <div class="text-danger small">{{ form.cellphone_country_code.errors }}</div>
+                            {% endif %}
+                            {% if form.cellphone_number_only.errors %}
+                                <div class="text-danger small">{{ form.cellphone_number_only.errors }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="{{ form.emailaddress.id_for_label }}" class="form-label">Email Address</label>
+                            {{ form.emailaddress }}
+                            {% if form.emailaddress.errors %}
+                                <div class="text-danger small">{{ form.emailaddress.errors }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Employment Information -->
+                <div class="loan-form-section">
+                    <h3 class="section-title">
+                        <i class="fas fa-briefcase me-2"></i>Employment Information
+                    </h3>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label for="{{ form.employer_name.id_for_label }}" class="form-label">Employer Name</label>
+                            {{ form.employer_name }}
+                            {% if form.employer_name.errors %}
+                                <div class="text-danger small">{{ form.employer_name.errors }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-3">
+                            <label for="{{ form.employee_number.id_for_label }}" class="form-label">Employee Number</label>
+                            {{ form.employee_number }}
+                            {% if form.employee_number.errors %}
+                                <div class="text-danger small">{{ form.employee_number.errors }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-3">
+                            <label for="{{ form.pay_day.id_for_label }}" class="form-label">Pay Day</label>
+                            {{ form.pay_day }}
+                            {% if form.pay_day.errors %}
+                                <div class="text-danger small">{{ form.pay_day.errors }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-4">
+                            <label for="{{ form.employer_contact.id_for_label }}" class="form-label required-field">Employer Contact</label>
+                            {{ form.employer_contact }}
+                            {% if form.employer_contact.errors %}
+                                <div class="text-danger small">{{ form.employer_contact.errors }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-4">
+                            <label for="{{ form.gross_pay.id_for_label }}" class="form-label">Gross Monthly Income (R)</label>
+                            {{ form.gross_pay }}
+                            <small class="text-muted">{{ form.gross_pay.help_text }}</small>
+                            {% if form.gross_pay.errors %}
+                                <div class="text-danger small">{{ form.gross_pay.errors }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-4">
+                            <label for="{{ form.net_pay.id_for_label }}" class="form-label">Net Monthly Income (R)</label>
+                            {{ form.net_pay }}
+                            <small class="text-muted">{{ form.net_pay.help_text }}</small>
+                            {% if form.net_pay.errors %}
+                                <div class="text-danger small">{{ form.net_pay.errors }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Financial Information -->
+                <div class="loan-form-section">
+                    <h3 class="section-title">
+                        <i class="fas fa-money-bill-wave me-2"></i>Financial Information
+                    </h3>
+                    
+                    <div class="row">
+                        <div class="col-md-3">
+                            <label for="{{ form.deductions.id_for_label }}" class="form-label">Monthly Deductions (R)</label>
+                            {{ form.deductions }}
+                            {% if form.deductions.errors %}
+                                <div class="text-danger small">{{ form.deductions.errors }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-3">
+                            <label for="{{ form.expenses_loans.id_for_label }}" class="form-label">Other Loan Repayments (R)</label>
+                            {{ form.expenses_loans }}
+                            {% if form.expenses_loans.errors %}
+                                <div class="text-danger small">{{ form.expenses_loans.errors }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-3">
+                            <label for="{{ form.expense_transport.id_for_label }}" class="form-label">Transport Costs (R)</label>
+                            {{ form.expense_transport }}
+                            {% if form.expense_transport.errors %}
+                                <div class="text-danger small">{{ form.expense_transport.errors }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-3">
+                            <label for="{{ form.expense_groceries.id_for_label }}" class="form-label">Grocery Expenses (R)</label>
+                            {{ form.expense_groceries }}
+                            {% if form.expense_groceries.errors %}
+                                <div class="text-danger small">{{ form.expense_groceries.errors }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-4">
+                            <label for="{{ form.expenses_cellphone.id_for_label }}" class="form-label">Cellphone Costs (R)</label>
+                            {{ form.expenses_cellphone }}
+                            {% if form.expenses_cellphone.errors %}
+                                <div class="text-danger small">{{ form.expenses_cellphone.errors }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-4">
+                            <label for="{{ form.expense_other.id_for_label }}" class="form-label">Other Expenses (R)</label>
+                            {{ form.expense_other }}
+                            {% if form.expense_other.errors %}
+                                <div class="text-danger small">{{ form.expense_other.errors }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-4">
+                            <label for="{{ form.purpose.id_for_label }}" class="form-label">Loan Purpose</label>
+                            {{ form.purpose }}
+                            {% if form.purpose.errors %}
+                                <div class="text-danger small">{{ form.purpose.errors }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Affordability Indicator -->
+                    <div id="affordabilityIndicator" class="affordability-indicator" style="display: none;">
+                        <h5><i class="fas fa-chart-line me-2"></i>Affordability Check</h5>
+                        <div id="affordabilityMessage"></div>
+                        <div class="mt-2">
+                            <strong>Disposable Income:</strong> R <span id="disposableIncome">0</span><br>
+                            <strong>Expense Ratio:</strong> <span id="expenseRatio">0</span>%<br>
+                            <strong>Monthly Payment:</strong> R <span id="monthlyPayment">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Next of Kin -->
+                <div class="loan-form-section">
+                    <h3 class="section-title">
+                        <i class="fas fa-users me-2"></i>Next of Kin
+                    </h3>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label for="{{ form.next_of_kin.id_for_label }}" class="form-label required-field">Next of Kin Name</label>
+                            {{ form.next_of_kin }}
+                            {% if form.next_of_kin.errors %}
+                                <div class="text-danger small">{{ form.next_of_kin.errors }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="{{ form.next_of_kinco.id_for_label }}" class="form-label required-field">Next of Kin Contact</label>
+                            {{ form.next_of_kinco }}
+                            {% if form.next_of_kinco.errors %}
+                                <div class="text-danger small">{{ form.next_of_kinco.errors }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- FICA Documents -->
+                <div class="loan-form-section">
+                    <h3 class="section-title">
+                        <i class="fas fa-file-alt me-2"></i>FICA Documents
+                    </h3>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label for="{{ form.support_doc.id_for_label }}" class="form-label">ID Document</label>
+                            <div class="file-upload-area">
+                                <i class="fas fa-cloud-upload-alt fa-2x mb-2"></i>
+                                <p>Click to upload or drag and drop</p>
+                                {{ form.support_doc }}
+                            </div>
+                            {% if form.support_doc.errors %}
+                                <div class="text-danger small">{{ form.support_doc.errors }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="{{ form.support_doc1.id_for_label }}" class="form-label">Proof of Residence</label>
+                            <div class="file-upload-area">
+                                <i class="fas fa-cloud-upload-alt fa-2x mb-2"></i>
+                                <p>Click to upload or drag and drop</p>
+                                {{ form.support_doc1 }}
+                            </div>
+                            {% if form.support_doc1.errors %}
+                                <div class="text-danger small">{{ form.support_doc1.errors }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="row mt-3">
+                        <div class="col-md-6">
+                            <label for="{{ form.support_doc2.id_for_label }}" class="form-label">Recent Payslips</label>
+                            <div class="file-upload-area">
+                                <i class="fas fa-cloud-upload-alt fa-2x mb-2"></i>
+                                <p>Click to upload or drag and drop</p>
+                                {{ form.support_doc2 }}
+                            </div>
+                            {% if form.support_doc2.errors %}
+                                <div class="text-danger small">{{ form.support_doc2.errors }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="bank_statements" class="form-label">3 Months Bank Statements</label>
+                            <div class="file-upload-area">
+                                <i class="fas fa-cloud-upload-alt fa-2x mb-2"></i>
+                                <p>Click to upload or drag and drop (multiple files allowed)</p>
+                                <input type="file" id="bank_statements" name="bank_statements" class="form-control" multiple accept=".pdf,.jpg,.jpeg,.png">
+                            </div>
+                            <small class="text-muted">Upload up to 3 months of bank statements (PDF, JPG, PNG)</small>
+                            <div id="bank-statements-list" class="mt-2"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Confirmation -->
+                <div class="loan-form-section">
+                    <h3 class="section-title">
+                        <i class="fas fa-check-circle me-2"></i>Confirmation
+                    </h3>
+                    
+                    <div class="form-check mb-3">
+                        {{ form.confirmation }}
+                        <label class="form-check-label" for="{{ form.confirmation.id_for_label }}">
+                            I confirm that all information provided is true and correct. I understand that providing false information may result in legal action.
+                        </label>
+                        {% if form.confirmation.errors %}
+                            <div class="text-danger small">{{ form.confirmation.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Submit Button -->
+                    <div class="text-center">
+                        <button type="submit" class="btn btn-primary btn-lg px-5" id="submitBtn">
+                            <i class="fas fa-paper-plane me-2"></i>
+                            Submit Application
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Information Cards -->
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-shield-alt fa-3x text-primary mb-3"></i>
+                    <h5>Secure & Confidential</h5>
+                    <p class="text-muted">Your information is protected with bank-level security and encryption.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-clock fa-3x text-success mb-3"></i>
+                    <h5>Quick Approval</h5>
+                    <p class="text-muted">Get a decision within 24 hours of submitting your application.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-user-check fa-3x text-warning mb-3"></i>
+                    <h5>NCR Compliant</h5>
+                    <p class="text-muted">All loans comply with National Credit Act regulations.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Loan Calculator
+function calculateLoan() {
+    const amount = parseFloat(document.getElementById('calc-loan-amount').value) || 0;
+    const period = parseInt(document.getElementById('calc-loan-period').value) || 1;
+    const interestRate = 0.05; // 5% monthly interest for demo
+    
+    if (amount > 0) {
+        const monthlyInterest = amount * interestRate;
+        const monthlyPayment = (amount + monthlyInterest) / period;
+        document.getElementById('calc-monthly-payment').textContent = `R ${monthlyPayment.toFixed(2)}`;
+    } else {
+        document.getElementById('calc-monthly-payment').textContent = 'R 0.00';
+    }
+}
+
+// Affordability Check
+function checkAffordability() {
+    const netPay = parseFloat(document.getElementById('{{ form.net_pay.id_for_label }}').value) || 0;
+    const deductions = parseFloat(document.getElementById('{{ form.deductions.id_for_label }}').value) || 0;
+    const expensesLoans = parseFloat(document.getElementById('{{ form.expenses_loans.id_for_label }}').value) || 0;
+    const transport = parseFloat(document.getElementById('{{ form.expense_transport.id_for_label }}').value) || 0;
+    const groceries = parseFloat(document.getElementById('{{ form.expense_groceries.id_for_label }}').value) || 0;
+    const cellphone = parseFloat(document.getElementById('{{ form.expenses_cellphone.id_for_label }}').value) || 0;
+    const other = parseFloat(document.getElementById('{{ form.expense_other.id_for_label }}').value) || 0;
+    const loanAmount = parseFloat(document.getElementById('{{ form.required_loan.id_for_label }}').value) || 0;
+    const loanPeriod = parseInt(document.getElementById('{{ form.Loan_period.id_for_label }}').value) || 1;
+    
+    const totalExpenses = deductions + expensesLoans + transport + groceries + cellphone + other;
+    const disposableIncome = netPay - totalExpenses;
+    const expenseRatio = netPay > 0 ? (totalExpenses / netPay * 100) : 100;
+    const monthlyPayment = loanAmount / loanPeriod;
+    
+    const affordable = (
+        expenseRatio <= 60 &&
+        monthlyPayment <= (netPay * 0.3) &&
+        disposableIncome > 0
+    );
+    
+    // Update affordability indicator
+    const indicator = document.getElementById('affordabilityIndicator');
+    const message = document.getElementById('affordabilityMessage');
+    
+    if (netPay > 0) {
+        indicator.style.display = 'block';
+        
+        if (affordable) {
+            indicator.className = 'affordability-indicator affordable';
+            message.innerHTML = '<i class="fas fa-check-circle me-2"></i>Your application appears affordable!';
+        } else {
+            indicator.className = 'affordability-indicator not-affordable';
+            message.innerHTML = '<i class="fas fa-exclamation-triangle me-2"></i>Your application may not meet affordability requirements.';
+        }
+        
+        document.getElementById('disposableIncome').textContent = disposableIncome.toFixed(2);
+        document.getElementById('expenseRatio').textContent = expenseRatio.toFixed(1);
+        document.getElementById('monthlyPayment').textContent = monthlyPayment.toFixed(2);
+    } else {
+        indicator.style.display = 'none';
+    }
+}
+
+// Form Progress
+function updateFormProgress() {
+    const form = document.getElementById('loanApplicationForm');
+    const inputs = form.querySelectorAll('input, select, textarea');
+    let filled = 0;
+    
+    inputs.forEach(input => {
+        if (input.type === 'checkbox') {
+            if (input.checked) filled++;
+        } else if (input.type === 'file') {
+            if (input.files.length > 0) filled++;
+        } else if (input.value) {
+            filled++;
+        }
+    });
+    
+    const progress = (filled / inputs.length) * 100;
+    document.getElementById('formProgress').style.width = progress + '%';
+}
+
+// Event Listeners
+document.getElementById('calc-loan-amount')?.addEventListener('input', calculateLoan);
+document.getElementById('calc-loan-period')?.addEventListener('change', calculateLoan);
+
+// Affordability check listeners
+['{{ form.net_pay.id_for_label }}', '{{ form.deductions.id_for_label }}', 
+ '{{ form.expenses_loans.id_for_label }}', '{{ form.expense_transport.id_for_label }}',
+ '{{ form.expense_groceries.id_for_label }}', '{{ form.expenses_cellphone.id_for_label }}',
+ '{{ form.expense_other.id_for_label }}', '{{ form.required_loan.id_for_label }}',
+ '{{ form.Loan_period.id_for_label }}'].forEach(id => {
+    const element = document.getElementById(id);
+    if (element) {
+        element.addEventListener('input', checkAffordability);
+        element.addEventListener('change', checkAffordability);
+    }
+});
+
+// Form progress listeners
+document.getElementById('loanApplicationForm')?.addEventListener('input', updateFormProgress);
+document.getElementById('loanApplicationForm')?.addEventListener('change', updateFormProgress);
+
+// Initialize
+document.addEventListener('DOMContentLoaded', function() {
+    calculateLoan();
+    updateFormProgress();
+
+    // Show selected bank statement files
+    const bankStatementsInput = document.getElementById('bank_statements');
+    if (bankStatementsInput) {
+        bankStatementsInput.addEventListener('change', function(e) {
+            const files = e.target.files;
+            const fileList = document.getElementById('bank-statements-list');
+            fileList.innerHTML = '';
+
+            if (files.length > 0) {
+                const list = document.createElement('ul');
+                list.className = 'list-group list-group-flush';
+
+                for (let i = 0; i < files.length; i++) {
+                    const item = document.createElement('li');
+                    item.className = 'list-group-item small';
+                    item.textContent = files[i].name;
+                    list.appendChild(item);
+                }
+
+                fileList.appendChild(list);
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

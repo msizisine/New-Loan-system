@@ -1,0 +1,344 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Compliance Report Detail - Lesedi Cash{% endblock %}
+
+{% block extra_css %}
+<style>
+.report-detail {
+    background: #f8f9fa;
+    min-height: 100vh;
+}
+.detail-card {
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+.status-badge {
+    padding: 0.5rem 1rem;
+    border-radius: 4px;
+    font-size: 0.9rem;
+    font-weight: bold;
+}
+.status-pending {
+    background: #ffc107;
+    color: #212529;
+}
+.status-in-progress {
+    background: #17a2b8;
+    color: white;
+}
+.status-completed {
+    background: #28a745;
+    color: white;
+}
+.status-failed {
+    background: #dc3545;
+    color: white;
+}
+.check-item {
+    background: white;
+    border-radius: 8px;
+    padding: 1rem;
+    margin-bottom: 0.5rem;
+    border-left: 4px solid #007bff;
+}
+.check-passed {
+    border-left-color: #28a745;
+}
+.check-failed {
+    border-left-color: #dc3545;
+}
+.violation-item {
+    background: white;
+    border-radius: 8px;
+    padding: 1rem;
+    margin-bottom: 0.5rem;
+    border-left: 4px solid #dc3545;
+}
+.severity-badge {
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    font-weight: bold;
+}
+.severity-critical {
+    background: #dc3545;
+    color: white;
+}
+.severity-high {
+    background: #fd7e14;
+    color: white;
+}
+.severity-medium {
+    background: #ffc107;
+    color: #212529;
+}
+.severity-low {
+    background: #28a745;
+    color: white;
+}
+.summary-stat {
+    text-align: center;
+    padding: 1rem;
+}
+.summary-number {
+    font-size: 2rem;
+    font-weight: bold;
+}
+.summary-label {
+    color: #6c757d;
+    font-size: 0.9rem;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="report-detail">
+    <div class="container-fluid">
+        <!-- Header -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h1><i class="fas fa-file-alt"></i> {{ report.title }}</h1>
+                        <p class="text-muted">{{ report.get_report_type_display }}</p>
+                    </div>
+                    <div>
+                        <span class="status-badge status-{{ report.status|lower|replace:'_','-' }}">
+                            {{ report.get_status_display }}
+                        </span>
+                        <a href="{% url 'admin_panel:compliance_reports' %}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left"></i> Back to Reports
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Report Information -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="detail-card">
+                    <h4><i class="fas fa-info-circle"></i> Report Information</h4>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong>Report Type:</strong> {{ report.get_report_type_display }}</p>
+                            <p><strong>Period:</strong> {{ report.date_from|date:"Y-m-d" }} to {{ report.date_to|date:"Y-m-d" }}</p>
+                            <p><strong>Created:</strong> {{ report.created_at|date:"Y-m-d H:i" }}</p>
+                            <p><strong>Created By:</strong> {{ report.created_by.username }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Status:</strong> {{ report.get_status_display }}</p>
+                            <p><strong>Last Updated:</strong> {{ report.updated_at|date:"Y-m-d H:i" }}</p>
+                            {% if report.completed_at %}
+                            <p><strong>Completed:</strong> {{ report.completed_at|date:"Y-m-d H:i" }}</p>
+                            {% endif %}
+                            {% if report.tags %}
+                            <p><strong>Tags:</strong> {{ report.tags }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% if report.description %}
+                    <div class="mt-3">
+                        <h6>Description</h6>
+                        <p>{{ report.description }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Report Summary -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="detail-card">
+                    <h4><i class="fas fa-chart-pie"></i> Report Summary</h4>
+                    <div class="row">
+                        <div class="col-md-2">
+                            <div class="summary-stat">
+                                <div class="summary-number">{{ report_details.summary.total_checks }}</div>
+                                <div class="summary-label">Total Checks</div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="summary-stat">
+                                <div class="summary-number text-success">{{ report_details.summary.passed_checks }}</div>
+                                <div class="summary-label">Passed</div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="summary-stat">
+                                <div class="summary-number text-danger">{{ report_details.summary.failed_checks }}</div>
+                                <div class="summary-label">Failed</div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="summary-stat">
+                                <div class="summary-number text-warning">{{ report_details.summary.total_violations }}</div>
+                                <div class="summary-label">Violations</div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="summary-stat">
+                                <div class="summary-number text-info">{{ report_details.summary.compliance_score }}%</div>
+                                <div class="summary-label">Compliance Score</div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="summary-stat">
+                                <div class="summary-number text-danger">{{ report_details.summary.critical_violations }}</div>
+                                <div class="summary-label">Critical</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Compliance Checks -->
+            <div class="col-lg-6">
+                <div class="detail-card">
+                    <h4><i class="fas fa-search"></i> Compliance Checks</h4>
+                    {% if report_details.checks %}
+                        {% for check in report_details.checks %}
+                        <div class="check-item check-{{ check.status|lower }}">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <h6>{{ check.get_check_type_display }}</h6>
+                                    <p class="text-muted mb-1">{{ check.created_at|date:"Y-m-d H:i" }}</p>
+                                    {% if check.result_data %}
+                                    <small class="text-muted">{{ check.result_data.message }}</small>
+                                    {% endif %}
+                                </div>
+                                <div class="text-end">
+                                    <div class="badge badge-{{ 'success' if check.status == 'PASSED' else 'danger' }}">
+                                        {{ check.get_status_display }}
+                                    </div>
+                                </div>
+                            </div>
+                            {% if check.result_data and check.result_data.details %}
+                            <div class="mt-2">
+                                <small class="text-muted">
+                                    {% if check.result_data.details.issues %}
+                                        Issues: {{ check.result_data.details.issues|join:", " }}
+                                    {% endif %}
+                                </small>
+                            </div>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-search fa-3x text-muted mb-3"></i>
+                            <p class="text-muted">No compliance checks found</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Compliance Violations -->
+            <div class="col-lg-6">
+                <div class="detail-card">
+                    <h4><i class="fas fa-exclamation-triangle"></i> Compliance Violations</h4>
+                    {% if report_details.violations %}
+                        {% for violation in report_details.violations %}
+                        <div class="violation-item">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <h6>{{ violation.title }}</h6>
+                                    <p class="text-muted mb-1">{{ violation.get_category_display }}</p>
+                                    <p class="text-muted">{{ violation.created_at|date:"Y-m-d H:i" }}</p>
+                                    {% if violation.assigned_to %}
+                                    <p class="text-muted">Assigned to: {{ violation.assigned_to.username }}</p>
+                                    {% endif %}
+                                </div>
+                                <div class="text-end">
+                                    <div class="severity-badge severity-{{ violation.severity|lower }}">
+                                        {{ violation.get_severity_display }}
+                                    </div>
+                                    <div class="status-badge status-{{ violation.status|lower|replace:'_','-' }}">
+                                        {{ violation.get_status_display }}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mt-2">
+                                <p class="text-muted">{{ violation.description|truncatechars:150 }}</p>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-check-circle fa-3x text-success mb-3"></i>
+                            <p class="text-muted">No compliance violations found</p>
+                            <small class="text-success">Great job maintaining compliance!</small>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="detail-card">
+                    <h4><i class="fas fa-cogs"></i> Actions</h4>
+                    <div class="row">
+                        <div class="col-md-3">
+                            <button class="btn btn-primary w-100">
+                                <i class="fas fa-play"></i> Run New Check
+                            </button>
+                        </div>
+                        <div class="col-md-3">
+                            <button class="btn btn-success w-100">
+                                <i class="fas fa-file-export"></i> Export Report
+                            </button>
+                        </div>
+                        <div class="col-md-3">
+                            <button class="btn btn-warning w-100">
+                                <i class="fas fa-share"></i> Share Report
+                            </button>
+                        </div>
+                        <div class="col-md-3">
+                            <button class="btn btn-info w-100">
+                                <i class="fas fa-print"></i> Print Report
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Auto-refresh report details every 30 seconds
+    setInterval(function() {
+        fetch(`/admin/ajax/compliance-report-detail/{{ report.id }}/`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Update report details dynamically
+                    console.log('Report details updated');
+                }
+            })
+            .catch(error => console.error('Error updating report details:', error));
+    }, 30000);
+    
+    // Add click handlers for action buttons
+    document.querySelectorAll('.btn').forEach(button => {
+        button.addEventListener('click', function() {
+            // Add visual feedback
+            this.style.transform = 'scale(0.95)';
+            setTimeout(() => {
+                this.style.transform = '';
+            }, 100);
+        });
+    });
+});
+</script>
+{% endblock %}

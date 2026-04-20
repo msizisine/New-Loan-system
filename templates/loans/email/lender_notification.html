@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>New Loan Agreement Accepted - Lesedi Cash</title>
+    <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+        .header { background: #dc3545; color: white; padding: 20px; text-align: center; }
+        .alert { background: #f8d7da; border: 1px solid #f5c6cb; padding: 15px; border-radius: 5px; margin: 20px 0; }
+        .content { padding: 20px; }
+        .borrower-details { background: #e9ecef; padding: 15px; border-radius: 5px; margin: 20px 0; }
+        .details-table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        .details-table th, .details-table td { padding: 10px; text-align: left; border: 1px solid #ddd; }
+        .details-table th { background: #007bff; color: white; }
+        .footer { background: #f8f9fa; padding: 20px; text-align: center; font-size: 12px; color: #666; }
+        .amount { font-weight: bold; color: #28a745; }
+        .status { padding: 4px 8px; border-radius: 12px; font-size: 11px; font-weight: bold; }
+        .status-approved { background: #28a745; color: white; }
+        .status-pending { background: #ffc107; color: #856404; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>📋 New Loan Agreement Accepted</h1>
+        <p>Lesedi Cash (Pty) Ltd - Lender Portal</p>
+    </div>
+    
+    <div class="content">
+        <div class="alert">
+            <h3>✅ Loan Agreement Successfully Accepted</h3>
+            <p><strong>Application #{{ application.id }}</strong> has been accepted by the borrower.</p>
+        </div>
+        
+        <div class="borrower-details">
+            <h4>Borrower Information</h4>
+            <table class="details-table">
+                <tr>
+                    <th>Name:</th>
+                    <td>{{ application.title }} {{ application.first_name }} {{ application.last_name }}</td>
+                </tr>
+                <tr>
+                    <th>ID Number:</th>
+                    <td>{{ application.id_number }}</td>
+                </tr>
+                <tr>
+                    <th>Contact:</th>
+                    <td>{{ application.cellphone_number }} | {{ application.emailaddress }}</td>
+                </tr>
+                <tr>
+                    <th>Acceptance Method:</th>
+                    <td><span class="status status-approved">{{ acceptance_method }}</span></td>
+                </tr>
+                <tr>
+                    <th>Loan Amount:</th>
+                    <td class="amount">R {{ application.required_loan|floatformat:2 }}</td>
+                </tr>
+                <tr>
+                    <th>Acceptance Date:</th>
+                    <td>{% now "F j, Y at H:i" %}</td>
+                </tr>
+            </table>
+        </div>
+        
+        <div class="alert">
+            <h4>🚨 Action Required</h4>
+            <p><strong>Please review and process the following:</strong></p>
+            <ol>
+                <li><strong>Verify Debit Order:</strong> Check if borrower completed debit order authorization</li>
+                <li><strong>Process Disbursement:</strong> Initiate loan disbursement to borrower's account</li>
+                <li><strong>Update Loan Status:</strong> Mark loan as "Active" in the system</li>
+                <li><strong>Schedule Payments:</strong> Ensure monthly debit orders are set up correctly</li>
+            </ol>
+        </div>
+        
+        <div class="alert">
+            <h4>📋 Next Steps</h4>
+            <ol>
+                <li><strong>24 Hours:</strong> Process debit order authorization</li>
+                <li><strong>24-48 Hours:</strong> Disburse loan funds</li>
+                <li><strong>Immediate:</strong> Send payment schedule to borrower</li>
+                <li><strong>Monitor:</strong> Track first payment due date</li>
+            </ol>
+        </div>
+    </div>
+    
+    <div class="footer">
+        <p><strong>Important:</strong> This is an automated notification. Please log in to the admin panel to complete the required actions.</p>
+        <p>&copy; 2026 Lesedi Cash (Pty) Ltd. All rights reserved.</p>
+    </div>
+</body>
+</html>

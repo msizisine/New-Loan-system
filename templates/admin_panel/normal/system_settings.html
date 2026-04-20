@@ -1,0 +1,427 @@
+{% extends 'admin_panel/normal/base.html' %}
+{% load static %}
+
+{% block title %}System Settings{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h2><i class="fas fa-cogs me-2"></i>System Settings</h2>
+        <p class="text-muted">Configure system-wide settings and preferences</p>
+    </div>
+</div>
+
+<!-- General Settings -->
+<div class="card mb-4">
+    <div class="card-header">
+        <h5><i class="fas fa-sliders-h me-2"></i>General Settings</h5>
+    </div>
+    <div class="card-body">
+        <form method="POST" id="generalSettingsForm">
+            {% csrf_token %}
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label for="company_name" class="form-label">Company Name</label>
+                        <input type="text" class="form-control" id="company_name" name="company_name" 
+                               value="{{ settings.company_name|default:'' }}" required>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label for="company_email" class="form-label">Company Email</label>
+                        <input type="email" class="form-control" id="company_email" name="company_email" 
+                               value="{{ settings.company_email|default:'' }}" required>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label for="company_phone" class="form-label">Company Phone</label>
+                        <input type="tel" class="form-control" id="company_phone" name="company_phone" 
+                               value="{{ settings.company_phone|default:'' }}">
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label for="company_address" class="form-label">Company Address</label>
+                        <input type="text" class="form-control" id="company_address" name="company_address" 
+                               value="{{ settings.company_address|default:'' }}">
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label for="default_currency" class="form-label">Default Currency</label>
+                        <select class="form-select" id="default_currency" name="default_currency">
+                            <option value="ZAR" {% if settings.default_currency == 'ZAR' %}selected{% endif %}>South African Rand (ZAR)</option>
+                            <option value="USD" {% if settings.default_currency == 'USD' %}selected{% endif %}>US Dollar (USD)</option>
+                            <option value="EUR" {% if settings.default_currency == 'EUR' %}selected{% endif %}>Euro (EUR)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label for="timezone" class="form-label">Timezone</label>
+                        <select class="form-select" id="timezone" name="timezone">
+                            <option value="Africa/Johannesburg" {% if settings.timezone == 'Africa/Johannesburg' %}selected{% endif %}>Africa/Johannesburg</option>
+                            <option value="UTC" {% if settings.timezone == 'UTC' %}selected{% endif %}>UTC</option>
+                            <option value="Africa/Cairo" {% if settings.timezone == 'Africa/Cairo' %}selected{% endif %}>Africa/Cairo</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+    <div class="card-footer">
+        <button type="button" class="btn btn-primary" onclick="saveGeneralSettings()">Save General Settings</button>
+    </div>
+</div>
+
+<!-- Loan Settings -->
+<div class="card mb-4">
+    <div class="card-header">
+        <h5><i class="fas fa-hand-holding-usd me-2"></i>Loan Settings</h5>
+    </div>
+    <div class="card-body">
+        <form method="POST" id="loanSettingsForm">
+            {% csrf_token %}
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label for="min_loan_amount" class="form-label">Minimum Loan Amount (R)</label>
+                        <input type="number" class="form-control" id="min_loan_amount" name="min_loan_amount" 
+                               value="{{ settings.min_loan_amount|default:500 }}" step="0.01" required>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label for="max_loan_amount" class="form-label">Maximum Loan Amount (R)</label>
+                        <input type="number" class="form-control" id="max_loan_amount" name="max_loan_amount" 
+                               value="{{ settings.max_loan_amount|default:50000 }}" step="0.01" required>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label for="default_loan_term" class="form-label">Default Loan Term (months)</label>
+                        <input type="number" class="form-control" id="default_loan_term" name="default_loan_term" 
+                               value="{{ settings.default_loan_term|default:6 }}" min="1" max="60" required>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label for="max_loan_term" class="form-label">Maximum Loan Term (months)</label>
+                        <input type="number" class="form-control" id="max_loan_term" name="max_loan_term" 
+                               value="{{ settings.max_loan_term|default:36 }}" min="1" max="60" required>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label for="default_interest_rate" class="form-label">Default Interest Rate (%)</label>
+                        <input type="number" class="form-control" id="default_interest_rate" name="default_interest_rate" 
+                               value="{{ settings.default_interest_rate|default:5 }}" step="0.01" min="0" max="100" required>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label for="max_interest_rate" class="form-label">Maximum Interest Rate (%)</label>
+                        <input type="number" class="form-control" id="max_interest_rate" name="max_interest_rate" 
+                               value="{{ settings.max_interest_rate|default:30 }}" step="0.01" min="0" max="100" required>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="require_credit_check" name="require_credit_check" 
+                               {% if settings.require_credit_check|default:True %}checked{% endif %}>
+                        <label class="form-check-label" for="require_credit_check">
+                            Require Credit Check for All Loans
+                        </label>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="enable_auto_approval" name="enable_auto_approval" 
+                               {% if settings.enable_auto_approval|default:False %}checked{% endif %}>
+                        <label class="form-check-label" for="enable_auto_approval">
+                            Enable Auto-Approval for Low-Risk Loans
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+    <div class="card-footer">
+        <button type="button" class="btn btn-primary" onclick="saveLoanSettings()">Save Loan Settings</button>
+    </div>
+</div>
+
+<!-- Notification Settings -->
+<div class="card mb-4">
+    <div class="card-header">
+        <h5><i class="fas fa-bell me-2"></i>Notification Settings</h5>
+    </div>
+    <div class="card-body">
+        <form method="POST" id="notificationSettingsForm">
+            {% csrf_token %}
+            <div class="row">
+                <div class="col-md-6">
+                    <h6>Email Notifications</h6>
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="checkbox" id="email_loan_application" name="email_loan_application" 
+                               {% if settings.email_loan_application|default:True %}checked{% endif %}>
+                        <label class="form-check-label" for="email_loan_application">
+                            New Loan Applications
+                        </label>
+                    </div>
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="checkbox" id="email_loan_approval" name="email_loan_approval" 
+                               {% if settings.email_loan_approval|default:True %}checked{% endif %}>
+                        <label class="form-check-label" for="email_loan_approval">
+                            Loan Approvals
+                        </label>
+                    </div>
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="checkbox" id="email_payment_reminder" name="email_payment_reminder" 
+                               {% if settings.email_payment_reminder|default:True %}checked{% endif %}>
+                        <label class="form-check-label" for="email_payment_reminder">
+                            Payment Reminders
+                        </label>
+                    </div>
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="checkbox" id="email_overdue_notice" name="email_overdue_notice" 
+                               {% if settings.email_overdue_notice|default:True %}checked{% endif %}>
+                        <label class="form-check-label" for="email_overdue_notice">
+                            Overdue Notices
+                        </label>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <h6>SMS Notifications</h6>
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="checkbox" id="sms_loan_application" name="sms_loan_application" 
+                               {% if settings.sms_loan_application|default:False %}checked{% endif %}>
+                        <label class="form-check-label" for="sms_loan_application">
+                            New Loan Applications
+                        </label>
+                    </div>
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="checkbox" id="sms_loan_approval" name="sms_loan_approval" 
+                               {% if settings.sms_loan_approval|default:True %}checked{% endif %}>
+                        <label class="form-check-label" for="sms_loan_approval">
+                            Loan Approvals
+                        </label>
+                    </div>
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="checkbox" id="sms_payment_reminder" name="sms_payment_reminder" 
+                               {% if settings.sms_payment_reminder|default:True %}checked{% endif %}>
+                        <label class="form-check-label" for="sms_payment_reminder">
+                            Payment Reminders
+                        </label>
+                    </div>
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="checkbox" id="sms_overdue_notice" name="sms_overdue_notice" 
+                               {% if settings.sms_overdue_notice|default:True %}checked{% endif %}>
+                        <label class="form-check-label" for="sms_overdue_notice">
+                            Overdue Notices
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+    <div class="card-footer">
+        <button type="button" class="btn btn-primary" onclick="saveNotificationSettings()">Save Notification Settings</button>
+    </div>
+</div>
+
+<!-- Security Settings -->
+<div class="card mb-4">
+    <div class="card-header">
+        <h5><i class="fas fa-shield-alt me-2"></i>Security Settings</h5>
+    </div>
+    <div class="card-body">
+        <form method="POST" id="securitySettingsForm">
+            {% csrf_token %}
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label for="session_timeout" class="form-label">Session Timeout (minutes)</label>
+                        <input type="number" class="form-control" id="session_timeout" name="session_timeout" 
+                               value="{{ settings.session_timeout|default:30 }}" min="5" max="480" required>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label for="max_login_attempts" class="form-label">Max Login Attempts</label>
+                        <input type="number" class="form-control" id="max_login_attempts" name="max_login_attempts" 
+                               value="{{ settings.max_login_attempts|default:5 }}" min="1" max="10" required>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="require_2fa" name="require_2fa" 
+                               {% if settings.require_2fa|default:False %}checked{% endif %}>
+                        <label class="form-check-label" for="require_2fa">
+                            Require Two-Factor Authentication for Admin Users
+                        </label>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="log_all_actions" name="log_all_actions" 
+                               {% if settings.log_all_actions|default:True %}checked{% endif %}>
+                        <label class="form-check-label" for="log_all_actions">
+                            Log All User Actions
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+    <div class="card-footer">
+        <button type="button" class="btn btn-primary" onclick="saveSecuritySettings()">Save Security Settings</button>
+    </div>
+</div>
+
+<script>
+function saveGeneralSettings() {
+    const form = document.getElementById('generalSettingsForm');
+    const formData = new FormData(form);
+    
+    fetch('/admin/normal/settings/general/', {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-CSRFToken': getCookie('csrftoken')
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showAlert('General settings saved successfully!', 'success');
+        } else {
+            showAlert('Error: ' + data.message, 'danger');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showAlert('An error occurred while saving general settings', 'danger');
+    });
+}
+
+function saveLoanSettings() {
+    const form = document.getElementById('loanSettingsForm');
+    const formData = new FormData(form);
+    
+    fetch('/admin/normal/settings/loan/', {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-CSRFToken': getCookie('csrftoken')
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showAlert('Loan settings saved successfully!', 'success');
+        } else {
+            showAlert('Error: ' + data.message, 'danger');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showAlert('An error occurred while saving loan settings', 'danger');
+    });
+}
+
+function saveNotificationSettings() {
+    const form = document.getElementById('notificationSettingsForm');
+    const formData = new FormData(form);
+    
+    fetch('/admin/normal/settings/notifications/', {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-CSRFToken': getCookie('csrftoken')
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showAlert('Notification settings saved successfully!', 'success');
+        } else {
+            showAlert('Error: ' + data.message, 'danger');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showAlert('An error occurred while saving notification settings', 'danger');
+    });
+}
+
+function saveSecuritySettings() {
+    const form = document.getElementById('securitySettingsForm');
+    const formData = new FormData(form);
+    
+    fetch('/admin/normal/settings/security/', {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-CSRFToken': getCookie('csrftoken')
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showAlert('Security settings saved successfully!', 'success');
+        } else {
+            showAlert('Error: ' + data.message, 'danger');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showAlert('An error occurred while saving security settings', 'danger');
+    });
+}
+
+function showAlert(message, type) {
+    const alertDiv = document.createElement('div');
+    alertDiv.className = `alert alert-${type} alert-dismissible fade show`;
+    alertDiv.innerHTML = `
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    
+    const container = document.querySelector('.container-fluid');
+    container.insertBefore(alertDiv, container.firstChild);
+    
+    // Auto-dismiss after 5 seconds
+    setTimeout(() => {
+        alertDiv.remove();
+    }, 5000);
+}
+
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+</script>
+{% endblock %}

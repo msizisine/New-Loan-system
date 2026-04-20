@@ -1,0 +1,424 @@
+{% extends 'compliance/normal/base.html' %}
+{% load static %}
+
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block content_area %}
+<div class="row">
+    <div class="col-12">
+        <div class="table-responsive">
+            <div class="mb-3">
+                {% if report %}
+                <a href="{% url 'compliance_normal:report_detail' report.id %}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Back to Report
+                </a>
+                {% else %}
+                <a href="{% url 'compliance_normal:reports_list' %}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Back to Reports
+                </a>
+                {% endif %}
+            </div>
+
+            <h5><i class="fas fa-edit"></i> {{ title }}</h5>
+
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+
+                <!-- Section 1: Registration Information -->
+                <div class="card mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <h6 class="mb-0"><i class="fas fa-certificate"></i> Section 1: NCR Registration Information</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-group">
+                            <label for="{{ form.ncr_registration.id_for_label }}">NCR Registration</label>
+                            {{ form.ncr_registration }}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 2: Credit Agreement Statistics -->
+                <div class="card mb-4">
+                    <div class="card-header bg-info text-white">
+                        <h6 class="mb-0"><i class="fas fa-chart-bar"></i> Section 2: Credit Agreement Statistics</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label for="{{ form.total_applications.id_for_label }}">Total Applications</label>
+                                    {{ form.total_applications }}
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label for="{{ form.approved_loans.id_for_label }}">Approved Loans</label>
+                                    {{ form.approved_loans }}
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label for="{{ form.rejected_loans.id_for_label }}">Rejected Loans</label>
+                                    {{ form.rejected_loans }}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    <label for="{{ form.total_disbursed.id_for_label }}">Total Disbursed (R)</label>
+                                    {{ form.total_disbursed }}
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    <label for="{{ form.total_repayments.id_for_label }}">Total Repayments (R)</label>
+                                    {{ form.total_repayments }}
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    <label for="{{ form.new_agreements_period.id_for_label }}">New Agreements</label>
+                                    {{ form.new_agreements_period }}
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    <label for="{{ form.terminated_agreements.id_for_label }}">Terminated Agreements</label>
+                                    {{ form.terminated_agreements }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 3: Portfolio Statistics -->
+                <div class="card mb-4">
+                    <div class="card-header bg-success text-white">
+                        <h6 class="mb-0"><i class="fas fa-chart-line"></i> Section 3: Portfolio Statistics</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    <label for="{{ form.active_loans.id_for_label }}">Active Loans</label>
+                                    {{ form.active_loans }}
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    <label for="{{ form.loans_in_arrears.id_for_label }}">Loans in Arrears</label>
+                                    {{ form.loans_in_arrears }}
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    <label for="{{ form.written_off_loans.id_for_label }}">Written Off Loans</label>
+                                    {{ form.written_off_loans }}
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    <label for="{{ form.total_portfolio_value.id_for_label }}">Total Portfolio Value (R)</label>
+                                    {{ form.total_portfolio_value }}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="{{ form.arrears_percentage.id_for_label }}">Arrears Percentage (%)</label>
+                            {{ form.arrears_percentage }}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 4: Arrears by Aging Buckets -->
+                <div class="card mb-4">
+                    <div class="card-header bg-warning text-white">
+                        <h6 class="mb-0"><i class="fas fa-clock"></i> Section 4: Arrears by Aging Buckets</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    <label for="{{ form.arrears_0_30_days.id_for_label }}">0-30 Days</label>
+                                    {{ form.arrears_0_30_days }}
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    <label for="{{ form.arrears_31_60_days.id_for_label }}">31-60 Days</label>
+                                    {{ form.arrears_31_60_days }}
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    <label for="{{ form.arrears_61_90_days.id_for_label }}">61-90 Days</label>
+                                    {{ form.arrears_61_90_days }}
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    <label for="{{ form.arrears_over_90_days.id_for_label }}">Over 90 Days</label>
+                                    {{ form.arrears_over_90_days }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 5: Interest Rate Compliance -->
+                <div class="card mb-4">
+                    <div class="card-header bg-danger text-white">
+                        <h6 class="mb-0"><i class="fas fa-percentage"></i> Section 5: Interest Rate Compliance</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    <label for="{{ form.average_interest_rate.id_for_label }}">Average Interest Rate (%)</label>
+                                    {{ form.average_interest_rate }}
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    <label for="{{ form.maximum_interest_rate.id_for_label }}">Maximum Interest Rate (%)</label>
+                                    {{ form.maximum_interest_rate }}
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    <label for="{{ form.interest_rate_violations.id_for_label }}">Interest Rate Violations</label>
+                                    {{ form.interest_rate_violations }}
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    <label for="{{ form.interest_violations_amount.id_for_label }}">Violation Amount (R)</label>
+                                    {{ form.interest_violations_amount }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 6: FICA Compliance -->
+                <div class="card mb-4">
+                    <div class="card-header bg-secondary text-white">
+                        <h6 class="mb-0"><i class="fas fa-id-card"></i> Section 6: FICA Compliance</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label for="{{ form.fica_compliance_rate.id_for_label }}">FICA Compliance Rate (%)</label>
+                                    {{ form.fica_compliance_rate }}
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label for="{{ form.fica_verified_customers.id_for_label }}">FICA Verified Customers</label>
+                                    {{ form.fica_verified_customers }}
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label for="{{ form.fica_pending_customers.id_for_label }}">FICA Pending Customers</label>
+                                    {{ form.fica_pending_customers }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 7: Complaints Handling -->
+                <div class="card mb-4">
+                    <div class="card-header bg-dark text-white">
+                        <h6 class="mb-0"><i class="fas fa-exclamation-circle"></i> Section 7: Complaints Handling</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    <label for="{{ form.total_complaints.id_for_label }}">Total Complaints</label>
+                                    {{ form.total_complaints }}
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    <label for="{{ form.complaints_resolved.id_for_label }}">Complaints Resolved</label>
+                                    {{ form.complaints_resolved }}
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    <label for="{{ form.complaints_outstanding.id_for_label }}">Outstanding Complaints</label>
+                                    {{ form.complaints_outstanding }}
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    <label for="{{ form.complaints_within_timeline.id_for_label }}">Resolved Within Timeline</label>
+                                    {{ form.complaints_within_timeline }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 8: Staff Training -->
+                <div class="card mb-4">
+                    <div class="card-header bg-info text-white">
+                        <h6 class="mb-0"><i class="fas fa-graduation-cap"></i> Section 8: Staff Training</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label for="{{ form.staff_trained_count.id_for_label }}">Staff Trained</label>
+                                    {{ form.staff_trained_count }}
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label for="{{ form.total_staff_count.id_for_label }}">Total Staff</label>
+                                    {{ form.total_staff_count }}
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label for="{{ form.training_hours_completed.id_for_label }}">Training Hours Completed</label>
+                                    {{ form.training_hours_completed }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 9: Risk Management -->
+                <div class="card mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <h6 class="mb-0"><i class="fas fa-shield-alt"></i> Section 9: Risk Management</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-group">
+                            <div class="form-check">
+                                {{ form.risk_assessment_conducted }}
+                                <label class="form-check-label" for="{{ form.risk_assessment_conducted.id_for_label }}">Risk Assessment Conducted</label>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="{{ form.risk_mitigation_strategies.id_for_label }}">Risk Mitigation Strategies</label>
+                            {{ form.risk_mitigation_strategies }}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 10: Auditor Assurance -->
+                <div class="card mb-4">
+                    <div class="card-header bg-success text-white">
+                        <h6 class="mb-0"><i class="fas fa-clipboard-check"></i> Section 10: Auditor Assurance</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="{{ form.auditor_name.id_for_label }}">Auditor Name</label>
+                                    {{ form.auditor_name }}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="{{ form.auditor_firm.id_for_label }}">Auditor Firm</label>
+                                    {{ form.auditor_firm }}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="{{ form.auditor_report_date.id_for_label }}">Auditor Report Date</label>
+                                    {{ form.auditor_report_date }}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="{{ form.auditor_assurance_type.id_for_label }}">Assurance Type</label>
+                                    {{ form.auditor_assurance_type }}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="{{ form.auditor_findings.id_for_label }}">Auditor Findings</label>
+                            {{ form.auditor_findings }}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Report Information -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h6 class="mb-0"><i class="fas fa-info-circle"></i> Report Information</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label for="{{ form.report_type.id_for_label }}">Report Type</label>
+                                    {{ form.report_type }}
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label for="{{ form.period_start.id_for_label }}">Period Start</label>
+                                    {{ form.period_start }}
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label for="{{ form.period_end.id_for_label }}">Period End</label>
+                                    {{ form.period_end }}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="{{ form.status.id_for_label }}">Status</label>
+                                    {{ form.status }}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="{{ form.report_file.id_for_label }}">Report File</label>
+                                    {{ form.report_file }}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="{{ form.supporting_documents.id_for_label }}">Supporting Documents</label>
+                                    {{ form.supporting_documents }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save"></i> Save Changes
+                </button>
+                {% if report %}
+                <a href="{% url 'compliance_normal:report_detail' report.id %}" class="btn btn-secondary">
+                    <i class="fas fa-times"></i> Cancel
+                </a>
+                {% else %}
+                <a href="{% url 'compliance_normal:reports_list' %}" class="btn btn-secondary">
+                    <i class="fas fa-times"></i> Cancel
+                </a>
+                {% endif %}
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

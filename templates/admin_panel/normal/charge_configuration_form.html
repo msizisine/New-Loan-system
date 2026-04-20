@@ -1,0 +1,130 @@
+{% extends 'admin_panel/normal/base.html' %}
+
+{% block title %}{{ config|default:"Add" }} Charge Configuration - Lesedi Cash{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h3>{% if config %}Edit{% else %}Add{% endif %} Charge Configuration</h3>
+                    <a href="{% url 'admin_panel:normal_charge_configuration' %}" class="btn btn-secondary float-right">
+                        <i class="fas fa-arrow-left"></i> Back to List
+                    </a>
+                </div>
+                <div class="card-body">
+                    <form id="chargeConfigForm">
+                        {% csrf_token %}
+                        <div class="form-group">
+                            <label for="config_type">Configuration Type</label>
+                            <select name="config_type" id="config_type" class="form-control" required>
+                                {% for value, label in config_types %}
+                                <option value="{{ value }}" {% if config and config.config_type == value %}selected{% endif %}>{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="value">Value</label>
+                            <input type="number" step="0.01" name="value" id="value" class="form-control" 
+                                   value="{% if config %}{{ config.value }}{% endif %}" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="frequency">Frequency</label>
+                            <select name="frequency" id="frequency" class="form-control">
+                                <option value="ONCE" {% if config and config.frequency == 'ONCE' %}selected{% endif %}>Once</option>
+                                <option value="MONTHLY" {% if config and config.frequency == 'MONTHLY' %}selected{% endif %}>Monthly</option>
+                                <option value="QUARTERLY" {% if config and config.frequency == 'QUARTERLY' %}selected{% endif %}>Quarterly</option>
+                                <option value="ANNUALLY" {% if config and config.frequency == 'ANNUALLY' %}selected{% endif %}>Annually</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="calculation_method">Calculation Method</label>
+                            <select name="calculation_method" id="calculation_method" class="form-control">
+                                <option value="FIXED" {% if config and config.calculation_method == 'FIXED' %}selected{% endif %}>Fixed Amount</option>
+                                <option value="PERCENTAGE" {% if config and config.calculation_method == 'PERCENTAGE' %}selected{% endif %}>Percentage</option>
+                                <option value="TIERED" {% if config and config.calculation_method == 'TIERED' %}selected{% endif %}>Tiered</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="description">Description</label>
+                            <textarea name="description" id="description" class="form-control" rows="3">{% if config %}{{ config.description }}{% endif %}</textarea>
+                        </div>
+                        <div class="form-check">
+                            <input type="checkbox" name="applies_to_new_loans" id="applies_to_new_loans" class="form-check-input" 
+                                   {% if not config or config.applies_to_new_loans %}checked{% endif %}>
+                            <label for="applies_to_new_loans" class="form-check-label">Applies to New Loans</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="checkbox" name="applies_to_existing_loans" id="applies_to_existing_loans" class="form-check-input"
+                                   {% if not config or config.applies_to_existing_loans %}checked{% endif %}>
+                            <label for="applies_to_existing_loans" class="form-check-label">Applies to Existing Loans</label>
+                        </div>
+                        <div class="form-group">
+                            <label for="effective_from">Effective From</label>
+                            <input type="date" name="effective_from" id="effective_from" class="form-control"
+                                   value="{% if config %}{{ config.effective_from|date:'Y-m-d' }}{% else %}{% now 'Y-m-d' %}{% endif %}" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="effective_to">Effective To (Optional)</label>
+                            <input type="date" name="effective_to" id="effective_to" class="form-control"
+                                   value="{% if config and config.effective_to %}{{ config.effective_to|date:'Y-m-d' }}{% endif %}">
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            {% if config %}Update{% else %}Create{% endif %} Configuration
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+document.getElementById('chargeConfigForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const formData = new FormData(this);
+    {% if config %}
+    var url = '/admin/normal/charges/{{ config.id }}/edit/';
+    {% else %}
+    var url = '/admin/normal/charges/add/';
+    {% endif %}
+    
+    fetch(url, {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-CSRFToken': getCookie('csrftoken')
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert(data.message);
+            window.location.href = '/admin/normal/charges/';
+        } else {
+            alert('Error: ' + (data.message || 'Unknown error occurred'));
+        }
+    })
+    .catch(error => {
+        alert('Error: ' + (error.message || error));
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+
+Disallow: /admin/
+Disallow: /api/
+Disallow: /staff/
+Disallow: /static/
+Disallow: /media/
+
+Sitemap: https://lesedicash.co.za/sitemap.xml

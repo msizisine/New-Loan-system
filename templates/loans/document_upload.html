@@ -1,0 +1,234 @@
+{% extends 'lesedi_base.html' %}
+{% load static %}
+
+{% block title %}Upload Documents - Lesedi Cash Advances{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <!-- Header -->
+            <div class="text-center mb-4">
+                <h1 class="display-5">
+                    <i class="fas fa-upload me-3"></i>
+                    Upload FICA Documents
+                </h1>
+                <p class="lead text-muted">
+                    Application Number: <strong>{{ application.account_number }}</strong>
+                </p>
+            </div>
+
+            <!-- Application Summary -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Application Summary
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <strong>Applicant:</strong><br>
+                            {{ application.full_name }}
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Loan Amount:</strong><br>
+                            R {{ application.required_loan|floatformat:2 }}
+                        </div>
+                    </div>
+                    <hr>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <strong>Status:</strong><br>
+                            {% if application.loan_approval == 'Pending' %}
+                                <span class="badge bg-warning">
+                                    <i class="fas fa-clock me-1"></i>{{ application.loan_approval }}
+                                </span>
+                            {% elif application.loan_approval == 'Approved' %}
+                                <span class="badge bg-success">
+                                    <i class="fas fa-check me-1"></i>{{ application.loan_approval }}
+                                </span>
+                            {% elif application.loan_approval == 'Rejected' %}
+                                <span class="badge bg-danger">
+                                    <i class="fas fa-times me-1"></i>{{ application.loan_approval }}
+                                </span>
+                            {% else %}
+                                <span class="badge bg-info">
+                                    <i class="fas fa-spinner me-1"></i>{{ application.loan_approval }}
+                                </span>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Submitted:</strong><br>
+                            {{ application.created_at|date:"d F Y" }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Upload Form -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-file-upload me-2"></i>
+                        Upload Required Documents
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="{{ form.support_doc.id_for_label }}" class="form-label">ID Document</label>
+                                    <div class="file-upload-area">
+                                        <i class="fas fa-cloud-upload-alt fa-2x mb-2"></i>
+                                        <p>Click to upload or drag and drop</p>
+                                        {{ form.support_doc }}
+                                        {% if application.support_doc %}
+                                            <small class="text-success">Already uploaded</small>
+                                        {% endif %}
+                                    </div>
+                                    {% if form.support_doc.errors %}
+                                        <div class="text-danger small">{{ form.support_doc.errors }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="{{ form.support_doc1.id_for_label }}" class="form-label">Proof of Residence</label>
+                                    <div class="file-upload-area">
+                                        <i class="fas fa-cloud-upload-alt fa-2x mb-2"></i>
+                                        <p>Click to upload or drag and drop</p>
+                                        {{ form.support_doc1 }}
+                                        {% if application.support_doc1 %}
+                                            <small class="text-success">Already uploaded</small>
+                                        {% endif %}
+                                    </div>
+                                    {% if form.support_doc1.errors %}
+                                        <div class="text-danger small">{{ form.support_doc1.errors }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="{{ form.support_doc2.id_for_label }}" class="form-label">Recent Payslips</label>
+                                    <div class="file-upload-area">
+                                        <i class="fas fa-cloud-upload-alt fa-2x mb-2"></i>
+                                        <p>Click to upload or drag and drop</p>
+                                        {{ form.support_doc2 }}
+                                        {% if application.support_doc2 %}
+                                            <small class="text-success">Already uploaded</small>
+                                        {% endif %}
+                                    </div>
+                                    {% if form.support_doc2.errors %}
+                                        <div class="text-danger small">{{ form.support_doc2.errors }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="{{ form.support_doc3.id_for_label }}" class="form-label">3 Months Bank Statements</label>
+                                    <div class="file-upload-area">
+                                        <i class="fas fa-cloud-upload-alt fa-2x mb-2"></i>
+                                        <p>Click to upload or drag and drop</p>
+                                        {{ form.support_doc3 }}
+                                        {% if application.support_doc3 %}
+                                            <small class="text-success">Already uploaded</small>
+                                        {% endif %}
+                                    </div>
+                                    {% if form.support_doc3.errors %}
+                                        <div class="text-danger small">{{ form.support_doc3.errors }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <div class="text-center">
+                            <button type="submit" class="btn btn-primary btn-lg px-5">
+                                <i class="fas fa-upload me-2"></i>
+                                Upload Documents
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Information -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Document Requirements
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Required Documents:</h6>
+                            <ul>
+                                <li><strong>ID Document:</strong> Clear copy of your South African ID</li>
+                                <li><strong>Proof of Residence:</strong> Utility bill or bank statement (not older than 3 months)</li>
+                                <li><strong>Recent Payslips:</strong> Latest 3 months payslips</li>
+                                <li><strong>Bank Statements:</strong> 3 months bank statements showing income</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Important Notes:</h6>
+                            <ul>
+                                <li>All documents must be clear and readable</li>
+                                <li>Documents must be in PDF, JPG, or PNG format</li>
+                                <li>Maximum file size: 5MB per document</li>
+                                <li>Ensure all personal information is visible</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="text-center mt-4">
+                <a href="{% url 'loans_online:loan_application_status' application.account_number %}" class="btn btn-outline-secondary btn-lg me-3">
+                    <i class="fas fa-arrow-left me-2"></i>
+                    Back to Status
+                </a>
+                <a href="{% url 'lesedi_home' %}" class="btn btn-outline-primary btn-lg">
+                    <i class="fas fa-home me-2"></i>
+                    Home
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.file-upload-area {
+    border: 2px dashed #dee2e6;
+    border-radius: 8px;
+    padding: 20px;
+    text-align: center;
+    background-color: #f8f9fa;
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.file-upload-area:hover {
+    border-color: #007bff;
+    background-color: #e3f2fd;
+}
+
+.file-upload-area input[type="file"] {
+    position: absolute;
+    opacity: 0;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+}
+</style>
+{% endblock %}

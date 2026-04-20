@@ -1,0 +1,100 @@
+{% extends 'compliance/normal/base.html' %}
+{% load static %}
+
+{% block page_title %}Compliance Reports{% endblock %}
+
+{% block content_area %}
+<div class="row">
+    <div class="col-12">
+        <div class="table-responsive">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5><i class="fas fa-file-alt"></i> Compliance Reports</h5>
+                <div>
+                    <span class="badge badge-info mr-2">{{ total_reports }} reports</span>
+                    <a href="{% url 'compliance_normal:report_create' %}" class="btn btn-primary btn-sm">
+                        <i class="fas fa-plus"></i> Create New Report
+                    </a>
+                </div>
+            </div>
+            
+            <!-- Filters -->
+            <div class="filter-section mb-3">
+                <form method="get" class="form-inline">
+                    <div class="form-group mr-2">
+                        <label>Status:</label>
+                        <select name="status" class="form-control ml-2">
+                            <option value="">All</option>
+                            <option value="DRAFT" {% if filters.status == 'DRAFT' %}selected{% endif %}>Draft</option>
+                            <option value="SUBMITTED" {% if filters.status == 'SUBMITTED' %}selected{% endif %}>Submitted</option>
+                            <option value="APPROVED" {% if filters.status == 'APPROVED' %}selected{% endif %}>Approved</option>
+                            <option value="REJECTED" {% if filters.status == 'REJECTED' %}selected{% endif %}>Rejected</option>
+                        </select>
+                    </div>
+                    <div class="form-group mr-2">
+                        <label>Type:</label>
+                        <select name="report_type" class="form-control ml-2">
+                            <option value="">All</option>
+                            <option value="QUARTERLY" {% if filters.report_type == 'QUARTERLY' %}selected{% endif %}>Quarterly</option>
+                            <option value="ANNUAL" {% if filters.report_type == 'ANNUAL' %}selected{% endif %}>Annual</option>
+                            <option value="ADHOC" {% if filters.report_type == 'ADHOC' %}selected{% endif %}>Ad-hoc</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Filter</button>
+                </form>
+            </div>
+            
+            <table class="table table-striped table-hover">
+                <thead class="thead-light">
+                    <tr>
+                        <th>Type</th>
+                        <th>Period</th>
+                        <th>Status</th>
+                        <th>Generated</th>
+                        <th>Submitted By</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for report in reports %}
+                    <tr>
+                        <td><strong>{{ report.get_report_type_display }}</strong></td>
+                        <td>{{ report.period_start|date:"Y-m-d" }} to {{ report.period_end|date:"Y-m-d" }}</td>
+                        <td>
+                            {% if report.status == 'DRAFT' %}
+                                <span class="badge badge-secondary">Draft</span>
+                            {% elif report.status == 'SUBMITTED' %}
+                                <span class="badge badge-warning">Submitted</span>
+                            {% elif report.status == 'APPROVED' %}
+                                <span class="badge badge-success">Approved</span>
+                            {% elif report.status == 'REJECTED' %}
+                                <span class="badge badge-danger">Rejected</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ report.generated_date|date:"Y-m-d H:i" }}</td>
+                        <td>{{ report.submitted_by.username|default:"-" }}</td>
+                        <td>
+                            <a href="{% url 'compliance_normal:report_view' report.id %}" class="btn btn-sm btn-info" target="_blank">
+                                <i class="fas fa-eye"></i> View
+                            </a>
+                            <a href="{% url 'compliance_normal:report_download_pdf' report.id %}" class="btn btn-sm btn-primary">
+                                <i class="fas fa-file-pdf"></i> PDF
+                            </a>
+                            <a href="{% url 'compliance_normal:report_download_csv' report.id %}" class="btn btn-sm btn-success">
+                                <i class="fas fa-file-csv"></i> CSV
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-4">
+                            <i class="fas fa-inbox fa-2x mb-2"></i>
+                            <p>No compliance reports found</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

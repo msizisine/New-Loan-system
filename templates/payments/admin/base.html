@@ -1,0 +1,217 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Payments Admin - Lesedi Cash{% endblock %}
+
+{% block extra_css %}
+<style>
+.payments-admin-container {
+    background: #f8f9fa;
+    min-height: 100vh;
+}
+.stat-card {
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    transition: transform 0.2s;
+}
+.stat-card:hover {
+    transform: translateY(-2px);
+}
+.stat-number {
+    font-size: 2.5rem;
+    font-weight: bold;
+    color: #007bff;
+}
+.stat-label {
+    color: #6c757d;
+    font-size: 0.9rem;
+}
+.stat-change {
+    font-size: 0.8rem;
+    margin-top: 0.5rem;
+}
+.stat-change.positive {
+    color: #28a745;
+}
+.stat-change.negative {
+    color: #dc3545;
+}
+.activity-item {
+    background: white;
+    border-radius: 8px;
+    padding: 1rem;
+    margin-bottom: 0.5rem;
+    border-left: 4px solid #007bff;
+}
+.quick-action-card {
+    background: white;
+    border-radius: 10px;
+    padding: 1.5rem;
+    text-align: center;
+    transition: all 0.3s;
+    cursor: pointer;
+    display: block;
+    color: inherit;
+    text-decoration: none;
+    border: 1px solid #dee2e6;
+}
+.quick-action-card:hover {
+    background: #007bff;
+    color: white;
+    transform: translateY(-2px);
+    text-decoration: none;
+    border-color: #007bff;
+}
+.quick-action-card:hover .action-icon {
+    color: white;
+}
+.action-icon {
+    font-size: 2rem;
+    color: #007bff;
+    margin-bottom: 1rem;
+}
+.table-responsive {
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    padding: 1rem;
+}
+.badge-status {
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.25rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+.badge-pending {
+    background-color: #ffc107;
+    color: #212529;
+}
+.badge-completed {
+    background-color: #28a745;
+    color: white;
+}
+.badge-failed {
+    background-color: #dc3545;
+    color: white;
+}
+.badge-processing {
+    background-color: #17a2b8;
+    color: white;
+}
+.filter-section {
+    background: white;
+    border-radius: 10px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="payments-admin-container">
+    <div class="container-fluid">
+        <!-- Header -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h1><i class="fas fa-credit-card"></i> {% block page_title %}Payments Admin{% endblock %}</h1>
+                    <div>
+                        <span class="badge badge-success">System Online</span>
+                        <span class="badge badge-info">{{ user.username }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <h3><i class="fas fa-bolt"></i> Quick Actions</h3>
+            </div>
+            
+            <div class="col-lg-2 col-md-4 col-sm-6">
+                <a href="{% url 'payments:admin_dashboard' %}" class="quick-action-card text-decoration-none">
+                    <div class="action-icon">
+                        <i class="fas fa-tachometer-alt"></i>
+                    </div>
+                    <h5>Dashboard</h5>
+                    <small>Overview</small>
+                </a>
+            </div>
+            
+            <div class="col-lg-2 col-md-4 col-sm-6">
+                <a href="{% url 'payments:payments_list' %}" class="quick-action-card text-decoration-none">
+                    <div class="action-icon">
+                        <i class="fas fa-money-bill-wave"></i>
+                    </div>
+                    <h5>Payments</h5>
+                    <small>View all</small>
+                </a>
+            </div>
+            
+            <div class="col-lg-2 col-md-4 col-sm-6">
+                <a href="{% url 'payments:disbursements_list' %}" class="quick-action-card text-decoration-none">
+                    <div class="action-icon">
+                        <i class="fas fa-hand-holding-usd"></i>
+                    </div>
+                    <h5>Disbursements</h5>
+                    <small>View all</small>
+                </a>
+            </div>
+            
+            <div class="col-lg-2 col-md-4 col-sm-6">
+                <a href="{% url 'payments:refunds_list' %}" class="quick-action-card text-decoration-none">
+                    <div class="action-icon">
+                        <i class="fas fa-undo"></i>
+                    </div>
+                    <h5>Refunds</h5>
+                    <small>View all</small>
+                </a>
+            </div>
+            
+            <div class="col-lg-2 col-md-4 col-sm-6">
+                <a href="{% url 'payments:schedules_list' %}" class="quick-action-card text-decoration-none">
+                    <div class="action-icon">
+                        <i class="fas fa-calendar-alt"></i>
+                    </div>
+                    <h5>Schedules</h5>
+                    <small>View all</small>
+                </a>
+            </div>
+            
+            <div class="col-lg-2 col-md-4 col-sm-6">
+                <a href="{% url 'payments:repayment_sources' %}" class="quick-action-card text-decoration-none">
+                    <div class="action-icon">
+                        <i class="fas fa-plug"></i>
+                    </div>
+                    <h5>Sources</h5>
+                    <small>API connectors</small>
+                </a>
+            </div>
+        </div>
+
+        {% block content_area %}
+        {% endblock %}
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Auto-refresh payment statistics every 30 seconds
+    setInterval(function() {
+        fetch('/api/payments/admin/ajax/stats/')
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    console.log('Payment statistics updated');
+                }
+            })
+            .catch(error => console.error('Error updating statistics:', error));
+    }, 30000);
+});
+</script>
+{% endblock %}

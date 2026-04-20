@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Upload Disbursement Proof - Lesedi Cash{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="fas fa-upload"></i> Upload Disbursement Proof</h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <h6><i class="fas fa-info-circle"></i> Disbursement #{{ disbursement.id }}</h6>
+                        <p class="mb-0">
+                            <strong>Customer:</strong> {{ disbursement.customer_name }}<br>
+                            <strong>Amount:</strong> R {{ disbursement.disbursement_amount|floatformat:2 }}<br>
+                            <strong>Method:</strong> {{ disbursement.get_method_display }}
+                        </p>
+                    </div>
+                    
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.proof_document.id_for_label }}" class="form-label">
+                                Proof Document <span class="text-danger">*</span>
+                            </label>
+                            {{ form.proof_document }}
+                            <small class="form-text text-muted">
+                                Accepted formats: PDF, JPG, PNG, DOC, DOCX (Max 5MB)
+                            </small>
+                            {% if form.proof_document.errors %}
+                                <div class="text-danger">
+                                    {% for error in form.proof_document.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.notes.id_for_label }}" class="form-label">
+                                Notes (Optional)
+                            </label>
+                            {{ form.notes }}
+                            <small class="form-text text-muted">
+                                Add any notes about this proof document
+                            </small>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'loans_staff:disbursement_detail' disbursement.id %}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> Back
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-upload"></i> Upload Proof
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

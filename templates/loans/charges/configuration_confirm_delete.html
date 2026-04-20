@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }} - Lesedi Cash{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h3>{{ title }}</h3>
+                </div>
+                <div class="card-body">
+                    <p>Are you sure you want to delete the following charge configuration?</p>
+                    <table class="table table-bordered">
+                        <tr>
+                            <th>Configuration Type</th>
+                            <td>{{ config.get_config_type_display }}</td>
+                        </tr>
+                        <tr>
+                            <th>Value</th>
+                            <td>{{ config.value }}{% if config.config_type == 'INTEREST_RATE' %}%{% endif %}</td>
+                        </tr>
+                        <tr>
+                            <th>Description</th>
+                            <td>{{ config.description|default:"-" }}</td>
+                        </tr>
+                        <tr>
+                            <th>Effective From</th>
+                            <td>{{ config.effective_from|date:"Y-m-d" }}</td>
+                        </tr>
+                        <tr>
+                            <th>Effective To</th>
+                            <td>{{ config.effective_to|date:"Y-m-d"|default:"-" }}</td>
+                        </tr>
+                    </table>
+                    <form method="post">
+                        {% csrf_token %}
+                        <a href="{% url 'loans_staff:charge_configuration_list' %}" class="btn btn-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-danger">Delete</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

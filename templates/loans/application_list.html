@@ -1,0 +1,201 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}All Applications - {{ title }}{% endblock %}
+
+{% block extra_css %}
+<style>
+.dashboard-card {
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    padding: 20px;
+    margin-bottom: 20px;
+}
+.status-badge {
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    font-weight: bold;
+}
+.status-pending {
+    background-color: #fff3cd;
+    color: #856404;
+}
+.status-under review {
+    background-color: #cce5ff;
+    color: #004085;
+}
+.status-approved {
+    background-color: #d4edda;
+    color: #155724;
+}
+.status-rejected {
+    background-color: #f8d7da;
+    color: #721c24;
+}
+.status-withdrawn {
+    background-color: #e2e3e5;
+    color: #383d41;
+}
+.stats-card {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-radius: 8px;
+    padding: 15px;
+    text-align: center;
+}
+.stat-number {
+    font-size: 1.8rem;
+    font-weight: bold;
+}
+.stat-label {
+    font-size: 0.8rem;
+    opacity: 0.9;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1>All Applications</h1>
+                <div>
+                    <a href="{% url 'loans_staff:staff_dashboard' %}" class="btn btn-outline-secondary">Back to Dashboard</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics -->
+    <div class="row mb-4">
+        {% for status, count in app_stats.items %}
+        <div class="col-md-2">
+            <div class="stats-card">
+                <div class="stat-number">{{ count }}</div>
+                <div class="stat-label">{{ status }}</div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Filters and Search -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="dashboard-card">
+                <form method="get" class="row g-3">
+                    <div class="col-md-4">
+                        <label for="status" class="form-label">Status</label>
+                        <select name="status" id="status" class="form-select">
+                            <option value="">All Statuses</option>
+                            <option value="Pending" {% if status_filter == 'Pending' %}selected{% endif %}>Pending</option>
+                            <option value="Under Review" {% if status_filter == 'Under Review' %}selected{% endif %}>Under Review</option>
+                            <option value="Approved" {% if status_filter == 'Approved' %}selected{% endif %}>Approved</option>
+                            <option value="Rejected" {% if status_filter == 'Rejected' %}selected{% endif %}>Rejected</option>
+                            <option value="Withdrawn" {% if status_filter == 'Withdrawn' %}selected{% endif %}>Withdrawn</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="search" class="form-label">Search</label>
+                        <input type="text" name="search" id="search" class="form-control" 
+                               value="{{ search_query }}" placeholder="Search by name, ID number, or account number">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">&nbsp;</label>
+                        <div>
+                            <button type="submit" class="btn btn-primary">Filter</button>
+                            <a href="{% url 'loans_staff:application_list' %}" class="btn btn-outline-secondary">Clear</a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Applications List -->
+    <div class="row">
+        <div class="col-12">
+            <div class="dashboard-card">
+                {% if applications %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Applicant</th>
+                                    <th>Contact</th>
+                                    <th>Amount</th>
+                                    <th>Period</th>
+                                    <th>Status</th>
+                                    <th>Applied</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for application in applications %}
+                                <tr>
+                                    <td><strong>#{{ application.id }}</strong></td>
+                                    <td>
+                                        <div>
+                                            <strong>{{ application.title }} {{ application.first_name }} {{ application.last_name }}</strong><br>
+                                            <small class="text-muted">ID: {{ application.id_number }}</small>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div>
+                                            {{ application.cellphone_number }}<br>
+                                            <small class="text-muted">{{ application.emailaddress }}</small>
+                                        </div>
+                                    </td>
+                                    <td>R{{ application.required_loan|floatformat:2 }}</td>
+                                    <td>{{ application.Loan_period }} months</td>
+                                    <td>
+                                        <span class="status-badge status-{{ application.loan_approval|lower }}">
+                                            {{ application.loan_approval }}
+                                        </span>
+                                    </td>
+                                    <td>{{ application.created_at|date:"Y-m-d" }}</td>
+                                    <td>
+                                        <div class="btn-group" role="group">
+                                            <a href="{% url 'loans_staff:application_detail' application.id %}" 
+                                               class="btn btn-sm btn-outline-primary" title="View Details">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                            {% if application.loan_approval == 'Pending' %}
+                                            <form method="post" action="{% url 'loans_staff:mark_under_review' application.id %}" 
+                                                  style="display: inline;" class="d-inline">
+                                                {% csrf_token %}
+                                                <button type="submit" class="btn btn-sm btn-warning" 
+                                                        onclick="return confirm('Mark this application as under review?')"
+                                                        title="Mark Under Review">
+                                                    <i class="fas fa-clock"></i>
+                                                </button>
+                                            </form>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-search fa-3x text-muted mb-3"></i>
+                        <h5 class="text-muted">No applications found</h5>
+                        <p class="text-muted">
+                            {% if search_query or status_filter %}
+                                Try adjusting your search or filter criteria.
+                            {% else %}
+                                No loan applications have been submitted yet.
+                            {% endif %}
+                        </p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

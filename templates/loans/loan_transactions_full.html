@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+{% load static %}
+{# Fixed template syntax issue #}
+
+{% block title %}Loan Transactions - Lesedi Cash{% endblock %}
+
+{% block content %}
+<div class="transaction-container">
+    <div class="container-fluid">
+        <!-- Header -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h1><i class="fas fa-list-alt"></i> Loan Transactions</h1>
+                        <p class="text-muted">Loan #{{ loan.id }} - {{ loan.customer.full_name }}</p>
+                    </div>
+                    <div>
+                        <a href="{% url 'loans_staff:loan_detail' loan.id %}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left"></i> Back to Loan
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Running Balance Summary -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="transaction-card">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h4><i class="fas fa-calculator"></i> Running Balance Summary</h4>
+                        <div class="badge bg-info">{{ total_transactions }} transactions</div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover table-striped">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th style="width: 15%;">Transaction Type</th>
+                                    <th style="width: 15%;" class="text-end">Amount</th>
+                                    <th style="width: 20%;" class="text-end">Running Balance</th>
+                                    <th style="width: 15%;">Date</th>
+                                    <th style="width: 15%;">Status</th>
+                                    <th style="width: 20%;">Description</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for transaction in transactions %}
+                                <tr>
+                                    <td>
+                                        {% if transaction.type == 'DISBURSEMENT' %}
+                                            <span class="badge bg-success">{{ transaction.type }}</span>
+                                        {% elif transaction.type == 'PAYMENT' %}
+                                            <span class="badge bg-primary">{{ transaction.type }}</span>
+                                        {% elif transaction.type == 'CHARGE' %}
+                                            <span class="badge bg-warning text-dark">{{ transaction.type }}</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">{{ transaction.type }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-end">
+                                        {% if transaction.amount > 0 %}
+                                            <span class="fw-bold text-success">+R{{ transaction.amount|floatformat:2 }}</span>
+                                        {% else %}
+                                            <span class="fw-bold text-danger">R{{ transaction.amount|floatformat:2 }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-end">
+                                        <span class="fw-bold {% if transaction.balance_after > 0 %}text-primary{% elif transaction.balance_after < 0 %}text-danger{% else %}text-muted{% endif %}">
+                                            R{{ transaction.balance_after|floatformat:2 }}
+                                        </span>
+                                    </td>
+                                    <td>{{ transaction.date|date:"Y-m-d" }}</td>
+                                    <td>
+                                        {% if transaction.status == 'COMPLETED' or transaction.status == 'APPLIED' %}
+                                            <span class="badge bg-success">{{ transaction.status }}</span>
+                                        {% elif transaction.status == 'PENDING' %}
+                                            <span class="badge bg-warning text-dark">{{ transaction.status }}</span>
+                                        {% elif transaction.status == 'FAILED' %}
+                                            <span class="badge bg-danger">{{ transaction.status }}</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">{{ transaction.status }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <small class="text-muted">{{ transaction.description|truncatechars:50 }}</small>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% if transactions %}
+                    <div class="mt-3">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <small class="text-muted">
+                                    <i class="fas fa-info-circle"></i> 
+                                    Green indicates money in (charges, disbursements) | Red indicates money out (payments)
+                                </small>
+                            </div>
+                            <div class="col-md-6 text-end">
+                                <small class="text-muted">
+                                    Balance: 
+                                    <span class="fw-bold text-primary">R{{ (transactions|last).balance_after|floatformat:2 }}</span>
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

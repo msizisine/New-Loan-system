@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎉 Lesedi Cash - Loan Application APPROVED!</title>
+    <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background: linear-gradient(135deg, #28a745 0%, #20c997 100%); color: white; padding: 30px; text-align: center; border-radius: 8px 8px 0 0; }
+        .content { background: #f8f9fa; padding: 30px; border-radius: 8px; }
+        .loan-details { background: #e8f5e8; padding: 20px; border-radius: 8px; margin: 20px 0; }
+        .footer { background: #e9ecef; padding: 20px; text-align: center; font-size: 12px; color: #6c757d; }
+        .btn { display: inline-block; padding: 12px 24px; background: #28a745; color: white; text-decoration: none; border-radius: 4px; margin: 10px 5px; }
+        .btn-secondary { background: #6c757d; }
+        .info-box { background: #d1ecf1; border-left: 4px solid #bee5eb; padding: 15px; margin: 15px 0; }
+        .success { color: #155724; font-weight: bold; }
+        .text-center { text-align: center; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎉 Congratulations!</h1>
+            <h2>Your Loan Application Has Been APPROVED!</h2>
+            <p>Lesedi Cash - Professional Financial Services</p>
+        </div>
+        
+        <div class="content">
+            <h3>Dear {{ full_name }},</h3>
+            
+            <p>We are pleased to inform you that your loan application <strong>#{{ application.id }}</strong> has been <span class="success">SUCCESSFULLY APPROVED</span>!</p>
+            
+            <div class="loan-details">
+                <h4>📋 Loan Details</h4>
+                <table style="width: 100%; border-collapse: collapse;">
+                    <tr>
+                        <td style="padding: 8px; border-bottom: 1px solid #dee2e6;"><strong>Approved Amount:</strong></td>
+                        <td style="padding: 8px; border-bottom: 1px solid #dee2e6;">R{{ approved_amount|floatformat:2 }}</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 8px; border-bottom: 1px solid #dee2e6;"><strong>Loan Term:</strong></td>
+                        <td style="padding: 8px; border-bottom: 1px solid #dee2e6;">{{ loan_term }} months</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 8px; border-bottom: 1px solid #dee2e6;"><strong>Interest Rate:</strong></td>
+                        <td style="padding: 8px; border-bottom: 1px solid #dee2e6;">{{ interest_rate }} p.a.</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 8px;"><strong>Monthly Payment:</strong></td>
+                        <td style="padding: 8px;">R{{ monthly_payment|floatformat:2 }}</td>
+                    </tr>
+                </table>
+            </div>
+            
+            <div class="info-box">
+                <h4>📄 Important Documents</h4>
+                <p>Your loan agreement and quotation have been prepared in accordance with NCR regulations. Please review them carefully:</p>
+                
+                <p><strong>📋 Loan Agreement:</strong> <a href="{{ agreement_url }}" class="btn" target="_blank">View Agreement</a></p>
+                <p><strong>💰 Quotation:</strong> <a href="{{ quotation_url }}" class="btn" target="_blank">View Quotation</a></p>
+            </div>
+            
+            <h4>🏦 Next Steps:</h4>
+            <ol>
+                <li><strong>Review Documents:</strong> Carefully read your loan agreement and quotation</li>
+                <li><strong>Accept Terms:</strong> Follow the instructions in the loan agreement to accept the terms</li>
+                <li><strong>Funds Disbursement:</strong> Once accepted, funds will be disbursed to your designated account</li>
+                <li><strong>Payment Schedule:</strong> Your first payment will be due as specified in the agreement</li>
+            </ol>
+            
+            <div class="info-box">
+                <h4>💡 Important Information</h4>
+                <ul>
+                    <li><strong>NCR Compliant:</strong> This loan complies with National Credit Regulator requirements</li>
+                    <li><strong>No Hidden Fees:</strong> All costs are clearly disclosed in your quotation</li>
+                    <li><strong>Cooling-off Period:</strong> You have the right to cancel within 5 business days</li>
+                    <li><strong>Contact Support:</strong> Questions? Call us at {{ contact_phone }}</li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p class="text-center">This is an automated message. Please do not reply to this email.</p>
+            <p>&copy; 2026 Lesedi Cash. All rights reserved.</p>
+            <p class="text-center"><strong>Registered Credit Provider:</strong> NCRCP1651</p>
+        </div>
+    </div>
+</body>
+</html>

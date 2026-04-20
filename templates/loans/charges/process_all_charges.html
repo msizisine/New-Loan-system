@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+
+{% block title %}Process All Monthly Charges - Lesedi Cash{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h3>Process All Monthly Charges</h3>
+                    <a href="{% url 'loans_staff:charge_dashboard' %}" class="btn btn-secondary float-right">
+                        <i class="fas fa-arrow-left"></i> Back to Dashboard
+                    </a>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i>
+                        This will calculate and apply monthly charges (Interest, Service Fee, Insurance) for all active loans.
+                    </div>
+                    
+                    <div class="alert alert-warning">
+                        <strong>Warning:</strong> This action will create charges for {{ active_loans }} active loans. This cannot be undone.
+                    </div>
+                    
+                    <form method="post">
+                        {% csrf_token %}
+                        <p>Are you sure you want to process monthly charges for all active loans?</p>
+                        <button type="submit" class="btn btn-danger">
+                            <i class="fas fa-play"></i> Process All Monthly Charges
+                        </button>
+                        <a href="{% url 'loans_staff:charge_dashboard' %}" class="btn btn-secondary">Cancel</a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

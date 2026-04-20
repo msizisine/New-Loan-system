@@ -1,0 +1,54 @@
+{
+  "name": "Lesedi Cash Advances",
+  "short_name": "Lesedi Cash",
+  "description": "South Africa's trusted provider of personal loans, cash advances, and payday loans",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0d6efd",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/static/images/lesedi-logo.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/static/images/lesedi-logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/static/images/lesedi-logo.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/static/images/lesedi-logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "categories": ["finance", "business"],
+  "shortcuts": [
+    {
+      "name": "Apply for Loan",
+      "short_name": "Apply",
+      "description": "Quick loan application",
+      "url": "/loans/apply/",
+      "icons": [{ "src": "/static/images/lesedi-logo.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "My Dashboard",
+      "short_name": "Dashboard",
+      "description": "View your loan dashboard",
+      "url": "/customer/dashboard/",
+      "icons": [{ "src": "/static/images/lesedi-logo.png", "sizes": "192x192" }]
+    }
+  ]
+}

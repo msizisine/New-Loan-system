@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Final Notice - Lesedi Cash</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .header {
+            background: #6f0000;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            border-radius: 5px 5px 0 0;
+        }
+        .content {
+            background: #f8f9fa;
+            padding: 30px;
+            border: 1px solid #ddd;
+            border-top: none;
+        }
+        .alert {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+            border-left: 4px solid #dc3545;
+            border: 2px solid #dc3545;
+        }
+        .payment-details {
+            background: white;
+            padding: 20px;
+            border-radius: 5px;
+            margin: 20px 0;
+            border-left: 4px solid #dc3545;
+            border: 2px solid #dc3545;
+        }
+        .amount {
+            font-size: 24px;
+            font-weight: bold;
+            color: #dc3545;
+        }
+        .due-date {
+            font-size: 18px;
+            color: #dc3545;
+            font-weight: bold;
+        }
+        .late-fee {
+            color: #dc3545;
+            font-weight: bold;
+        }
+        .total-due {
+            font-size: 28px;
+            font-weight: bold;
+            color: #dc3545;
+        }
+        .days-overdue {
+            font-size: 20px;
+            color: #dc3545;
+            font-weight: bold;
+        }
+        .btn {
+            display: inline-block;
+            padding: 12px 24px;
+            background: #dc3545;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        .footer {
+            background: #f8f9fa;
+            padding: 20px;
+            text-align: center;
+            border: 1px solid #ddd;
+            border-top: none;
+            border-radius: 0 0 5px 5px;
+            font-size: 12px;
+            color: #666;
+        }
+        .warning {
+            background: #fff3cd;
+            color: #856404;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+            border-left: 4px solid #ffc107;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Lesedi Cash</h1>
+        <p>FINAL NOTICE - IMMEDIATE ACTION REQUIRED</p>
+    </div>
+    
+    <div class="content">
+        <div class="alert">
+            <h3>FINAL NOTICE: Your Account is Seriously Overdue</h3>
+            <p>Your payment was due on {{ due_date }} and is now <span class="days-overdue">{{ days_overdue }} DAYS OVERDUE</span>.</p>
+            <p>This is your final notice before we take further action.</p>
+        </div>
+        
+        <h2>Final Payment Notice</h2>
+        <p>Dear {{ customer_name }},</p>
+        
+        <p>We have made several attempts to contact you regarding your overdue payment. Your account is now seriously overdue and requires immediate attention.</p>
+        
+        <div class="payment-details">
+            <h3>Payment Details</h3>
+            <p><strong>Loan Number:</strong> {{ loan_number }}</p>
+            <p><strong>Original Amount:</strong> R{{ amount_due|floatformat:2 }}</p>
+            <p><strong>Due Date:</strong> <span class="due-date">{{ due_date }}</span></p>
+            <p><strong>Days Overdue:</strong> <span class="days-overdue">{{ days_overdue }} DAYS</span></p>
+            {% if late_fee > 0 %}
+            <p><strong>Late Fees Accumulated:</strong> <span class="late-fee">R{{ late_fee|floatformat:2 }}</span></p>
+            {% endif %}
+            <p><strong>Total Amount Due:</strong> <span class="total-due">R{{ total_due|floatformat:2 }}</span></p>
+            <p><strong>Installment Number:</strong> {{ installment_number }}</p>
+        </div>
+        
+        <div class="warning">
+            <h3>IMPORTANT: Consequences of Non-Payment</h3>
+            <p>If you do not settle this outstanding amount immediately, we may be forced to take the following actions:</p>
+            <ul>
+                <li>Report your account to credit bureaus</li>
+                <li>Initiate legal proceedings for debt recovery</li>
+                <li>Engage collection agencies</li>
+                <li>Additional collection costs and legal fees</li>
+                <li>Impact on your credit rating</li>
+            </ul>
+        </div>
+        
+        <p>IMMEDIATE ACTION IS REQUIRED TO AVOID THESE CONSEQUENCES.</p>
+        
+        <p>
+            <a href="{{ payment_url }}" class="btn">Pay Immediately</a>
+        </p>
+        
+        <p>If you're experiencing financial difficulties, you MUST contact us immediately to discuss payment arrangements:</p>
+        <ul>
+            <li>Call us at <strong>{{ contact_phone }}</strong></li>
+            <li>Email us at <strong>{{ contact_email }}</strong></li>
+            <li>Visit our nearest branch</li>
+        </ul>
+        
+        <p>This is your final opportunity to resolve this matter amicably. Please act now to avoid serious consequences.</p>
+        
+        <p>If you have already made this payment, please contact us immediately with your payment details.</p>
+    </div>
+    
+    <div class="footer">
+        <p><strong>{{ company_name }}</strong></p>
+        <p>{{ contact_phone }} | {{ contact_email }}</p>
+        <p>This is an automated message. Please do not reply to this email.</p>
+        <p>Reference: {{ loan_number }} - Final Notice</p>
+    </div>
+</body>
+</html>

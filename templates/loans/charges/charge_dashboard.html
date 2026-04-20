@@ -1,0 +1,277 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Charge Management - Lesedi Cash{% endblock %}
+
+{% block extra_css %}
+<style>
+.dashboard-card {
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    padding: 20px;
+    margin-bottom: 20px;
+}
+.stat-card {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 1.5rem;
+    border-radius: 10px;
+    text-align: center;
+}
+.stat-number {
+    font-size: 2rem;
+    font-weight: bold;
+}
+.stat-label {
+    font-size: 0.9rem;
+    opacity: 0.9;
+}
+.charge-row {
+    border-bottom: 1px solid #eee;
+    padding: 15px 0;
+}
+.charge-row:last-child {
+    border-bottom: none;
+}
+.status-pending {
+    color: #ffc107;
+    font-weight: bold;
+}
+.status-applied {
+    color: #28a745;
+    font-weight: bold;
+}
+.status-waived {
+    color: #6c757d;
+    font-weight: bold;
+}
+.status-failed {
+    color: #dc3545;
+    font-weight: bold;
+}
+.batch-item {
+    background: #f8f9fa;
+    padding: 1rem;
+    border-radius: 5px;
+    margin-bottom: 0.5rem;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <h1><i class="fas fa-coins"></i> Charge Management</h1>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-md-2">
+            <div class="stat-card">
+                <div class="stat-number">{{ total_charges }}</div>
+                <div class="stat-label">Total Charges</div>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="stat-card">
+                <div class="stat-number">{{ pending_charges }}</div>
+                <div class="stat-label">Pending</div>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="stat-card">
+                <div class="stat-number">{{ applied_charges }}</div>
+                <div class="stat-label">Applied</div>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="stat-card">
+                <div class="stat-number">{{ today_charges }}</div>
+                <div class="stat-label">Today's Charges</div>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="stat-card">
+                <div class="stat-number">R{{ charge_summary.total_amount|floatformat:2 }}</div>
+                <div class="stat-label">Total Amount</div>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="stat-card">
+                <div class="stat-number">
+                    <a href="{% url 'loans_staff:process_charges' %}" class="text-white text-decoration-none">
+                        <i class="fas fa-plus"></i> Process
+                    </a>
+                </div>
+                <div class="stat-label">Quick Actions</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Quick Actions -->
+        <div class="col-md-8">
+            <div class="dashboard-card">
+                <h3><i class="fas fa-bolt"></i> Quick Actions</h3>
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <a href="{% url 'loans_staff:process_all_monthly_charges' %}" class="btn btn-success btn-lg w-100">
+                            <i class="fas fa-play-circle"></i> Process All Monthly Charges
+                        </a>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <a href="{% url 'loans_staff:process_charges' %}" class="btn btn-primary btn-lg w-100">
+                            <i class="fas fa-calculator"></i> Process Manual Charges
+                        </a>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <a href="{% url 'loans_staff:charge_configuration_list' %}" class="btn btn-secondary btn-lg w-100">
+                            <i class="fas fa-cog"></i> Configuration
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charge Configurations from Database -->
+            <div class="dashboard-card">
+                <h3><i class="fas fa-balance-scale"></i> Charge Configurations (Database)</h3>
+                <table class="table table-sm">
+                    <thead>
+                        <tr>
+                            <th>Configuration Type</th>
+                            <th>Value</th>
+                            <th>Description</th>
+                            <th>Effective From</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for config in charge_configs %}
+                        <tr>
+                            <td>{{ config.get_config_type_display }}</td>
+                            <td>{{ config.value }}{% if config.config_type == 'INTEREST_RATE' %}%{% endif %}</td>
+                            <td>{{ config.description|default:"-" }}</td>
+                            <td>{{ config.effective_from|date:"Y-m-d" }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="text-center">No charge configurations found in database</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- NCR-Compliant Initiation Fee Configurations -->
+            <div class="dashboard-card">
+                <h3><i class="fas fa-balance-scale"></i> NCR-Compliant Initiation Fee Configurations</h3>
+                <table class="table table-sm">
+                    <thead>
+                        <tr>
+                            <th>Loan Type</th>
+                            <th>Base Fee</th>
+                            <th>Percentage</th>
+                            <th>Threshold</th>
+                            <th>Maximum</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for loan_type, config in ncr_initiation_fees.items %}
+                        <tr>
+                            <td>{{ loan_type|title }}</td>
+                            <td>R{{ config.base }}</td>
+                            <td>{{ config.percentage|floatformat:0 }}%</td>
+                            <td>R{{ config.threshold }}</td>
+                            <td>R{{ config.maximum }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Charge Summary by Type -->
+            <div class="dashboard-card">
+                <h3><i class="fas fa-chart-pie"></i> Charge Summary by Type</h3>
+                <div class="row">
+                    {% for charge_type, data in charge_summary.by_type.items %}
+                    <div class="col-md-4 mb-3">
+                        <div class="text-center">
+                            <h5>{{ data.label }}</h5>
+                            <div class="stat-number" style="font-size: 1.2rem;">{{ data.count }}</div>
+                            <div class="stat-label">Charges</div>
+                            <div class="stat-number" style="font-size: 1.2rem;">R{{ data.amount|floatformat:2 }}</div>
+                            <div class="stat-label">Total Amount</div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Batches -->
+        <div class="col-md-4">
+            <div class="dashboard-card">
+                <h3><i class="fas fa-layer-group"></i> Recent Batches</h3>
+                {% if recent_batches %}
+                    {% for batch in recent_batches %}
+                    <div class="batch-item">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <strong>{{ batch.batch_reference }}</strong><br>
+                                <small>{{ batch.charge_date|date:"Y-m-d" }}</small><br>
+                                <span class="badge badge-{{ 'success' if batch.status == 'COMPLETED' else 'warning' if batch.status == 'PARTIAL' else 'danger' }}">
+                                    {{ batch.get_status_display }}
+                                </span>
+                            </div>
+                            <div class="text-end">
+                                <div>{{ batch.processed_charges }}/{{ batch.total_charges }}</div>
+                                <small>R{{ batch.processed_amount|floatformat:2 }}</small>
+                            </div>
+                        </div>
+                        <a href="{% url 'loans_staff:batch_detail' batch.id %}" class="btn btn-sm btn-outline-primary mt-2">
+                            View Details
+                        </a>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted">No recent batches found.</p>
+                {% endif %}
+                
+                <div class="mt-3">
+                    <a href="{% url 'loans_staff:batch_list' %}" class="btn btn-sm btn-outline-primary">
+                        <i class="fas fa-list"></i> View All Batches
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charge Status Summary -->
+    <div class="row">
+        <div class="col-12">
+            <div class="dashboard-card">
+                <h3><i class="fas fa-chart-bar"></i> Charge Status Summary</h3>
+                <div class="row">
+                    {% for status, data in charge_summary.by_status.items %}
+                    <div class="col-md-3">
+                        <div class="text-center">
+                            <h5>{{ data.label }}</h5>
+                            <div class="stat-number" style="font-size: 1.5rem;">
+                                {% if status == 'APPLIED' %}<span style="color: #28a745;">{% elif status == 'PENDING' %}<span style="color: #ffc107;">{% elif status == 'WAIVED' %}<span style="color: #6c757d;">{% else %}<span style="color: #dc3545;">{% endif %}
+                                    {{ data.count }}
+                                </span>
+                            </div>
+                            <div class="stat-label">Charges</div>
+                            <div class="stat-number" style="font-size: 1.2rem;">R{{ data.amount|floatformat:2 }}</div>
+                            <div class="stat-label">Total Amount</div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

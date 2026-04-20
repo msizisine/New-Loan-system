@@ -1,0 +1,388 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="loading" content="eager">
+    <meta name="description" content="{% block meta_description %}Lesedi Cash Advances - South Africa's trusted provider of personal loans, cash advances, and payday loans with quick approval and flexible repayment terms.{% endblock %}">
+    <meta name="keywords" content="personal loans, cash advances, payday loans, South Africa, quick loans, short term loans, instant approval">
+    <meta name="author" content="Lesedi Cash Advances">
+    <meta name="robots" content="index, follow">
+    <meta name="theme-color" content="#0d6efd">
+    
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="{% block og_url %}{{ request.build_absolute_uri }}{% endblock %}">
+    <meta property="og:title" content="{% block og_title %}Lesedi Cash Advances{% endblock %}">
+    <meta property="og:description" content="{% block og_description %}Lesedi Cash Advances - South Africa's trusted provider of personal loans, cash advances, and payday loans.{% endblock %}">
+    <meta property="og:image" content="{% block og_image %}{% static 'images/lesedi-logo.png' %}{% endblock %}">
+    <meta property="og:site_name" content="Lesedi Cash Advances">
+    <meta property="og:locale" content="en_ZA">
+    
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image">
+    <meta property="twitter:url" content="{% block twitter_url %}{{ request.build_absolute_uri }}{% endblock %}">
+    <meta property="twitter:title" content="{% block twitter_title %}Lesedi Cash Advances{% endblock %}">
+    <meta property="twitter:description" content="{% block twitter_description %}Lesedi Cash Advances - South Africa's trusted provider of personal loans, cash advances, and payday loans.{% endblock %}">
+    <meta property="twitter:image" content="{% block twitter_image %}{% static 'images/lesedi-logo.png' %}{% endblock %}">
+    
+    <title>{% block title %}Lesedi Cash Advances{% endblock %}</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    
+    {% load static %}
+    <link href="{% static 'css/custom.css' %}" rel="stylesheet">
+    
+    <!-- JSON-LD Structured Data -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "FinancialService",
+        "name": "Lesedi Cash Advances",
+        "description": "South Africa's trusted provider of personal loans, cash advances, and payday loans",
+        "url": "{{ request.build_absolute_uri }}",
+        "logo": "{% static 'images/lesedi-logo.png' %}",
+        "address": {
+            "@type": "PostalAddress",
+            "addressCountry": "ZA",
+            "addressRegion": "Gauteng"
+        },
+        "contactPoint": {
+            "@type": "ContactPoint",
+            "contactType": "customer service",
+            "email": "support@lesedicash.co.za"
+        },
+        "sameAs": []
+    }
+    </script>
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="{% static 'manifest.json' %}">
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body{% if is_superuser %} data-is-superuser="true"{% endif %}>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="{% url 'lesedi_home' %}">
+                <i class="fas fa-hand-holding-usd me-2"></i>
+                Lesedi Cash Advances
+            </a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    {% if user.is_staff %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'loans_staff:application_list' %}">
+                            <i class="fas fa-users me-1"></i> Applications
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'loans_staff:loan_portfolio' %}">
+                            <i class="fas fa-money-bill-wave me-1"></i> Loans
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'loans_staff:disbursements' %}">
+                            <i class="fas fa-clock me-1"></i> Disbursements
+                        </a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-credit-card me-1"></i> Payments
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="{% url 'payments:dashboard' %}">
+                                <i class="fas fa-tachometer-alt me-2"></i>Dashboard
+                            </a></li>
+                            <li><a class="dropdown-item" href="{% url 'payments:process_payment' %}">
+                                <i class="fas fa-edit me-2"></i>Manual Payment
+                            </a></li>
+                            <li><a class="dropdown-item" href="{% url 'payments:csv_upload' %}">
+                                <i class="fas fa-file-csv me-2"></i>Bulk CSV Upload
+                            </a></li>
+                            <li><a class="dropdown-item" href="{% url 'payments:api_integration' %}">
+                                <i class="fas fa-plug me-2"></i>API Integration
+                            </a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'admin_panel:normal_charge_configuration' %}">
+                            <i class="fas fa-percentage me-1"></i> Charges
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/api/compliance/admin/">
+                            <i class="fas fa-shield-alt me-1"></i> Compliance
+                        </a>
+                    </li>
+                    {% else %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'about_us' %}">About Us</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'contact' %}">Contact</a>
+                    </li>
+                    {% endif %}
+                    {% if user.is_authenticated and user.is_staff %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'loans_staff:staff_dashboard' %}">
+                            <i class="fas fa-tachometer-alt me-1"></i> Dashboard
+                        </a>
+                    </li>
+                    {% elif user.is_authenticated %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'customers_frontend:customer_dashboard' %}">
+                            <i class="fas fa-tachometer-alt me-1"></i> Dashboard
+                        </a>
+                    </li>
+                    {% else %}
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-hand-holding-usd me-1"></i> Loans
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="{% url 'personal_loan' %}">Personal Loan</a></li>
+                            <li><a class="dropdown-item" href="{% url 'cash_advances' %}">Cash Advances</a></li>
+                            <li><a class="dropdown-item" href="{% url 'pay_day_loan' %}">Pay Day Loan</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="{% url 'loans_online:loan_application' %}">Apply for Loan</a></li>
+                        </ul>
+                    </li>
+                    {% endif %}
+                </ul>
+                
+                {% if user.is_authenticated %}
+                <ul class="navbar-nav">
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-user me-1"></i> {{ user.get_full_name|default:user.username }}
+                        </a>
+                        <ul class="dropdown-menu">
+                            {% if user.is_superuser %}
+                            <li><a class="dropdown-item" href="{% url 'admin_panel:dashboard' %}">
+                                <i class="fas fa-tachometer-alt me-1"></i> Admin Dashboard
+                            </a></li>
+                            <li><a class="dropdown-item" href="/admin/">
+                                <i class="fas fa-cog me-1"></i> Django Admin
+                            </a></li>
+                            {% elif user.is_staff %}
+                            <li><a class="dropdown-item" href="{% url 'dashboard:staff_dashboard' %}">
+                                <i class="fas fa-tachometer-alt me-1"></i> Staff Dashboard
+                            </a></li>
+                            {% else %}
+                            <li><a class="dropdown-item" href="{% url 'customers_frontend:customer_dashboard' %}">
+                                <i class="fas fa-user me-1"></i> My Dashboard
+                            </a></li>
+                            {% endif %}
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="{% url 'loans_auth:unified_logout' %}">
+                                <i class="fas fa-sign-out-alt me-1"></i> Logout
+                            </a></li>
+                        </ul>
+                    </li>
+                </ul>
+                {% else %}
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'loans_auth:unified_login' %}">
+                            <i class="fas fa-sign-in-alt me-1"></i> Login
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'loans_online:loan_application' %}">
+                            <i class="fas fa-hand-holding-usd me-1"></i> Apply Now
+                        </a>
+                    </li>
+                </ul>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container mt-4">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-light text-center text-muted py-3 mt-5">
+        <div class="container">
+            <small>&copy; {% now "Y" %} Lesedi Cash Advances. Compliant with NCR regulations. NCR Number: 134246</small>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- PWA Install Button -->
+    <div id="pwa-install-container" style="display: none; position: fixed; bottom: 20px; right: 20px; z-index: 1000;">
+        <button id="pwa-install-button" style="background: #0d6efd; color: white; padding: 12px 24px; border: none; border-radius: 8px; cursor: pointer; font-size: 16px; font-weight: 500; box-shadow: 0 4px 12px rgba(0,0,0,0.15);">
+            Install App
+        </button>
+    </div>
+    
+    <!-- Service Worker Registration with PWA Install Prompt -->
+    <script>
+        let deferredPrompt;
+        const installButton = document.getElementById('pwa-install-button');
+        const installContainer = document.getElementById('pwa-install-container');
+
+        // Register Service Worker
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', function() {
+                navigator.serviceWorker.register('/service-worker.js')
+                    .then(function(registration) {
+                        console.log('[PWA] Service Worker registered with scope:', registration.scope);
+                        console.log('[PWA] Service Worker state:', registration.state);
+                    })
+                    .catch(function(error) {
+                        console.log('[PWA] Service Worker registration failed:', error);
+                    });
+            });
+        }
+
+        // Listen for beforeinstallprompt event
+        window.addEventListener('beforeinstallprompt', (e) => {
+            console.log('[PWA] beforeinstallprompt event fired');
+            e.preventDefault();
+            deferredPrompt = e;
+            
+            // Show install button
+            installContainer.style.display = 'block';
+        });
+
+        // Handle install button click
+        installButton.addEventListener('click', async () => {
+            console.log('[PWA] Install button clicked');
+            
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                const { outcome } = await deferredPrompt.userChoice;
+                console.log(`[PWA] User response to install prompt: ${outcome}`);
+                
+                if (outcome === 'accepted') {
+                    console.log('[PWA] App installed successfully');
+                }
+                
+                deferredPrompt = null;
+                installContainer.style.display = 'none';
+            }
+        });
+
+        // Hide install button if app is already installed
+        window.addEventListener('appinstalled', () => {
+            console.log('[PWA] App installed');
+            installContainer.style.display = 'none';
+        });
+
+        // Check if app is already installed
+        window.addEventListener('load', () => {
+            if (window.matchMedia('(display-mode: standalone)').matches) {
+                console.log('[PWA] App is running in standalone mode');
+                installContainer.style.display = 'none';
+            }
+        });
+    </script>
+    
+    <!-- Google Analytics -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-XXXXXXXXXX');
+    </script>
+    
+    <!-- Core Web Vitals Performance Monitoring -->
+    <script>
+        // Report Web Vitals to Google Analytics
+        (function() {
+            function sendToAnalytics(metric) {
+                gtag('event', metric.name, {
+                    'value': metric.value,
+                    'event_label': metric.id,
+                    'event_category': 'Web Vitals',
+                    'non_interaction': true
+                });
+            }
+            
+            // Largest Contentful Paint (LCP)
+            if ('PerformanceObserver' in window) {
+                new PerformanceObserver((list) => {
+                    for (const entry of list.getEntries()) {
+                        sendToAnalytics({
+                            name: 'LCP',
+                            value: entry.startTime,
+                            id: entry.id
+                        });
+                    }
+                }).observe({entryTypes: ['largest-contentful-paint']});
+            }
+            
+            // First Input Delay (FID)
+            if ('PerformanceObserver' in window) {
+                new PerformanceObserver((list) => {
+                    for (const entry of list.getEntries()) {
+                        sendToAnalytics({
+                            name: 'FID',
+                            value: entry.processingStart - entry.startTime,
+                            id: entry.id
+                        });
+                    }
+                }).observe({entryTypes: ['first-input']});
+            }
+            
+            // Cumulative Layout Shift (CLS)
+            if ('PerformanceObserver' in window) {
+                let clsValue = 0;
+                new PerformanceObserver((list) => {
+                    for (const entry of list.getEntries()) {
+                        if (!entry.hadRecentInput) {
+                            clsValue += entry.value;
+                            sendToAnalytics({
+                                name: 'CLS',
+                                value: clsValue,
+                                id: entry.id
+                            });
+                        }
+                    }
+                }).observe({entryTypes: ['layout-shift']});
+            }
+            
+            // First Contentful Paint (FCP)
+            if ('PerformanceObserver' in window) {
+                new PerformanceObserver((list) => {
+                    for (const entry of list.getEntries()) {
+                        sendToAnalytics({
+                            name: 'FCP',
+                            value: entry.startTime,
+                            id: entry.id
+                        });
+                    }
+                }).observe({entryTypes: ['paint']});
+            }
+        })();
+    </script>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

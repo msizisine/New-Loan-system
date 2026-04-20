@@ -1,0 +1,563 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Loan Transactions - Lesedi Cash{% endblock %}
+
+{% block extra_css %}
+<style>
+.transaction-container {
+    background: #f8f9fa;
+    min-height: 100vh;
+}
+.transaction-card {
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+.loan-summary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 1.5rem;
+    border-radius: 10px;
+    margin-bottom: 1.5rem;
+}
+.summary-stat {
+    text-align: center;
+    padding: 1rem;
+}
+.summary-number {
+    font-size: 2rem;
+    font-weight: bold;
+}
+.summary-label {
+    font-size: 0.9rem;
+    opacity: 0.9;
+}
+.transaction-item {
+    background: white;
+    border-radius: 8px;
+    padding: 1rem;
+    margin-bottom: 0.5rem;
+    border-left: 4px solid #007bff;
+}
+.transaction-disbursement {
+    border-left-color: #28a745;
+}
+.transaction-payment {
+    border-left-color: #dc3545;
+}
+.transaction-charge {
+    border-left-color: #ffc107;
+}
+.transaction-amount {
+    font-weight: bold;
+    font-size: 1.1rem;
+}
+.amount-positive {
+    color: #28a745;
+}
+.amount-negative {
+    color: #dc3545;
+}
+.balance-amount {
+    color: #007bff;
+    font-weight: bold;
+}
+.type-badge {
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    font-weight: bold;
+}
+.type-disbursement {
+    background: #d4edda;
+    color: #155724;
+}
+.type-payment {
+    background: #f8d7da;
+    color: #721c24;
+}
+.type-charge {
+    background: #fff3cd;
+    color: #856404;
+}
+.filter-form {
+    background: white;
+    border-radius: 8px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+}
+.export-btn {
+    background: #28a745;
+    color: white;
+    border: none;
+    padding: 0.5rem 1rem;
+    border-radius: 4px;
+    cursor: pointer;
+}
+.export-btn:hover {
+    background: #218838;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="transaction-container">
+    <div class="container-fluid">
+        <!-- Header -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h1><i class="fas fa-list-alt"></i> Loan Transactions</h1>
+                        <p class="text-muted">Loan #{{ loan.id }} - {{ loan.customer.full_name }}</p>
+                    </div>
+                    <div>
+                        <a href="{% url 'loans_staff:loan_detail' loan.id %}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left"></i> Back to Loan
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Loan Summary -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="loan-summary">
+                    <h4><i class="fas fa-chart-pie"></i> Loan Summary</h4>
+                    <div class="row">
+                        <div class="col-md-2">
+                            <div class="summary-stat">
+                                <div class="summary-number">{{ summary.total_transactions }}</div>
+                                <div class="summary-label">Transactions</div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="summary-stat">
+                                <div class="summary-number">R{{ summary.total_disbursed|floatformat:2 }}</div>
+                                <div class="summary-label">Disbursed</div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="summary-stat">
+                                <div class="summary-number">R{{ summary.total_paid|floatformat:2 }}</div>
+                                <div class="summary-label">Paid</div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="summary-stat">
+                                <div class="summary-number">R{{ summary.total_charges|floatformat:2 }}</div>
+                                <div class="summary-label">Charges</div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="summary-stat">
+                                <div class="summary-number">R{{ summary.current_balance|floatformat:2 }}</div>
+                                <div class="summary-label">Current Balance</div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="summary-stat">
+                                <div class="summary-number">{{ loan.get_status_display }}</div>
+                                <div class="summary-label">Status</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="filter-form">
+                    <form method="get" class="row align-items-end">
+                        <div class="col-md-3">
+                            <label for="type" class="form-label">Transaction Type</label>
+                            <select name="type" id="type" class="form-select">
+                                {% for value, label in transaction_types %}
+                                <option value="{{ value }}" {% if current_type == value %}selected{% endif %}>{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label for="date_from" class="form-label">From Date</label>
+                            <input type="date" name="date_from" id="date_from" class="form-control" value="{{ date_from }}">
+                        </div>
+                        <div class="col-md-2">
+                            <label for="date_to" class="form-label">To Date</label>
+                            <input type="date" name="date_to" id="date_to" class="form-control" value="{{ date_to }}">
+                        </div>
+                        <div class="col-md-3">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-filter"></i> Apply Filters
+                            </button>
+                            <a href="{% url 'loans_staff:loan_transactions' loan.id %}" class="btn btn-outline-secondary">
+                                <i class="fas fa-times"></i> Clear
+                            </a>
+                        </div>
+                        <div class="col-md-2">
+                            <button type="button" class="btn btn-success" onclick="generateStatement()">
+                                <i class="fas fa-file-pdf"></i> PDF Statement
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Running Balance Summary -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="transaction-card">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h4><i class="fas fa-calculator"></i> Running Balance Summary</h4>
+                        <div class="badge bg-info">{{ total_transactions }} transactions</div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover table-striped">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th style="width: 15%;">Transaction Type</th>
+                                    <th style="width: 15%;" class="text-end">Amount</th>
+                                    <th style="width: 20%;" class="text-end">Running Balance</th>
+                                    <th style="width: 15%;">Date</th>
+                                    <th style="width: 15%;">Status</th>
+                                    <th style="width: 20%;">Description</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for transaction in transactions %}
+                                <tr>
+                                    <td>
+                                        {% if transaction.type == 'DISBURSEMENT' %}
+                                            <span class="badge bg-success">{{ transaction.type }}</span>
+                                        {% elif transaction.type == 'PAYMENT' %}
+                                            <span class="badge bg-primary">{{ transaction.type }}</span>
+                                        {% elif transaction.type == 'CHARGE' %}
+                                            <span class="badge bg-warning text-dark">{{ transaction.type }}</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">{{ transaction.type }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-end">
+                                        {% if transaction.amount > 0 %}
+                                            <span class="fw-bold text-success">+R{{ transaction.amount|floatformat:2 }}</span>
+                                        {% else %}
+                                            <span class="fw-bold text-danger">R{{ transaction.amount|floatformat:2 }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-end">
+                                        <span class="fw-bold {% if transaction.balance_after > 0 %}text-primary{% elif transaction.balance_after < 0 %}text-danger{% else %}text-muted{% endif %}">
+                                            R{{ transaction.balance_after|floatformat:2 }}
+                                        </span>
+                                    </td>
+                                    <td>{{ transaction.date|date:"Y-m-d" }}</td>
+                                    <td>
+                                        {% if transaction.status == 'COMPLETED' or transaction.status == 'APPLIED' %}
+                                            <span class="badge bg-success">{{ transaction.status }}</span>
+                                        {% elif transaction.status == 'PENDING' %}
+                                            <span class="badge bg-warning text-dark">{{ transaction.status }}</span>
+                                        {% elif transaction.status == 'FAILED' %}
+                                            <span class="badge bg-danger">{{ transaction.status }}</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">{{ transaction.status }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <small class="text-muted">{{ transaction.description|truncatechars:50 }}</small>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% if transactions %}
+                    <div class="mt-3">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <small class="text-muted">
+                                    <i class="fas fa-info-circle"></i> 
+                                    Green indicates money in (charges, disbursements) | Red indicates money out (payments)
+                                </small>
+                            </div>
+                            <div class="col-md-6 text-end">
+                                <small class="text-muted">
+                                    Balance: 
+                                    <span class="fw-bold text-primary">R{{ (transactions|last).balance_after|floatformat:2 }}</span>
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Detailed Transactions List -->
+        <div class="row">
+            <div class="col-12">
+                <div class="transaction-card">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h4><i class="fas fa-list"></i> Detailed Transaction History</h4>
+                        <div>
+                            <span class="badge badge-info">{{ total_transactions }} transactions</span>
+                            <button type="button" class="export-btn" onclick="exportTransactions()">
+                                <i class="fas fa-download"></i> Export CSV
+                            </button>
+                        </div>
+                    </div>
+                    
+                    {% if transactions %}
+                        {% for transaction in transactions %}
+                        <div class="transaction-item transaction-{{ transaction.type|lower }}">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div class="flex-grow-1">
+                                    <div class="d-flex align-items-center mb-2">
+                                        <span class="type-badge type-{{ transaction.type|lower }}">
+                                            {{ transaction.type }}
+                                        </span>
+                                        <h6 class="mb-0 ms-2">{{ transaction.description }}</h6>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-3">
+                                            <small class="text-muted">Date:</small><br>
+                                            <strong>{{ transaction.date|date:"Y-m-d" }}</strong>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <small class="text-muted">Reference:</small><br>
+                                            <strong>{{ transaction.reference }}</strong>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <small class="text-muted">Status:</small><br>
+                                            <strong>{{ transaction.status }}</strong>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <small class="text-muted">Balance After:</small><br>
+                                            <strong class="balance-amount">R{{ transaction.balance_after|floatformat:2 }}</strong>
+                                        </div>
+                                    </div>
+                                    {% if transaction.details %}
+                                    <div class="mt-2">
+                                        <div class="row">
+                                            {% if transaction.details.method %}
+                                            <div class="col-md-3">
+                                                <small class="text-muted">Method:</small><br>
+                                                <strong>{{ transaction.details.method }}</strong>
+                                            </div>
+                                            {% endif %}
+                                            {% if transaction.details.payment_method %}
+                                            <div class="col-md-3">
+                                                <small class="text-muted">Payment Method:</small><br>
+                                                <strong>{{ transaction.details.payment_method }}</strong>
+                                            </div>
+                                            {% endif %}
+                                            {% if transaction.details.charge_type %}
+                                            <div class="col-md-3">
+                                                <small class="text-muted">Charge Type:</small><br>
+                                                <strong>{{ transaction.details.charge_type }}</strong>
+                                            </div>
+                                            {% endif %}
+                                            {% if transaction.details.period_start %}
+                                            <div class="col-md-3">
+                                                <small class="text-muted">Period:</small><br>
+                                                <strong>{{ transaction.details.period_start }} to {{ transaction.details.period_end }}</strong>
+                                            </div>
+                                            {% endif %}
+                                            {% if transaction.details.processed_by %}
+                                            <div class="col-md-3">
+                                                <small class="text-muted">Processed by:</small><br>
+                                                <strong>{{ transaction.details.processed_by }}</strong>
+                                            </div>
+                                            {% endif %}
+                                            {% if transaction.details.applied_by %}
+                                            <div class="col-md-3">
+                                                <small class="text-muted">Applied by:</small><br>
+                                                <strong>{{ transaction.details.applied_by }}</strong>
+                                            </div>
+                                            {% endif %}
+                                            {% if transaction.details.bank_account %}
+                                            <div class="col-md-3">
+                                                <small class="text-muted">Bank Account:</small><br>
+                                                <strong>****{{ transaction.details.bank_account|slice:"-4:" }}</strong>
+                                            </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                                <div class="text-end">
+                                    <div class="transaction-amount {% if transaction.amount > 0 %}amount-positive{% else %}amount-negative{% endif %}">
+                                        {% if transaction.amount > 0 %}
+                                            +R{{ transaction.amount|floatformat:2 }}
+                                        {% else %}
+                                            R{{ transaction.amount|floatformat:2 }}
+                                        {% endif %}
+                                    </div>
+                                    <small class="text-muted">{{ transaction.created_at|date:"H:i" }}</small>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                        
+                        <!-- Pagination -->
+                        {% if transactions.has_other_pages %}
+                        <nav aria-label="Transaction pagination">
+                            <ul class="pagination justify-content-center">
+                                {% if transactions.has_previous %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ transactions.previous_page_number }}{% if request.GET.urlencode %}&{{ request.GET.urlencode }}{% endif %}">Previous</a>
+                                </li>
+                                {% endif %}
+                                
+                                {% for num in transactions.paginator.page_range %}
+                                <li class="page-item {% if transactions.number == num %}active{% endif %}">
+                                    <a class="page-link" href="?page={{ num }}{% if request.GET.urlencode %}&{{ request.GET.urlencode }}{% endif %}">{{ num }}</a>
+                                </li>
+                                {% endfor %}
+                                
+                                {% if transactions.has_next %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ transactions.next_page_number }}{% if request.GET.urlencode %}&{{ request.GET.urlencode }}{% endif %}">Next</a>
+                                </li>
+                                {% endif %}
+                            </ul>
+                        </nav>
+                        {% endif %}
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                            <h4 class="text-muted">No transactions found</h4>
+                            <p class="text-muted">No transactions match the current filters.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Statement Generation Modal -->
+<div class="modal fade" id="statementModal" tabindex="-1" aria-labelledby="statementModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="statementModalLabel">Generate PDF Statement</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="statementForm">
+                    <div class="mb-3">
+                        <label for="statement_date_from" class="form-label">From Date</label>
+                        <input type="date" name="date_from" id="statement_date_from" class="form-control" value="{{ date_from }}">
+                    </div>
+                    <div class="mb-3">
+                        <label for="statement_date_to" class="form-label">To Date</label>
+                        <input type="date" name="date_to" id="statement_date_to" class="form-control" value="{{ date_to }}">
+                    </div>
+                    <div class="form-check">
+                        <input type="checkbox" name="include_summary" id="include_summary" class="form-check-input" checked>
+                        <label class="form-check-label" for="include_summary">
+                            Include summary statistics
+                        </label>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="downloadStatement()">
+                    <i class="fas fa-download"></i> Download PDF
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize tooltips
+    var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+    var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl)
+    });
+});
+
+function generateStatement() {
+    var modal = new bootstrap.Modal(document.getElementById('statementModal'));
+    modal.show();
+}
+
+function downloadStatement() {
+    var dateFrom = document.getElementById('statement_date_from').value;
+    var dateTo = document.getElementById('statement_date_to').value;
+    
+    var url = "{% url 'loans_staff:generate_loan_statement' loan.id %}";
+    var params = new URLSearchParams();
+    
+    if (dateFrom) params.append('date_from', dateFrom);
+    if (dateTo) params.append('date_to', dateTo);
+    
+    if (params.toString()) {
+        url += '?' + params.toString();
+    }
+    
+    // Download the PDF
+    window.location.href = url;
+    
+    // Close modal
+    var modal = bootstrap.Modal.getInstance(document.getElementById('statementModal'));
+    modal.hide();
+}
+
+function exportTransactions() {
+    var dateFrom = document.getElementById('date_from').value;
+    var dateTo = document.getElementById('date_to').value;
+    var transactionType = document.getElementById('type').value;
+    
+    // Create form for POST request
+    var form = document.createElement('form');
+    form.method = 'POST';
+    form.action = "{% url 'loans_staff:export_loan_transactions' loan.id %}";
+    
+    // Add CSRF token
+    var csrfToken = document.createElement('input');
+    csrfToken.type = 'hidden';
+    csrfToken.name = 'csrfmiddlewaretoken';
+    csrfToken.value = '{{ csrf_token }}';
+    form.appendChild(csrfToken);
+    
+    // Add date filters
+    if (dateFrom) {
+        var dateFromInput = document.createElement('input');
+        dateFromInput.type = 'hidden';
+        dateFromInput.name = 'date_from';
+        dateFromInput.value = dateFrom;
+        form.appendChild(dateFromInput);
+    }
+    
+    if (dateTo) {
+        var dateToInput = document.createElement('input');
+        dateToInput.type = 'hidden';
+        dateToInput.name = 'date_to';
+        dateToInput.value = dateTo;
+        form.appendChild(dateToInput);
+    }
+    
+    // Submit form
+    document.body.appendChild(form);
+    form.submit();
+    document.body.removeChild(form);
+}
+
+// Auto-refresh transactions every 30 seconds
+setInterval(function() {
+    // Only refresh if no filters are applied
+    if (!window.location.search) {
+        window.location.reload();
+    }
+}, 30000);
+</script>
+{% endblock %}

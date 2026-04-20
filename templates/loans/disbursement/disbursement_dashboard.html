@@ -1,0 +1,307 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Disbursement Dashboard - Lesedi Cash{% endblock %}
+
+{% block extra_css %}
+<style>
+    .stat-card {
+        border-radius: 10px;
+        transition: all 0.3s ease;
+        border: none;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+    }
+    .stat-icon {
+        font-size: 2.5rem;
+        opacity: 0.8;
+    }
+    .chart-container {
+        position: relative;
+        height: 300px;
+        margin-bottom: 20px;
+    }
+    .method-card {
+        border-left: 4px solid #007bff;
+        margin-bottom: 1rem;
+    }
+    .recent-item {
+        border-left: 3px solid #28a745;
+        padding-left: 1rem;
+        margin-bottom: 1rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1><i class="fas fa-chart-line"></i> Disbursement Dashboard</h1>
+                <div>
+                    <a href="{% url 'loans_staff:disbursement_list' %}" class="btn btn-primary">
+                        <i class="fas fa-list"></i> All Disbursements
+                    </a>
+                    <a href="{% url 'loans_staff:export_disbursements' %}" class="btn btn-success">
+                        <i class="fas fa-download"></i> Export
+                    </a>
+                </div>
+            </div>
+            
+            <!-- Statistics Cards -->
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <div class="card stat-card bg-primary text-white">
+                        <div class="card-body text-center">
+                            <i class="fas fa-money-bill-wave stat-icon"></i>
+                            <h3 class="mt-2">{{ total_disbursements }}</h3>
+                            <p class="mb-0">Total Disbursements</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card stat-card bg-warning text-white">
+                        <div class="card-body text-center">
+                            <i class="fas fa-clock stat-icon"></i>
+                            <h3 class="mt-2">{{ pending_disbursements }}</h3>
+                            <p class="mb-0">Pending</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card stat-card bg-success text-white">
+                        <div class="card-body text-center">
+                            <i class="fas fa-check-circle stat-icon"></i>
+                            <h3 class="mt-2">{{ completed_disbursements }}</h3>
+                            <p class="mb-0">Completed</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card stat-card bg-info text-white">
+                        <div class="card-body text-center">
+                            <i class="fas fa-rand-sign stat-icon"></i>
+                            <h3 class="mt-2">R {{ total_amount|floatformat:2 }}</h3>
+                            <p class="mb-0">Total Amount</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Charts and Details -->
+            <div class="row">
+                <div class="col-md-8">
+                    <!-- Disbursement Methods -->
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5><i class="fas fa-chart-pie"></i> Disbursements by Method</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                {% for method, data in disbursements_by_method.items %}
+                                <div class="col-md-6">
+                                    <div class="method-card">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <div>
+                                                <h6>{{ method }}</h6>
+                                                <p class="mb-0">{{ data.count }} disbursements</p>
+                                            </div>
+                                            <div class="text-end">
+                                                <h5 class="text-primary">R {{ data.amount|floatformat:2 }}</h5>
+                                                <small class="text-muted">Total amount</small>
+                                            </div>
+                                        </div>
+                                        <div class="progress mt-2">
+                                            {% if total_amount > 0 %}
+                                                {% with percentage=data.amount|div:total_amount|mul:100 %}
+                                                <div class="progress-bar bg-primary" style="width: {{ percentage|floatformat:1 }}%">
+                                                    {{ percentage|floatformat:1 }}%
+                                                </div>
+                                                {% endwith %}
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Recent Disbursements -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h5><i class="fas fa-history"></i> Recent Disbursements</h5>
+                        </div>
+                        <div class="card-body">
+                            {% if recent_disbursements %}
+                                {% for disbursement in recent_disbursements %}
+                                <div class="recent-item">
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <div>
+                                            <h6 class="mb-1">
+                                                <a href="{% url 'loans_staff:disbursement_detail' disbursement.id %}">
+                                                    #{{ disbursement.id }} - {{ disbursement.loan_number }}
+                                                </a>
+                                            </h6>
+                                            <p class="mb-1">{{ disbursement.customer_name }}</p>
+                                            <small class="text-muted">
+                                                {{ disbursement.created_at|date:"Y-m-d H:i" }} - 
+                                                {{ disbursement.get_method_display }}
+                                            </small>
+                                        </div>
+                                        <div class="text-end">
+                                            <h6 class="mb-1">R {{ disbursement.disbursement_amount|floatformat:2 }}</h6>
+                                            {% if disbursement.status == 'COMPLETED' %}
+                                                <span class="badge bg-success">Completed</span>
+                                            {% elif disbursement.status == 'PENDING' %}
+                                                <span class="badge bg-warning">Pending</span>
+                                            {% elif disbursement.status == 'PROCESSING' %}
+                                                <span class="badge bg-info">Processing</span>
+                                            {% else %}
+                                                <span class="badge bg-secondary">{{ disbursement.get_status_display }}</span>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            {% else %}
+                                <div class="text-center py-4">
+                                    <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                                    <p class="text-muted">No recent disbursements</p>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Sidebar -->
+                <div class="col-md-4">
+                    <!-- Quick Actions -->
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5><i class="fas fa-bolt"></i> Quick Actions</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="d-grid gap-2">
+                                <a href="{% url 'loans_staff:disbursement_list' %}?status=PENDING" class="btn btn-warning">
+                                    <i class="fas fa-clock"></i> View Pending ({{ pending_disbursements }})
+                                </a>
+                                <a href="{% url 'loans_staff:disbursement_list' %}?status=PROCESSING" class="btn btn-info">
+                                    <i class="fas fa-cog"></i> View Processing ({{ processing_disbursements }})
+                                </a>
+                                <a href="{% url 'loans_staff:disbursement_list' %}?status=FAILED" class="btn btn-danger">
+                                    <i class="fas fa-exclamation-triangle"></i> View Failed ({{ failed_disbursements }})
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Status Summary -->
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5><i class="fas fa-chart-bar"></i> Status Summary</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <span>Completed</span>
+                                    <span>{{ completed_disbursements }}</span>
+                                </div>
+                                <div class="progress">
+                                    {% if total_disbursements > 0 %}
+                                        {% with completed_percentage=completed_disbursements|div:total_disbursements|mul:100 %}
+                                        <div class="progress-bar bg-success" style="width: {{ completed_percentage|floatformat:1 }}%">
+                                            {{ completed_percentage|floatformat:1 }}%
+                                        </div>
+                                        {% endwith %}
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <span>Pending</span>
+                                    <span>{{ pending_disbursements }}</span>
+                                </div>
+                                <div class="progress">
+                                    {% if total_disbursements > 0 %}
+                                        {% with pending_percentage=pending_disbursements|div:total_disbursements|mul:100 %}
+                                        <div class="progress-bar bg-warning" style="width: {{ pending_percentage|floatformat:1 }}%">
+                                            {{ pending_percentage|floatformat:1 }}%
+                                        </div>
+                                        {% endwith %}
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <span>Processing</span>
+                                    <span>{{ processing_disbursements }}</span>
+                                </div>
+                                <div class="progress">
+                                    {% if total_disbursements > 0 %}
+                                        {% with processing_percentage=processing_disbursements|div:total_disbursements|mul:100 %}
+                                        <div class="progress-bar bg-info" style="width: {{ processing_percentage|floatformat:1 }}%">
+                                            {{ processing_percentage|floatformat:1 }}%
+                                        </div>
+                                        {% endwith %}
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <span>Failed</span>
+                                    <span>{{ failed_disbursements }}</span>
+                                </div>
+                                <div class="progress">
+                                    {% if total_disbursements > 0 %}
+                                        {% with failed_percentage=failed_disbursements|div:total_disbursements|mul:100 %}
+                                        <div class="progress-bar bg-danger" style="width: {{ failed_percentage|floatformat:1 }}%">
+                                            {{ failed_percentage|floatformat:1 }}%
+                                        </div>
+                                        {% endwith %}
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Pending Amount -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h5><i class="fas fa-piggy-bank"></i> Pending Amount</h5>
+                        </div>
+                        <div class="card-body text-center">
+                            <h3 class="text-warning">R {{ pending_amount|floatformat:2 }}</h3>
+                            <p class="text-muted">Awaiting processing</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Auto-refresh dashboard data every 30 seconds
+setInterval(function() {
+    fetch('{% url "loans_staff:ajax_disbursement_stats" %}', {
+        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+    })
+    .then(response => response.json())
+    .then(data => {
+        // Update statistics dynamically
+        console.log('Dashboard stats updated:', data);
+    })
+    .catch(error => console.error('Error updating dashboard:', error));
+}, 30000);
+</script>
+{% endblock %}

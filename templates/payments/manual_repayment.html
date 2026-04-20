@@ -1,0 +1,250 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Manual Repayment - Lesedi Cash{% endblock %}
+
+{% block extra_css %}
+<style>
+.repayment-form {
+    max-width: 800px;
+    margin: 0 auto;
+}
+.loan-info {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 1.5rem;
+    border-radius: 10px;
+    margin-bottom: 2rem;
+}
+.amount-display {
+    font-size: 1.5rem;
+    font-weight: bold;
+}
+.balance-info {
+    background: #f8f9fa;
+    padding: 1rem;
+    border-radius: 8px;
+    border-left: 4px solid #007bff;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-12">
+            <div class="repayment-form">
+                <!-- Header -->
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h1><i class="fas fa-hand-holding-usd"></i> Manual Repayment</h1>
+                    <a href="{% url 'payments:dashboard' %}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Back to Dashboard
+                    </a>
+                </div>
+                
+                {% if form.loan %}
+                <!-- Loan Information -->
+                <div class="loan-info">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h5><i class="fas fa-file-contract"></i> Loan Details</h5>
+                            <p><strong>Loan Number:</strong> {{ form.loan.value.id|add:100000 }}</p>
+                            <p><strong>Customer:</strong> {{ form.loan.value.customer.full_name }}</p>
+                            <p><strong>Principal Amount:</strong> R{{ form.loan.value.principal_amount|floatformat:2 }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h5><i class="fas fa-calculator"></i> Repayment Info</h5>
+                            <p><strong>Total Paid:</strong> R{{ form.loan.value.total_paid|floatformat:2 }}</p>
+                            <p><strong>Outstanding:</strong> <span class="amount-display">R{{ form.loan.value.balance_outstanding|floatformat:2 }}</span></p>
+                            <p><strong>Loan Status:</strong> {{ form.loan.value.get_status_display }}</p>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+                
+                <!-- Repayment Form -->
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="fas fa-edit"></i> Repayment Details</h5>
+                    </div>
+                    <div class="card-body">
+                        <form method="post" id="repaymentForm">
+                            {% csrf_token %}
+                            
+                            <!-- Basic Information -->
+                            <div class="row mb-4">
+                                <div class="col-md-6">
+                                    <div class="form-floating">
+                                        {{ form.loan }}
+                                        <label for="{{ form.loan.id_for_label }}">Select Loan *</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-floating">
+                                        {{ form.amount }}
+                                        <label for="{{ form.amount.id_for_label }}">Repayment Amount *</label>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="row mb-4">
+                                <div class="col-md-6">
+                                    <div class="form-floating">
+                                        {{ form.payment_method }}
+                                        <label for="{{ form.payment_method.id_for_label }}">Payment Method *</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-floating">
+                                        {{ form.payment_date }}
+                                        <label for="{{ form.payment_date.id_for_label }}">Payment Date & Time *</label>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="row mb-4">
+                                <div class="col-md-6">
+                                    <div class="form-floating">
+                                        {{ form.reference_number }}
+                                        <label for="{{ form.reference_number.id_for_label }}">Reference Number</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-floating">
+                                        {{ form.transaction_id }}
+                                        <label for="{{ form.transaction_id.id_for_label }}">Transaction ID</label>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="row mb-4">
+                                <div class="col-md-6">
+                                    <div class="form-floating">
+                                        {{ form.payer_name }}
+                                        <label for="{{ form.payer_name.id_for_label }}">Payer Name</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-floating">
+                                        {{ form.payer_reference }}
+                                        <label for="{{ form.payer_reference.id_for_label }}">Payer Reference</label>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Notes -->
+                            <div class="row mb-4">
+                                <div class="col-12">
+                                    <div class="form-floating">
+                                        {{ form.notes }}
+                                        <label for="{{ form.notes.id_for_label }}">Additional Notes</label>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Balance Information -->
+                            {% if form.loan.value %}
+                            <div class="balance-info">
+                                <h6><i class="fas fa-info-circle"></i> Balance Information</h6>
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        <strong>Outstanding:</strong><br>
+                                        R{{ form.loan.value.balance_outstanding|floatformat:2 }}
+                                    </div>
+                                    <div class="col-md-4">
+                                        <strong>Monthly Payment:</strong><br>
+                                        R{{ form.loan.value.monthly_payment|floatformat:2 }}
+                                    </div>
+                                    <div class="col-md-4">
+                                        <strong>Days in Arrears:</strong><br>
+                                        {% if form.loan.value.days_in_arrears > 0 %}
+                                            <span class="text-danger">{{ form.loan.value.days_in_arrears }} days</span>
+                                        {% else %}
+                                            <span class="text-success">Up to date</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                            {% endif %}
+                            
+                            <!-- Submit Buttons -->
+                            <div class="d-flex justify-content-between">
+                                <a href="{% url 'payments:dashboard' %}" class="btn btn-secondary">
+                                    <i class="fas fa-times"></i> Cancel
+                                </a>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-save"></i> Process Repayment
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const loanSelect = document.getElementById('{{ form.loan.id_for_label }}');
+    const amountInput = document.getElementById('{{ form.amount.id_for_label }}');
+    const balanceInfo = document.querySelector('.balance-info');
+    
+    // Update balance info when loan is selected
+    function updateBalanceInfo() {
+        if (loanSelect.value) {
+            // Fetch loan details via AJAX
+            fetch(`/api/payments/loan-details/${loanSelect.value}/`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.balance_outstanding) {
+                        amountInput.max = data.balance_outstanding;
+                        if (balanceInfo) {
+                            balanceInfo.style.display = 'block';
+                        }
+                    }
+                })
+                .catch(error => console.error('Error fetching loan details:', error));
+        } else {
+            if (balanceInfo) {
+                balanceInfo.style.display = 'none';
+            }
+        }
+    }
+    
+    // Validate amount
+    function validateAmount() {
+        const amount = parseFloat(amountInput.value) || 0;
+        const maxAmount = parseFloat(amountInput.max) || 0;
+        
+        if (amount > maxAmount) {
+            amountInput.setCustomValidity('Amount cannot exceed outstanding balance');
+            amountInput.classList.add('is-invalid');
+        } else if (amount <= 0) {
+            amountInput.setCustomValidity('Amount must be greater than 0');
+            amountInput.classList.add('is-invalid');
+        } else {
+            amountInput.setCustomValidity('');
+            amountInput.classList.remove('is-invalid');
+        }
+    }
+    
+    // Event listeners
+    loanSelect.addEventListener('change', updateBalanceInfo);
+    amountInput.addEventListener('input', validateAmount);
+    
+    // Initialize
+    updateBalanceInfo();
+    validateAmount();
+    
+    // Form validation
+    document.getElementById('repaymentForm').addEventListener('submit', function(e) {
+        if (!this.checkValidity()) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+        this.classList.add('was-validated');
+    });
+});
+</script>
+{% endblock %}

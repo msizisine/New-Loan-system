@@ -1,0 +1,334 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1>Superuser Dashboard</h1>
+                <div>
+                    <a href="{% url 'loans_staff:staff_dashboard' %}" class="btn btn-secondary me-2">Staff Dashboard</a>
+                    <a href="{% url 'loans_staff:add_staff_member' %}" class="btn btn-primary">
+                        <i class="fas fa-user-plus me-2"></i>Add Staff Member
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- System Statistics -->
+    <div class="row">
+        <div class="col-md-2">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <h5 class="card-title">Total Staff</h5>
+                    <h3>{{ stats.total_staff }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <h5 class="card-title">Total Applications</h5>
+                    <h3>{{ stats.total_applications }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="card bg-warning text-white">
+                <div class="card-body">
+                    <h5 class="card-title">Pending</h5>
+                    <h3>{{ stats.pending_applications }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <h5 class="card-title">Approved</h5>
+                    <h3>{{ stats.approved_applications }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="card bg-secondary text-white">
+                <div class="card-body">
+                    <h5 class="card-title">Active Loans</h5>
+                    <h3>{{ stats.active_loans }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Staff Management Section -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-users me-2"></i>Staff Members
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Username</th>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Role</th>
+                                    <th>Status</th>
+                                    <th>Date Joined</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for user in staff_users %}
+                                <tr>
+                                    <td>{{ user.username }}</td>
+                                    <td>{{ user.first_name }} {{ user.last_name }}</td>
+                                    <td>{{ user.email }}</td>
+                                    <td>
+                                        {% if user.is_superuser %}
+                                            <span class="badge bg-danger">Superuser</span>
+                                        {% elif user.is_staff %}
+                                            <span class="badge bg-primary">Staff</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">User</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if user.is_active %}
+                                            <span class="badge bg-success">Active</span>
+                                        {% else %}
+                                            <span class="badge bg-danger">Inactive</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ user.date_joined|date:"Y-m-d" }}</td>
+                                    <td>
+                                        <div class="btn-group" role="group">
+                                            <button type="button" class="btn btn-sm btn-outline-primary" 
+                                                    onclick="editStaff('{{ user.id }}')">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                            {% if user.id != request.user.id %}
+                                            <button type="button" class="btn btn-sm btn-outline-warning" 
+                                                    onclick="toggleStaffStatus('{{ user.id }}')">
+                                                <i class="fas fa-toggle-on"></i>
+                                            </button>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-clock me-2"></i>Recent Applications
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Applicant</th>
+                                    <th>Amount</th>
+                                    <th>Status</th>
+                                    <th>Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for app in recent_applications %}
+                                <tr>
+                                    <td><a href="{% url 'loans_staff:application_detail' app.id %}">#{{ app.id }}</a></td>
+                                    <td>{{ app.first_name }} {{ app.last_name }}</td>
+                                    <td>R{{ app.required_loan|floatformat:2 }}</td>
+                                    <td>
+                                        <span class="badge bg-{{ app.loan_approval|lower }}">
+                                            {{ app.loan_approval }}
+                                        </span>
+                                    </td>
+                                    <td>{{ app.created_at|date:"Y-m-d" }}</td>
+                                    <td>
+                                        <a href="{% url 'loans_staff:application_detail' app.id %}" 
+                                           class="btn btn-sm btn-outline-primary">View</a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Staff Modal -->
+<div class="modal fade" id="editStaffModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Edit Staff Member</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="editStaffForm">
+                    <div class="mb-3">
+                        <label for="edit_username" class="form-label">Username</label>
+                        <input type="text" class="form-control" id="edit_username" readonly>
+                    </div>
+                    <div class="mb-3">
+                        <label for="edit_email" class="form-label">Email</label>
+                        <input type="email" class="form-control" id="edit_email">
+                    </div>
+                    <div class="mb-3">
+                        <label for="edit_first_name" class="form-label">First Name</label>
+                        <input type="text" class="form-control" id="edit_first_name">
+                    </div>
+                    <div class="mb-3">
+                        <label for="edit_last_name" class="form-label">Last Name</label>
+                        <input type="text" class="form-control" id="edit_last_name">
+                    </div>
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="edit_is_staff">
+                            <label class="form-check-label" for="edit_is_staff">
+                                Staff Member
+                            </label>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="edit_is_superuser">
+                            <label class="form-check-label" for="edit_is_superuser">
+                                Superuser
+                            </label>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="edit_is_active">
+                            <label class="form-check-label" for="edit_is_active">
+                                Active
+                            </label>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="saveStaffChanges()">Save Changes</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% block extra_js %}
+<script>
+let currentStaffId = null;
+
+// Store staff data for editing
+const staffData = {};
+{% for user in staff_users %}
+staffData[{{ user.id }}] = {
+    username: '{{ user.username|escapejs }}',
+    email: '{{ user.email|escapejs }}',
+    first_name: '{{ user.first_name|escapejs }}',
+    last_name: '{{ user.last_name|escapejs }}',
+    is_staff: {% if user.is_staff %}true{% else %}false{% endif %},
+    is_superuser: {% if user.is_superuser %}true{% else %}false{% endif %},
+    is_active: {% if user.is_active %}true{% else %}false{% endif %}
+};
+{% endfor %}
+
+function editStaff(userId) {
+    currentStaffId = userId;
+    const staff = staffData[userId];
+    
+    document.getElementById('edit_username').value = staff.username;
+    document.getElementById('edit_email').value = staff.email;
+    document.getElementById('edit_first_name').value = staff.first_name;
+    document.getElementById('edit_last_name').value = staff.last_name;
+    document.getElementById('edit_is_staff').checked = staff.is_staff;
+    document.getElementById('edit_is_superuser').checked = staff.is_superuser;
+    document.getElementById('edit_is_active').checked = staff.is_active;
+    
+    new bootstrap.Modal(document.getElementById('editStaffModal')).show();
+}
+
+function saveStaffChanges() {
+    const form = document.getElementById('editStaffForm');
+    const formData = new FormData();
+    
+    formData.append('user_id', currentStaffId);
+    formData.append('email', document.getElementById('edit_email').value);
+    formData.append('first_name', document.getElementById('edit_first_name').value);
+    formData.append('last_name', document.getElementById('edit_last_name').value);
+    formData.append('is_staff', document.getElementById('edit_is_staff').checked);
+    formData.append('is_superuser', document.getElementById('edit_is_superuser').checked);
+    formData.append('is_active', document.getElementById('edit_is_active').checked);
+    formData.append('csrfmiddlewaretoken', '{{ csrf_token }}');
+    
+    fetch('/admin/staff/update/', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('Staff member updated successfully!');
+            location.reload();
+        } else {
+            alert('Error updating staff member: ' + data.error);
+        }
+    })
+    .catch(error => {
+        alert('Error updating staff member: ' + error);
+    });
+}
+
+function toggleStaffStatus(userId) {
+    if (confirm('Are you sure you want to toggle this staff member\'s status?')) {
+        const formData = new FormData();
+        formData.append('user_id', userId);
+        formData.append('csrfmiddlewaretoken', '{{ csrf_token }}');
+        
+        fetch('/admin/staff/toggle-status/', {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                alert('Error toggling staff status: ' + data.error);
+            }
+        })
+        .catch(error => {
+            alert('Error toggling staff status: ' + error);
+        });
+    }
+}
+</script>
+{% endblock %}
+{% endblock %}

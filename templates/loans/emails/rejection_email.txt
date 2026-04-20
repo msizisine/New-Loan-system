@@ -1,0 +1,27 @@
+Lesedi Cash - Loan Application Update
+
+Dear {{ full_name }},
+
+We regret to inform you that your loan application #{{ application.id }} submitted on {{ application_date }} has been carefully reviewed.
+
+{% if reason %}
+Reason for Decision:
+{{ reason }}
+{% endif %}
+
+At Lesedi Cash, we are committed to responsible lending practices and believe in providing transparent feedback to help you understand our decision.
+
+What You Can Do Next:
+- Contact Us: Reach out to our customer service team at {{ contact_email }} or call {{ contact_phone }}
+- Review Application: Consider the feedback provided and address any issues that may have affected the decision
+- Reapply: You may submit a new application after addressing any concerns
+- Financial Counseling: We recommend seeking financial advice to improve your financial profile
+
+Important Information:
+We value your interest in Lesedi Cash and encourage you to continue exploring financial solutions that meet your needs. Our team is available to answer any questions you may have.
+
+---
+This is an automated message. Please do not reply to this email.
+
+© 2026 Lesedi Cash. All rights reserved.
+Registered Credit Provider: NCRCP1651

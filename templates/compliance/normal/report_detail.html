@@ -1,0 +1,362 @@
+{% extends 'compliance/normal/base.html' %}
+{% load static %}
+
+{% block page_title %}NCR Compliance Report Detail{% endblock %}
+
+{% block content_area %}
+<div class="row">
+    <div class="col-12">
+        <div class="table-responsive">
+            <div class="mb-3">
+                <a href="{% url 'compliance_normal:reports_list' %}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Back to Reports
+                </a>
+                <a href="{% url 'compliance_normal:report_edit' report.id %}" class="btn btn-primary">
+                    <i class="fas fa-edit"></i> Edit Report
+                </a>
+                <button onclick="generateReportData('{{ report.id }}')" class="btn btn-success">
+                    <i class="fas fa-sync"></i> Generate Data
+                </button>
+            </div>
+
+            <h5><i class="fas fa-file-alt"></i> {{ report.get_report_type_display }}</h5>
+
+            <!-- Section 1: Registration Information -->
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h6 class="mb-0"><i class="fas fa-certificate"></i> Section 1: NCR Registration Information</h6>
+                </div>
+                <div class="card-body">
+                    {% if report.ncr_registration %}
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong>NCR Registration Number:</strong> {{ report.ncr_registration.registration_number }}</p>
+                            <p><strong>Company Name:</strong> {{ report.ncr_registration.company_name }}</p>
+                            <p><strong>Trading Name:</strong> {{ report.ncr_registration.trading_name }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Registration Date:</strong> {{ report.ncr_registration.registration_date|date:"Y-m-d" }}</p>
+                            <p><strong>Expiry Date:</strong> {{ report.ncr_registration.expiry_date|date:"Y-m-d" }}</p>
+                            <p><strong>Status:</strong> {% if report.ncr_registration.is_current %}<span class="badge badge-success">Current</span>{% else %}<span class="badge badge-danger">Expired</span>{% endif %}</p>
+                        </div>
+                    </div>
+                    {% else %}
+                    <p class="text-muted">No NCR registration linked to this report</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Section 2: Credit Agreement Statistics -->
+            <div class="card mb-4">
+                <div class="card-header bg-info text-white">
+                    <h6 class="mb-0"><i class="fas fa-chart-bar"></i> Section 2: Credit Agreement Statistics</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="stat-box">
+                                <h7>Total Applications</h7>
+                                <h3>{{ report.total_applications }}</h3>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="stat-box">
+                                <h7>Approved Loans</h7>
+                                <h3>{{ report.approved_loans }}</h3>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="stat-box">
+                                <h7>Rejected Loans</h7>
+                                <h3>{{ report.rejected_loans }}</h3>
+                            </div>
+                        </div>
+                    </div>
+                    <hr>
+                    <div class="row">
+                        <div class="col-md-3">
+                            <p><strong>Total Disbursed:</strong> R {{ report.total_disbursed }}</p>
+                        </div>
+                        <div class="col-md-3">
+                            <p><strong>Total Repayments:</strong> R {{ report.total_repayments }}</p>
+                        </div>
+                        <div class="col-md-3">
+                            <p><strong>New Agreements:</strong> {{ report.new_agreements_period }}</p>
+                        </div>
+                        <div class="col-md-3">
+                            <p><strong>Terminated Agreements:</strong> {{ report.terminated_agreements }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 3: Portfolio Statistics -->
+            <div class="card mb-4">
+                <div class="card-header bg-success text-white">
+                    <h6 class="mb-0"><i class="fas fa-chart-line"></i> Section 3: Portfolio Statistics</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <p><strong>Active Loans:</strong> {{ report.active_loans }}</p>
+                        </div>
+                        <div class="col-md-3">
+                            <p><strong>Loans in Arrears:</strong> {{ report.loans_in_arrears }}</p>
+                        </div>
+                        <div class="col-md-3">
+                            <p><strong>Written Off Loans:</strong> {{ report.written_off_loans }}</p>
+                        </div>
+                        <div class="col-md-3">
+                            <p><strong>Total Portfolio Value:</strong> R {{ report.total_portfolio_value }}</p>
+                        </div>
+                    </div>
+                    <hr>
+                    <p><strong>Arrears Percentage:</strong> {{ report.arrears_percentage }}%</p>
+                </div>
+            </div>
+
+            <!-- Section 4: Arrears by Aging Buckets -->
+            <div class="card mb-4">
+                <div class="card-header bg-warning text-white">
+                    <h6 class="mb-0"><i class="fas fa-clock"></i> Section 4: Arrears by Aging Buckets</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="stat-box">
+                                <h7>0-30 Days</h7>
+                                <h3>{{ report.arrears_0_30_days }}</h3>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="stat-box">
+                                <h7>31-60 Days</h7>
+                                <h3>{{ report.arrears_31_60_days }}</h3>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="stat-box">
+                                <h7>61-90 Days</h7>
+                                <h3>{{ report.arrears_61_90_days }}</h3>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="stat-box">
+                                <h7>Over 90 Days</h7>
+                                <h3>{{ report.arrears_over_90_days }}</h3>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 5: Interest Rate Compliance -->
+            <div class="card mb-4">
+                <div class="card-header bg-danger text-white">
+                    <h6 class="mb-0"><i class="fas fa-percentage"></i> Section 5: Interest Rate Compliance</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <p><strong>Average Interest Rate:</strong> {{ report.average_interest_rate }}%</p>
+                        </div>
+                        <div class="col-md-3">
+                            <p><strong>Maximum Interest Rate:</strong> {{ report.maximum_interest_rate }}%</p>
+                        </div>
+                        <div class="col-md-3">
+                            <p><strong>Interest Rate Violations:</strong> {{ report.interest_rate_violations }}</p>
+                        </div>
+                        <div class="col-md-3">
+                            <p><strong>Violation Amount:</strong> R {{ report.interest_violations_amount }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 6: FICA Compliance -->
+            <div class="card mb-4">
+                <div class="card-header bg-secondary text-white">
+                    <h6 class="mb-0"><i class="fas fa-id-card"></i> Section 6: FICA Compliance</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <p><strong>FICA Compliance Rate:</strong> {{ report.fica_compliance_rate }}%</p>
+                        </div>
+                        <div class="col-md-4">
+                            <p><strong>FICA Verified Customers:</strong> {{ report.fica_verified_customers }}</p>
+                        </div>
+                        <div class="col-md-4">
+                            <p><strong>FICA Pending Customers:</strong> {{ report.fica_pending_customers }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 7: Complaints Handling -->
+            <div class="card mb-4">
+                <div class="card-header bg-dark text-white">
+                    <h6 class="mb-0"><i class="fas fa-exclamation-circle"></i> Section 7: Complaints Handling</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <p><strong>Total Complaints:</strong> {{ report.total_complaints }}</p>
+                        </div>
+                        <div class="col-md-3">
+                            <p><strong>Complaints Resolved:</strong> {{ report.complaints_resolved }}</p>
+                        </div>
+                        <div class="col-md-3">
+                            <p><strong>Outstanding Complaints:</strong> {{ report.complaints_outstanding }}</p>
+                        </div>
+                        <div class="col-md-3">
+                            <p><strong>Resolved Within Timeline:</strong> {{ report.complaints_within_timeline }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 8: Staff Training -->
+            <div class="card mb-4">
+                <div class="card-header bg-info text-white">
+                    <h6 class="mb-0"><i class="fas fa-graduation-cap"></i> Section 8: Staff Training</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <p><strong>Staff Trained:</strong> {{ report.staff_trained_count }}</p>
+                        </div>
+                        <div class="col-md-4">
+                            <p><strong>Total Staff:</strong> {{ report.total_staff_count }}</p>
+                        </div>
+                        <div class="col-md-4">
+                            <p><strong>Training Hours Completed:</strong> {{ report.training_hours_completed }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 9: Risk Management -->
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h6 class="mb-0"><i class="fas fa-shield-alt"></i> Section 9: Risk Management</h6>
+                </div>
+                <div class="card-body">
+                    <p><strong>Risk Assessment Conducted:</strong> {% if report.risk_assessment_conducted %}<span class="badge badge-success">Yes</span>{% else %}<span class="badge badge-danger">No</span>{% endif %}</p>
+                    {% if report.risk_mitigation_strategies %}
+                    <p><strong>Risk Mitigation Strategies:</strong></p>
+                    <p class="text-muted">{{ report.risk_mitigation_strategies }}</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Section 10: Auditor Assurance -->
+            <div class="card mb-4">
+                <div class="card-header bg-success text-white">
+                    <h6 class="mb-0"><i class="fas fa-clipboard-check"></i> Section 10: Auditor Assurance</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong>Auditor Name:</strong> {{ report.auditor_name|default:"-" }}</p>
+                            <p><strong>Auditor Firm:</strong> {{ report.auditor_firm|default:"-" }}</p>
+                            <p><strong>Assurance Type:</strong> {{ report.get_auditor_assurance_type_display }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Auditor Report Date:</strong> {% if report.auditor_report_date %}{{ report.auditor_report_date|date:"Y-m-d" }}{% else %}-{% endif %}</p>
+                            {% if report.auditor_findings %}
+                            <p><strong>Auditor Findings:</strong></p>
+                            <p class="text-muted">{{ report.auditor_findings }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Report Information -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h6 class="mb-0"><i class="fas fa-info-circle"></i> Report Information</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong>Period:</strong> {{ report.period_start|date:"Y-m-d" }} to {{ report.period_end|date:"Y-m-d" }}</p>
+                            <p><strong>Status:</strong> {{ report.get_status_display }}</p>
+                            <p><strong>Generated:</strong> {{ report.generated_date|date:"Y-m-d H:i" }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            {% if report.submitted_by %}
+                            <p><strong>Submitted By:</strong> {{ report.submitted_by.username }}</p>
+                            {% endif %}
+                            {% if report.submitted_date %}
+                            <p><strong>Submitted Date:</strong> {{ report.submitted_date|date:"Y-m-d H:i" }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.stat-box {
+    background: #f8f9fa;
+    padding: 15px;
+    border-radius: 8px;
+    text-align: center;
+    margin-bottom: 15px;
+}
+.stat-box h7 {
+    display: block;
+    color: #6c757d;
+    margin-bottom: 5px;
+}
+.stat-box h3 {
+    margin: 0;
+    color: #007bff;
+}
+</style>
+
+<script>
+function generateReportData(reportId) {
+    if (confirm('Are you sure you want to generate report data? This will recalculate all statistics.')) {
+        fetch(`/api/compliance/admin/reports/${reportId}/generate/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': getCookie('csrftoken'),
+                'Content-Type': 'application/json',
+            },
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert(data.message);
+                location.reload();
+            } else {
+                alert('Error: ' + data.message);
+            }
+        })
+        .catch(error => {
+            alert('Error generating report data: ' + error);
+        });
+    }
+}
+
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+</script>
+{% endblock %}

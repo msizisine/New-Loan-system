@@ -1,0 +1,59 @@
+NEW LOAN APPLICATION - LESEDI CASH - URGENT
+
+URGENT: A new loan application has been submitted and requires immediate review.
+
+APPLICATION DETAILS
+==================
+Application Number: {{ application_number }}
+Applicant Name: {{ full_name }}
+ID Number: {{ application.id_number }}
+Phone: {{ application.cellphone_number }}
+Email: {{ application.emailaddress }}
+Loan Amount Requested: R {{ loan_amount|floatformat:2 }}
+Loan Period: {{ loan_period }} months
+Net Monthly Income: R {{ application.net_pay|floatformat:2 }}
+Submitted: {{ application.created_at|date:"d F Y H:i" }}
+
+REQUIRED ACTIONS
+==================
+1. Document Verification: Check if all required documents have been uploaded
+2. Affordability Assessment: Verify that the loan meets NCR guidelines
+3. Credit Check: Perform necessary credit and affordability checks
+4. Contact Applicant: Call if additional information is needed
+5. Make Decision: Approve, decline, or request additional information
+
+APPLICATION SUMMARY
+==================
+Employer: {{ application.employer_name }}
+Monthly Expenses: R {{ application.total_expenses|floatformat:2 }}
+Disposable Income: R {{ application.net_disposable_income|floatformat:2 }}
+Affordability Ratio: {{ application.affordability_ratio|floatformat:1 }}%
+Estimated Monthly Payment: R {{ application.monthly_payment|floatformat:2 }}
+
+{% if review_url %}
+Review Application in Admin: {{ review_url }}
+{% endif %}
+
+PRIORITY LEVEL
+==============
+{% if loan_amount > 20000 %}
+HIGH PRIORITY: Large loan amount (R {{ loan_amount|floatformat:2 }})
+{% elif loan_amount > 10000 %}
+MEDIUM PRIORITY: Medium loan amount (R {{ loan_amount|floatformat:2 }})
+{% else %}
+STANDARD PRIORITY: Regular loan amount (R {{ loan_amount|floatformat:2 }})
+{% endif %}
+
+CONTACT INFORMATION
+==================
+Phone: {{ application.cellphone_number }}
+Email: {{ application.emailaddress }}
+Employer Contact: {{ application.employer_contact }}
+
+NEXT STEPS: Please review this application as soon as possible to ensure timely processing and customer satisfaction.
+
+Best regards,
+Lesedi Cash Automated System
+
+© 2024 Lesedi Cash Advances. All rights reserved. | NCR Compliant | Registered Financial Services Provider
+This is an automated notification. Please do not reply to this email.

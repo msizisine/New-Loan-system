@@ -1,0 +1,167 @@
+{% extends 'base.html' %}
+
+{% block title %}Pay Day Loans - Lesedi Cash{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section bg-primary text-white py-5">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <h1 class="display-4 fw-bold">Pay Day Loans</h1>
+                <p class="lead">Bridge the gap between paychecks. Get quick cash until your next payday with our flexible pay day loans.</p>
+                <a href="{% url 'loans_online:loan_application' %}" class="btn btn-light btn-lg">Apply Now</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-6 mb-4">
+                <h2>What Are Pay Day Loans?</h2>
+                <p>Pay day loans are short-term loans designed to help you cover unexpected expenses or bridge the gap until your next paycheck. They're perfect for when you need cash quickly and plan to repay on your next payday.</p>
+                
+                <ul class="list-unstyled mt-4">
+                    <li class="mb-3">
+                        <i class="fas fa-calendar-check text-success me-2"></i>
+                        <strong>Short-term:</strong> Repay on your next payday
+                    </li>
+                    <li class="mb-3">
+                        <i class="fas fa-tachometer-alt text-success me-2"></i>
+                        <strong>Quick Processing:</strong> Apply and get approved in minutes
+                    </li>
+                    <li class="mb-3">
+                        <i class="fas fa-hand-holding-usd text-success me-2"></i>
+                        <strong>Small Amounts:</strong> Perfect for minor cash needs
+                    </li>
+                    <li class="mb-3">
+                        <i class="fas fa-sync text-success me-2"></i>
+                        <strong>Flexible Repayment:</strong> Align with your pay schedule
+                    </li>
+                    <li class="mb-3">
+                        <i class="fas fa-user-check text-success me-2"></i>
+                        <strong>Easy Qualification:</strong> Minimal requirements
+                    </li>
+                </ul>
+            </div>
+            
+            <div class="col-lg-6">
+                <div class="card">
+                    <div class="card-body">
+                        <h3 class="card-title">Pay Day Loan Details</h3>
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Amount</th>
+                                    <th>Term</th>
+                                    <th>Fee</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>R500 - R2,000</td>
+                                    <td>7 - 30 days</td>
+                                    <td>From R50</td>
+                                </tr>
+                                <tr>
+                                    <td>R2,001 - R5,000</td>
+                                    <td>14 - 30 days</td>
+                                    <td>From R100</td>
+                                </tr>
+                                <tr>
+                                    <td>R5,001 - R8,000</td>
+                                    <td>30 days</td>
+                                    <td>From R150</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Benefits Section -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <h2 class="text-center mb-4">Benefits of Pay Day Loans</h2>
+        <div class="row">
+            <div class="col-md-4 mb-4">
+                <div class="text-center">
+                    <i class="fas fa-clock fa-3x text-primary mb-3"></i>
+                    <h4>Fast Access</h4>
+                    <p>Get cash within hours of approval</p>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="text-center">
+                    <i class="fas fa-lock fa-3x text-primary mb-3"></i>
+                    <h4>Secure</h4>
+                    <p>Your data is protected with bank-level security</p>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="text-center">
+                    <i class="fas fa-redo fa-3x text-primary mb-3"></i>
+                    <h4>Repay on Payday</h4>
+                    <p>Automatic repayment on your next payday</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Requirements Section -->
+<section class="py-5">
+    <div class="container">
+        <h2 class="text-center mb-4">Simple Requirements</h2>
+        <div class="row">
+            <div class="col-md-3 mb-4">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <i class="fas fa-id-card fa-2x text-primary mb-2"></i>
+                        <h5>Valid SA ID</h5>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-4">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <i class="fas fa-money-bill-wave fa-2x text-primary mb-2"></i>
+                        <h5>Regular Income</h5>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-4">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <i class="fas fa-university fa-2x text-primary mb-2"></i>
+                        <h5>Bank Account</h5>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-4">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <i class="fas fa-phone fa-2x text-primary mb-2"></i>
+                        <h5>Cellphone</h5>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="py-5">
+    <div class="container text-center">
+        <h2 class="mb-4">Short on Cash Before Payday?</h2>
+        <p class="lead mb-4">Get a pay day loan today and repay on your next payday.</p>
+        <a href="{% url 'loans_online:loan_application' %}" class="btn btn-primary btn-lg">Apply for Pay Day Loan</a>
+    </div>
+</section>
+{% endblock %}

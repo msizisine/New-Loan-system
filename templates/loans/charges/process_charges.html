@@ -1,0 +1,318 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Process Monthly Charges - Lesedi Cash{% endblock %}
+
+{% block extra_css %}
+<style>
+.process-form {
+    max-width: 800px;
+    margin: 0 auto;
+}
+.form-section {
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    padding: 2rem;
+    margin-bottom: 2rem;
+}
+.charge-type-item {
+    background: #f8f9fa;
+    padding: 1rem;
+    border-radius: 5px;
+    margin-bottom: 0.5rem;
+}
+.charge-type-item:hover {
+    background: #e9ecef;
+}
+.processing-preview {
+    background: #e3f2fd;
+    border: 1px solid #2196f3;
+    border-radius: 5px;
+    padding: 1rem;
+    margin-top: 1rem;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-12">
+            <div class="process-form">
+                <!-- Header -->
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h1><i class="fas fa-calculator"></i> Process Monthly Charges</h1>
+                    <a href="{% url 'loans_staff:charge_dashboard' %}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Back to Dashboard
+                    </a>
+                </div>
+                
+                <!-- Information Section -->
+                <div class="form-section">
+                    <h3><i class="fas fa-info-circle"></i> Charge Processing Information</h3>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h5>Available Charge Types:</h5>
+                            <div class="charge-type-item">
+                                <strong>Interest</strong><br>
+                                <small>Monthly interest calculated on outstanding balance</small>
+                            </div>
+                            <div class="charge-type-item">
+                                <strong>Service Fee</strong><br>
+                                <small>Monthly service fee as configured</small>
+                            </div>
+                            <div class="charge-type-item">
+                                <strong>Insurance</strong><br>
+                                <small>Monthly insurance premium (1% of balance)</small>
+                            </div>
+                            <div class="charge-type-item">
+                                <strong>Late Fee</strong><br>
+                                <small>Applied to loans in arrears</small>
+                            </div>
+                            <div class="charge-type-item">
+                                <strong>Penalty Fee</strong><br>
+                                <small>Applied to severely delinquent loans (90+ days)</small>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <h5>Processing Notes:</h5>
+                            <ul>
+                                <li>Charges will be calculated for all ACTIVE and ARREARS loans</li>
+                                <li>Existing charges for the same date will be skipped</li>
+                                <li>All charges are applied to loan outstanding balance</li>
+                                <li>Processing is logged and tracked in batches</li>
+                                <li>Super user privileges required</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Processing Form -->
+                <div class="form-section">
+                    <h3><i class="fas fa-cogs"></i> Configure Processing</h3>
+                    <form method="post" id="chargeProcessingForm">
+                        {% csrf_token %}
+                        
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    {{ form.charge_date }}
+                                    <label for="{{ form.charge_date.id_for_label }}">Charge Date *</label>
+                                    <div class="form-text">
+                                        Date for which charges will be calculated
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input type="text" class="form-control" id="activeLoansCount" readonly>
+                                    <label for="activeLoansCount">Active Loans</label>
+                                    <div class="form-text">
+                                        Number of loans eligible for charging
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <label class="form-label">Charge Types *</label>
+                                <div class="row">
+                                    {% for choice in form.charge_type %}
+                                    <div class="col-md-4 mb-2">
+                                        <div class="form-check">
+                                            {{ choice.tag }}
+                                            <label class="form-check-label" for="{{ choice.id_for_label }}">
+                                                {{ choice.choice_label }}
+                                            </label>
+                                        </div>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                                <div class="form-text">
+                                    Select all charge types to process
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <div class="form-floating">
+                                    {{ form.loan_ids }}
+                                    <label for="{{ form.loan_ids.id_for_label }}">Specific Loans (Optional)</label>
+                                    <div class="form-text">
+                                        Enter loan IDs separated by commas to process specific loans only
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Processing Preview -->
+                        <div id="processingPreview" class="processing-preview" style="display: none;">
+                            <h6><i class="fas fa-eye"></i> Processing Preview</h6>
+                            <div id="previewContent">
+                                <!-- Preview content will be loaded here -->
+                            </div>
+                        </div>
+                        
+                        <!-- Submit Buttons -->
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'loans_staff:charge_dashboard' %}" class="btn btn-secondary">
+                                <i class="fas fa-times"></i> Cancel
+                            </a>
+                            <div>
+                                <button type="button" class="btn btn-outline-primary" onclick="previewProcessing()">
+                                    <i class="fas fa-eye"></i> Preview
+                                </button>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-play"></i> Process Charges
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                
+                <!-- Command Reference -->
+                <div class="form-section">
+                    <h3><i class="fas fa-terminal"></i> Django Command Reference</h3>
+                    <p>You can also process charges using the Django management command:</p>
+                    <div class="bg-dark text-light p-3 rounded">
+                        <code>python manage.py process_monthly_charges</code>
+                    </div>
+                    <div class="mt-3">
+                        <h6>Available Options:</h6>
+                        <ul>
+                            <li><code>--charge-date YYYY-MM-DD</code> - Specify charge date</li>
+                            <li><code>--charge-types INTEREST,SERVICE_FEE</code> - Specify charge types</li>
+                            <li><code>--dry-run</code> - Preview without applying charges</li>
+                            <li><code>--loan-id 123</code> - Process specific loan</li>
+                            <li><code>--force</code> - Force processing even if charges exist</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const chargeDateInput = document.getElementById('{{ form.charge_date.id_for_label }}');
+    const activeLoansInput = document.getElementById('activeLoansCount');
+    
+    // Load active loans count
+    function loadActiveLoansCount() {
+        fetch('/api/loans/active-loans-count/')
+            .then(response => response.json())
+            .then(data => {
+                activeLoansInput.value = data.count;
+            })
+            .catch(error => {
+                console.error('Error loading active loans count:', error);
+                activeLoansInput.value = 'Loading...';
+            });
+    }
+    
+    // Preview processing
+    window.previewProcessing = function() {
+        const chargeDate = chargeDateInput.value;
+        const chargeTypes = Array.from(document.querySelectorAll('input[name="charge_types"]:checked'))
+            .map(input => input.value);
+        const loanIds = document.getElementById('{{ form.loan_ids.id_for_label }}').value;
+        
+        if (!chargeDate) {
+            alert('Please select a charge date');
+            return;
+        }
+        
+        if (chargeTypes.length === 0) {
+            alert('Please select at least one charge type');
+            return;
+        }
+        
+        const previewDiv = document.getElementById('processingPreview');
+        const previewContent = document.getElementById('previewContent');
+        
+        previewContent.innerHTML = '<div class="text-center"><i class="fas fa-spinner fa-spin"></i> Loading preview...</div>';
+        previewDiv.style.display = 'block';
+        
+        fetch('/api/loans/preview-charges/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCookie('csrftoken'),
+            },
+            body: JSON.stringify({
+                charge_date: chargeDate,
+                charge_types: chargeTypes,
+                loan_ids: loanIds
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                previewContent.innerHTML = `
+                    <div class="row">
+                        <div class="col-md-3">
+                            <strong>Loans to Process:</strong><br>
+                            ${data.preview.loans_count}
+                        </div>
+                        <div class="col-md-3">
+                            <strong>Estimated Charges:</strong><br>
+                            ${data.preview.estimated_charges}
+                        </div>
+                        <div class="col-md-3">
+                            <strong>Estimated Amount:</strong><br>
+                            R${data.preview.estimated_amount.toFixed(2)}
+                        </div>
+                        <div class="col-md-3">
+                            <strong>Processing Time:</strong><br>
+                            ~${data.preview.estimated_time} seconds
+                        </div>
+                    </div>
+                `;
+            } else {
+                previewContent.innerHTML = `<div class="text-danger">Error: ${data.error}</div>`;
+            }
+        })
+        .catch(error => {
+            previewContent.innerHTML = `<div class="text-danger">Error loading preview: ${error.message}</div>`;
+        });
+    };
+    
+    // Form submission with loading state
+    document.getElementById('chargeProcessingForm').addEventListener('submit', function(e) {
+        const submitBtn = this.querySelector('button[type="submit"]');
+        const originalText = submitBtn.innerHTML;
+        
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+        submitBtn.disabled = true;
+        
+        // Re-enable after 30 seconds (in case of issues)
+        setTimeout(() => {
+            submitBtn.innerHTML = originalText;
+            submitBtn.disabled = false;
+        }, 30000);
+    });
+    
+    // Initialize
+    loadActiveLoansCount();
+});
+
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+</script>
+{% endblock %}

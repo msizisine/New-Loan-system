@@ -1,0 +1,622 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Superuser Dashboard - Lesedi Cash{% endblock %}
+
+{% block extra_css %}
+<style>
+.dashboard-container {
+    background: #f8f9fa;
+    min-height: 100vh;
+}
+.stat-card {
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    transition: transform 0.2s;
+}
+.stat-card:hover {
+    transform: translateY(-2px);
+}
+.stat-number {
+    font-size: 2.5rem;
+    font-weight: bold;
+    color: #007bff;
+}
+.stat-label {
+    color: #6c757d;
+    font-size: 0.9rem;
+}
+.stat-change {
+    font-size: 0.8rem;
+    margin-top: 0.5rem;
+}
+.stat-change.positive {
+    color: #28a745;
+}
+.stat-change.negative {
+    color: #dc3545;
+}
+.activity-item {
+    background: white;
+    border-radius: 8px;
+    padding: 1rem;
+    margin-bottom: 0.5rem;
+    border-left: 4px solid #007bff;
+}
+.health-indicator {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    display: inline-block;
+    margin-right: 0.5rem;
+}
+.health-healthy {
+    background: #28a745;
+}
+.health-warning {
+    background: #ffc107;
+}
+.health-error {
+    background: #dc3545;
+}
+.quick-action-card {
+    background: white;
+    border-radius: 10px;
+    padding: 1.5rem;
+    text-align: center;
+    transition: all 0.3s;
+    cursor: pointer;
+    display: block;
+    color: inherit;
+    text-decoration: none;
+}
+.quick-action-card:hover {
+    background: #007bff;
+    color: white;
+    transform: translateY(-2px);
+    text-decoration: none;
+}
+.quick-action-card:hover .action-icon {
+    color: white;
+}
+.action-icon {
+    font-size: 2rem;
+    color: #007bff;
+    margin-bottom: 1rem;
+}
+.chart-container {
+    background: white;
+    border-radius: 10px;
+    padding: 1.5rem;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="container-fluid">
+        <!-- Header -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h1><i class="fas fa-tachometer-alt"></i> Superuser Dashboard</h1>
+                    <div>
+                        <span class="badge badge-success">System Online</span>
+                        <span class="badge badge-info">{{ user.username }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Stats -->
+        <div class="row mb-4">
+            <div class="col-lg-3 col-md-6">
+                <div class="stat-card">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="stat-number">{{ stats.users.total }}</div>
+                            <div class="stat-label">Total Users</div>
+                            <div class="stat-change positive">
+                                <i class="fas fa-arrow-up"></i> {{ stats.users.new_this_month }} this month
+                            </div>
+                        </div>
+                        <div class="action-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-3 col-md-6">
+                <div class="stat-card">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="stat-number">{{ stats.loans.total }}</div>
+                            <div class="stat-label">Total Loans</div>
+                            <div class="stat-change positive">
+                                <i class="fas fa-arrow-up"></i> {{ stats.loans.active }} active
+                            </div>
+                        </div>
+                        <div class="action-icon">
+                            <i class="fas fa-hand-holding-usd"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-3 col-md-6">
+                <div class="stat-card">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="stat-number">{{ stats.applications.new_today }}</div>
+                            <div class="stat-label">Today's Applications</div>
+                            <div class="stat-change positive">
+                                <i class="fas fa-arrow-up"></i> {{ stats.applications.total }} total
+                            </div>
+                        </div>
+                        <div class="action-icon">
+                            <i class="fas fa-file-contract"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-3 col-md-6">
+                <div class="stat-card">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="stat-number">R{{ financial_summary.today.revenue|floatformat:2 }}</div>
+                            <div class="stat-label">Today's Revenue</div>
+                            <div class="stat-change positive">
+                                <i class="fas fa-arrow-up"></i> {{ financial_summary.this_month.revenue|floatformat:2 }} this month
+                            </div>
+                        </div>
+                        <div class="action-icon">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <h3><i class="fas fa-bolt"></i> Quick Actions</h3>
+            </div>
+            
+            <!-- User Management -->
+            <div class="col-lg-2 col-md-4 col-sm-6">
+                <a href="{% url 'admin_panel:staff_management' %}" class="quick-action-card text-decoration-none">
+                    <div class="action-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <h5>Staff Mgmt</h5>
+                    <small>Manage staff users</small>
+                </a>
+            </div>
+            <div class="col-lg-2 col-md-4 col-sm-6">
+                <a href="{% url 'admin_panel:staff_list' %}" class="quick-action-card text-decoration-none">
+                    <div class="action-icon">
+                        <i class="fas fa-list"></i>
+                    </div>
+                    <h5>Staff List</h5>
+                    <small>View all staff</small>
+                </a>
+            </div>
+            
+            <!-- Financial Management -->
+            <div class="col-lg-2 col-md-4 col-sm-6">
+                <a href="{% url 'admin_panel:rate_management' %}" class="quick-action-card text-decoration-none">
+                    <div class="action-icon">
+                        <i class="fas fa-percentage"></i>
+                    </div>
+                    <h5>Interest Rates</h5>
+                    <small>Adjust rates</small>
+                </a>
+            </div>
+            <div class="col-lg-2 col-md-4 col-sm-6">
+                <a href="{% url 'admin_panel:charge_management' %}" class="quick-action-card text-decoration-none">
+                    <div class="action-icon">
+                        <i class="fas fa-coins"></i>
+                    </div>
+                    <h5>Charges</h5>
+                    <small>Fee structure</small>
+                </a>
+            </div>
+            <div class="col-lg-2 col-md-4 col-sm-6">
+                <a href="{% url 'admin_panel:loan_products' %}" class="quick-action-card text-decoration-none">
+                    <div class="action-icon">
+                        <i class="fas fa-box"></i>
+                    </div>
+                    <h5>Loan Products</h5>
+                    <small>Manage products</small>
+                </a>
+            </div>
+            <div class="col-lg-2 col-md-4 col-sm-6">
+                <a href="{% url 'admin_panel:create_loan_product' %}" class="quick-action-card text-decoration-none">
+                    <div class="action-icon">
+                        <i class="fas fa-plus-circle"></i>
+                    </div>
+                    <h5>New Product</h5>
+                    <small>Create product</small>
+                </a>
+            </div>
+            
+            <!-- Analytics & Reporting -->
+            <div class="col-lg-2 col-md-4 col-sm-6">
+                <a href="{% url 'admin_panel:analytics' %}" class="quick-action-card text-decoration-none">
+                    <div class="action-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <h5>Analytics</h5>
+                    <small>View reports</small>
+                </a>
+            </div>
+            <div class="col-lg-2 col-md-4 col-sm-6">
+                <a href="{% url 'admin_panel:compliance_reports' %}" class="quick-action-card text-decoration-none">
+                    <div class="action-icon">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <h5>Compliance</h5>
+                    <small>Compliance reports</small>
+                </a>
+            </div>
+            <div class="col-lg-2 col-md-4 col-sm-6">
+                <a href="{% url 'admin_panel:create_compliance_report' %}" class="quick-action-card text-decoration-none">
+                    <div class="action-icon">
+                        <i class="fas fa-file-plus"></i>
+                    </div>
+                    <h5>New Report</h5>
+                    <small>Create report</small>
+                </a>
+            </div>
+            <div class="col-lg-2 col-md-4 col-sm-6">
+                <a href="{% url 'admin_panel:compliance_analytics' %}" class="quick-action-card text-decoration-none">
+                    <div class="action-icon">
+                        <i class="fas fa-chart-pie"></i>
+                    </div>
+                    <h5>Compliance Analytics</h5>
+                    <small>Compliance data</small>
+                </a>
+            </div>
+            
+            <!-- Operations -->
+            <div class="col-lg-2 col-md-4 col-sm-6">
+                <a href="{% url 'admin_panel:bulk_operations' %}" class="quick-action-card text-decoration-none">
+                    <div class="action-icon">
+                        <i class="fas fa-tasks"></i>
+                    </div>
+                    <h5>Bulk Operations</h5>
+                    <small>Bulk actions</small>
+                </a>
+            </div>
+            <div class="col-lg-2 col-md-4 col-sm-6">
+                <a href="{% url 'admin_panel:run_compliance_check' %}" class="quick-action-card text-decoration-none">
+                    <div class="action-icon">
+                        <i class="fas fa-play-circle"></i>
+                    </div>
+                    <h5>Run Check</h5>
+                    <small>Compliance check</small>
+                </a>
+            </div>
+            
+            <!-- System & API -->
+            <div class="col-lg-2 col-md-4 col-sm-6">
+                <a href="{% url 'admin_panel:api_settings' %}" class="quick-action-card text-decoration-none">
+                    <div class="action-icon">
+                        <i class="fas fa-code"></i>
+                    </div>
+                    <h5>API Settings</h5>
+                    <small>API config</small>
+                </a>
+            </div>
+            <div class="col-lg-2 col-md-4 col-sm-6">
+                <a href="{% url 'admin_panel:system_logs' %}" class="quick-action-card text-decoration-none">
+                    <div class="action-icon">
+                        <i class="fas fa-file-alt"></i>
+                    </div>
+                    <h5>System Logs</h5>
+                    <small>View logs</small>
+                </a>
+            </div>
+            <div class="col-lg-2 col-md-4 col-sm-6">
+                <a href="{% url 'admin_panel:system_settings' %}" class="quick-action-card text-decoration-none">
+                    <div class="action-icon">
+                        <i class="fas fa-cogs"></i>
+                    </div>
+                    <h5>System Settings</h5>
+                    <small>System config</small>
+                </a>
+            </div>
+            
+            <!-- External Links -->
+            <div class="col-lg-2 col-md-4 col-sm-6">
+                <a href="/admin/" target="_blank" class="quick-action-card text-decoration-none">
+                    <div class="action-icon">
+                        <i class="fas fa-database"></i>
+                    </div>
+                    <h5>Django Admin</h5>
+                    <small>Data management</small>
+                </a>
+            </div>
+            <div class="col-lg-2 col-md-4 col-sm-6">
+                <a href="/admin/payments/paymentreminder/" target="_blank" class="quick-action-card text-decoration-none">
+                    <div class="action-icon">
+                        <i class="fas fa-bell"></i>
+                    </div>
+                    <h5>Reminders</h5>
+                    <small>Payment reminders</small>
+                </a>
+            </div>
+        </div>
+
+        <!-- Additional Functionality Sections -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <h3><i class="fas fa-tools"></i> Management Tools</h3>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="fas fa-user-tie me-2"></i>Staff Management</h5>
+                        <p class="card-text">Manage staff users, permissions, and access levels.</p>
+                        <div class="btn-group-vertical w-100" role="group">
+                            <a href="{% url 'admin_panel:staff_management' %}" class="btn btn-outline-primary btn-sm">Staff Management</a>
+                            <a href="{% url 'admin_panel:staff_list' %}" class="btn btn-outline-primary btn-sm">Staff List</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="fas fa-chart-line me-2"></i>Financial Control</h5>
+                        <p class="card-text">Manage interest rates, charges, and loan products.</p>
+                        <div class="btn-group-vertical w-100" role="group">
+                            <a href="{% url 'admin_panel:rate_management' %}" class="btn btn-outline-success btn-sm">Interest Rates</a>
+                            <a href="{% url 'admin_panel:charge_management' %}" class="btn btn-outline-success btn-sm">Charges</a>
+                            <a href="{% url 'admin_panel:loan_products' %}" class="btn btn-outline-success btn-sm">Loan Products</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="fas fa-shield-alt me-2"></i>Compliance & Reports</h5>
+                        <p class="card-text">Generate reports and ensure regulatory compliance.</p>
+                        <div class="btn-group-vertical w-100" role="group">
+                            <a href="{% url 'admin_panel:compliance_reports' %}" class="btn btn-outline-warning btn-sm">Compliance Reports</a>
+                            <a href="{% url 'admin_panel:create_compliance_report' %}" class="btn btn-outline-warning btn-sm">Create Report</a>
+                            <a href="{% url 'admin_panel:run_compliance_check' %}" class="btn btn-outline-warning btn-sm">Run Check</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="fas fa-cogs me-2"></i>System Administration</h5>
+                        <p class="card-text">System settings, API configuration, and monitoring.</p>
+                        <div class="btn-group-vertical w-100" role="group">
+                            <a href="{% url 'admin_panel:system_settings' %}" class="btn btn-outline-info btn-sm">System Settings</a>
+                            <a href="{% url 'admin_panel:api_settings' %}" class="btn btn-outline-info btn-sm">API Settings</a>
+                            <a href="{% url 'admin_panel:system_logs' %}" class="btn btn-outline-info btn-sm">System Logs</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- System Health -->
+            <div class="col-lg-4">
+                <div class="chart-container">
+                    <h5><i class="fas fa-heartbeat"></i> System Health</h5>
+                    <div class="mt-3">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span>Database</span>
+                            <span>
+                                <span class="health-indicator health-healthy"></span>
+                                {{ system_health.database.status|title }}
+                            </span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span>Storage</span>
+                            <span>
+                                <span class="health-indicator health-healthy"></span>
+                                {{ system_health.storage.used_space }}
+                            </span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span>Performance</span>
+                            <span>
+                                <span class="health-indicator health-healthy"></span>
+                                {{ system_health.performance.response_time }}
+                            </span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span>Errors</span>
+                            <span>
+                                <span class="health-indicator health-healthy"></span>
+                                {{ system_health.errors.count }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Financial Summary -->
+                <div class="chart-container mt-3">
+                    <h5><i class="fas fa-wallet"></i> Portfolio Summary</h5>
+                    <div class="mt-3">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span>Total Portfolio</span>
+                            <strong>R{{ financial_summary.portfolio.total_portfolio|floatformat:2 }}</strong>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span>Outstanding Balance</span>
+                            <strong>R{{ financial_summary.portfolio.outstanding_balance|floatformat:2 }}</strong>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span>Active Loans</span>
+                            <strong>{{ financial_summary.portfolio.active_loans }}</strong>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span>Total Repaid</span>
+                            <strong>R{{ financial_summary.portfolio.total_repaid|floatformat:2 }}</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="col-lg-8">
+                <div class="chart-container">
+                    <h5><i class="fas fa-history"></i> Recent Activity</h5>
+                    <div class="mt-3">
+                        {% for activity in recent_activity %}
+                        <div class="activity-item">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <div class="d-flex align-items-center">
+                                        {% if activity.type == 'application' %}
+                                            <i class="fas fa-file-contract text-primary mr-2"></i>
+                                        {% elif activity.type == 'loan' %}
+                                            <i class="fas fa-hand-holding-usd text-success mr-2"></i>
+                                        {% elif activity.type == 'payment' %}
+                                            <i class="fas fa-money-bill-wave text-info mr-2"></i>
+                                        {% endif %}
+                                        <strong>{{ activity.description }}</strong>
+                                    </div>
+                                    <small class="text-muted">{{ activity.date|date:"Y-m-d H:i" }}</small>
+                                </div>
+                                <div class="text-end">
+                                    <div class="badge badge-{{ 'success' if activity.status == 'APPROVED' or activity.status == 'ACTIVE' or activity.status == 'COMPLETED' else 'warning' if activity.status == 'PENDING' else 'danger' }}">
+                                        {{ activity.status }}
+                                    </div>
+                                    {% if activity.amount %}
+                                    <div class="text-muted small">R{{ activity.amount|floatformat:2 }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        {% empty %}
+                        <div class="text-center text-muted py-3">
+                            <i class="fas fa-inbox fa-3x mb-3"></i>
+                            <p>No recent activity found</p>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Additional Stats Row -->
+        <div class="row mt-4">
+            <div class="col-lg-3 col-md-6">
+                <div class="stat-card">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="stat-number">{{ stats.customers.total }}</div>
+                            <div class="stat-label">Customers</div>
+                            <div class="stat-change positive">
+                                <i class="fas fa-arrow-up"></i> {{ stats.customers.new_this_month }} new this month
+                            </div>
+                        </div>
+                        <div class="action-icon">
+                            <i class="fas fa-user-friends"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-3 col-md-6">
+                <div class="stat-card">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="stat-number">{{ stats.payments.today }}</div>
+                            <div class="stat-label">Today's Payments</div>
+                            <div class="stat-change positive">
+                                <i class="fas fa-arrow-up"></i> {{ stats.payments.this_month }} this month
+                            </div>
+                        </div>
+                        <div class="action-icon">
+                            <i class="fas fa-credit-card"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-3 col-md-6">
+                <div class="stat-card">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="stat-number">{{ stats.charges.pending }}</div>
+                            <div class="stat-label">Pending Charges</div>
+                            <div class="stat-change negative">
+                                <i class="fas fa-exclamation-triangle"></i> {{ stats.charges.this_month }} this month
+                            </div>
+                        </div>
+                        <div class="action-icon">
+                            <i class="fas fa-coins"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-3 col-md-6">
+                <div class="stat-card">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="stat-number">{{ stats.loans.in_arrears }}</div>
+                            <div class="stat-label">Loans in Arrears</div>
+                            <div class="stat-change negative">
+                                <i class="fas fa-exclamation-triangle"></i> Requires attention
+                            </div>
+                        </div>
+                        <div class="action-icon">
+                            <i class="fas fa-exclamation-circle"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Auto-refresh dashboard statistics every 30 seconds
+    setInterval(function() {
+        fetch('/admin/ajax/statistics/')
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Update statistics dynamically
+                    console.log('Dashboard statistics updated');
+                }
+            })
+            .catch(error => console.error('Error updating statistics:', error));
+    }, 30000);
+    
+    // Add click handlers for quick actions
+    document.querySelectorAll('.quick-action-card').forEach(card => {
+        card.addEventListener('click', function(e) {
+            // Log the href for debugging
+            console.log('Quick action clicked:', this.href);
+            
+            // Add visual feedback but don't prevent default navigation
+            this.style.transform = 'scale(0.95)';
+            setTimeout(() => {
+                this.style.transform = '';
+            }, 100);
+        });
+    });
+});
+</script>
+{% endblock %}

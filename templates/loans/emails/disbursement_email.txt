@@ -1,0 +1,34 @@
+FUNDS DISBURSED SUCCESSFULLY - Lesedi Cash
+
+Dear {{ full_name }},
+
+Great news! Your loan funds have been successfully disbursed to your account.
+
+DISBURSEMENT DETAILS:
+==================
+Disbursement ID: #{{ disbursement.id }}
+Amount Disbursed: R {{ disbursement_amount|floatformat:2 }}
+Net Amount (after fees): R {{ net_amount|floatformat:2 }}
+Disbursement Method: {{ method }}
+{% if transaction_reference %}Transaction Reference: {{ transaction_reference }}{% endif %}
+Processing Date: {{ disbursement.completed_at|date:"Y-m-d H:i:s" }}
+
+IMPORTANT INFORMATION:
+=====================
+- The funds should reflect in your bank account within 1-2 business days
+- Your first loan repayment will be due on the 1st of next month
+- You can view your loan details and repayment schedule in your customer portal
+- Please keep this email for your records
+
+If you have any questions or concerns about your disbursement, please contact us:
+
+{{ company_name }}
+Email: {{ contact_email }}
+Phone: {{ contact_phone }}
+
+Thank you for choosing Lesedi Cash for your financial needs!
+
+---
+© 2026 Lesedi Cash (Pty) Ltd. All rights reserved.
+NCRCP1651 | Registered Credit Provider
+This is an automated message. Please do not reply to this email.

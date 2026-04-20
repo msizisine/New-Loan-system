@@ -1,0 +1,304 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Disbursement #{{ disbursement.id }} - Lesedi Cash{% endblock %}
+
+{% block extra_css %}
+<style>
+    .disbursement-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 2rem;
+        border-radius: 10px;
+        margin-bottom: 2rem;
+    }
+    .status-timeline {
+        position: relative;
+        padding-left: 40px;
+    }
+    .status-timeline::before {
+        content: '';
+        position: absolute;
+        left: 15px;
+        top: 0;
+        bottom: 0;
+        width: 2px;
+        background: #dee2e6;
+    }
+    .timeline-item {
+        position: relative;
+        margin-bottom: 2rem;
+    }
+    .timeline-item::before {
+        content: '';
+        position: absolute;
+        left: -25px;
+        top: 5px;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: #6c757d;
+    }
+    .timeline-item.active::before {
+        background: #28a745;
+    }
+    .timeline-item.pending::before {
+        background: #ffc107;
+    }
+    .timeline-item.failed::before {
+        background: #dc3545;
+    }
+    .amount-display {
+        font-size: 2rem;
+        font-weight: bold;
+        color: #28a745;
+    }
+    .bank-details {
+        background: #f8f9fa;
+        padding: 1.5rem;
+        border-radius: 8px;
+        border-left: 4px solid #007bff;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <!-- Header -->
+            <div class="disbursement-header">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <h1 class="mb-2">
+                            <i class="fas fa-money-bill-wave"></i> Disbursement #{{ disbursement.id }}
+                        </h1>
+                        <p class="mb-0">
+                            <strong>Loan:</strong> {{ disbursement.loan_number }} | 
+                            <strong>Customer:</strong> {{ disbursement.customer_name }}
+                        </p>
+                    </div>
+                    <div class="col-md-4 text-md-end">
+                        {% if disbursement.status == 'PENDING' %}
+                            <span class="badge bg-warning fs-6">Pending</span>
+                        {% elif disbursement.status == 'PROCESSING' %}
+                            <span class="badge bg-info fs-6">Processing</span>
+                        {% elif disbursement.status == 'COMPLETED' %}
+                            <span class="badge bg-success fs-6">Completed</span>
+                        {% elif disbursement.status == 'FAILED' %}
+                            <span class="badge bg-danger fs-6">Failed</span>
+                        {% elif disbursement.status == 'CANCELLED' %}
+                            <span class="badge bg-secondary fs-6">Cancelled</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Main Content -->
+            <div class="row">
+                <div class="col-md-8">
+                    <!-- Disbursement Details -->
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5><i class="fas fa-info-circle"></i> Disbursement Details</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <p><strong>Disbursement Amount:</strong></p>
+                                    <p class="amount-display">R {{ disbursement.disbursement_amount|floatformat:2 }}</p>
+                                </div>
+                                <div class="col-md-6">
+                                    <p><strong>Net Amount (after fees):</strong></p>
+                                    <p class="amount-display">R {{ disbursement.net_amount|floatformat:2 }}</p>
+                                </div>
+                            </div>
+                            
+                            <div class="row mt-3">
+                                <div class="col-md-6">
+                                    <p><strong>Method:</strong> {{ disbursement.get_method_display }}</p>
+                                </div>
+                                <div class="col-md-6">
+                                    <p><strong>Transaction Reference:</strong> 
+                                        {% if disbursement.transaction_reference %}
+                                            {{ disbursement.transaction_reference }}
+                                        {% else %}
+                                            <span class="text-muted">Not generated yet</span>
+                                        {% endif %}
+                                    </p>
+                                </div>
+                            </div>
+                            
+                            {% if disbursement.notes %}
+                            <div class="mt-3">
+                                <p><strong>Notes:</strong></p>
+                                <p>{{ disbursement.notes|linebreaks }}</p>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <!-- Bank Details -->
+                    {% if disbursement.method == 'EFT' %}
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5><i class="fas fa-university"></i> Bank Details</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="bank-details">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <p><strong>Bank Name:</strong> {{ disbursement.bank_name|default:"Not specified" }}</p>
+                                        <p><strong>Account Number:</strong> {{ disbursement.bank_account_number|default:"Not specified" }}</p>
+                                        <p><strong>Account Type:</strong> {{ disbursement.get_bank_account_type_display|default:"Not specified" }}</p>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <p><strong>Branch Code:</strong> {{ disbursement.bank_branch_code|default:"Not specified" }}</p>
+                                        <p><strong>Account Holder:</strong> {{ disbursement.bank_account_holder|default:"Not specified" }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Status Timeline -->
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5><i class="fas fa-clock"></i> Status Timeline</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="status-timeline">
+                                <div class="timeline-item active">
+                                    <h6>Created</h6>
+                                    <p>{{ disbursement.created_at|date:"Y-m-d H:i:s" }}</p>
+                                </div>
+                                
+                                {% if disbursement.processed_at %}
+                                <div class="timeline-item {% if disbursement.status == 'COMPLETED' %}active{% elif disbursement.status == 'FAILED' %}failed{% endif %}">
+                                    <h6>Processed</h6>
+                                    <p>{{ disbursement.processed_at|date:"Y-m-d H:i:s" }}</p>
+                                    {% if disbursement.processed_by %}
+                                        <p class="text-muted">By: {{ disbursement.processed_by.get_full_name|default:disbursement.processed_by.username }}</p>
+                                    {% endif %}
+                                </div>
+                                {% endif %}
+                                
+                                {% if disbursement.completed_at %}
+                                <div class="timeline-item active">
+                                    <h6>Completed</h6>
+                                    <p>{{ disbursement.completed_at|date:"Y-m-d H:i:s" }}</p>
+                                </div>
+                                {% endif %}
+                                
+                                {% if disbursement.status == 'FAILED' and disbursement.failure_reason %}
+                                <div class="timeline-item failed">
+                                    <h6>Failed</h6>
+                                    <p class="text-danger">{{ disbursement.failure_reason }}</p>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Proof Document -->
+                    {% if disbursement.proof_document %}
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5><i class="fas fa-file-alt"></i> Proof Document</h5>
+                        </div>
+                        <div class="card-body">
+                            <p><strong>Document:</strong> 
+                                <a href="{{ disbursement.proof_document.url }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-eye"></i> View Document
+                                </a>
+                            </p>
+                            <p class="text-muted">Uploaded on: {{ disbursement.updated_at|date:"Y-m-d H:i:s" }}</p>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <!-- Sidebar -->
+                <div class="col-md-4">
+                    <!-- Actions -->
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5><i class="fas fa-tools"></i> Actions</h5>
+                        </div>
+                        <div class="card-body">
+                            {% if can_process %}
+                                <form method="post" action="{% url 'loans_staff:process_disbursement' disbursement.id %}" class="mb-2">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-success w-100" onclick="return confirm('Process this disbursement?')">
+                                        <i class="fas fa-play"></i> Process Disbursement
+                                    </button>
+                                </form>
+                            {% endif %}
+                            
+                            {% if disbursement.status in 'PENDING,PROCESSING' %}
+                                <form method="post" action="{% url 'loans_staff:cancel_disbursement' disbursement.id %}" class="mb-2">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-danger w-100" onclick="return confirm('Cancel this disbursement?')">
+                                        <i class="fas fa-times"></i> Cancel Disbursement
+                                    </button>
+                                </form>
+                            {% endif %}
+                            
+                            {% if can_upload_proof %}
+                                <a href="{% url 'loans_staff:upload_disbursement_proof' disbursement.id %}" class="btn btn-info w-100 mb-2">
+                                    <i class="fas fa-upload"></i> Upload Proof
+                                </a>
+                            {% endif %}
+                            
+                            <a href="{% url 'loans_staff:disbursement_list' %}" class="btn btn-secondary w-100">
+                                <i class="fas fa-arrow-left"></i> Back to List
+                            </a>
+                        </div>
+                    </div>
+                    
+                    <!-- Loan Information -->
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5><i class="fas fa-info"></i> Loan Information</h5>
+                        </div>
+                        <div class="card-body">
+                            <p><strong>Loan Number:</strong> {{ disbursement.loan_number }}</p>
+                            <p><strong>Customer:</strong> {{ disbursement.customer_name }}</p>
+                            <p><strong>Principal Amount:</strong> R {{ disbursement.loan.principal_amount|floatformat:2 }}</p>
+                            <p><strong>Amount Disbursed:</strong> R {{ disbursement.loan.amount_disbursed|floatformat:2 }}</p>
+                            <p><strong>Remaining:</strong> R {{ disbursement.loan.principal_amount|add:disbursement.loan.amount_disbursed|floatformat:2 }}</p>
+                            <a href="{% url 'loans_staff:loan_detail' disbursement.loan.id %}" class="btn btn-sm btn-outline-primary mt-2">
+                                <i class="fas fa-eye"></i> View Loan
+                            </a>
+                        </div>
+                    </div>
+                    
+                    <!-- Related Disbursements -->
+                    {% if related_disbursements %}
+                    <div class="card">
+                        <div class="card-header">
+                            <h5><i class="fas fa-list"></i> Related Disbursements</h5>
+                        </div>
+                        <div class="card-body">
+                            {% for related in related_disbursements %}
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <div>
+                                    <strong>#{{ related.id }}</strong>
+                                    <br>
+                                    <small class="text-muted">R {{ related.disbursement_amount|floatformat:2 }} - {{ related.get_status_display }}</small>
+                                </div>
+                                <a href="{% url 'loans_staff:disbursement_detail' related.id %}" class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

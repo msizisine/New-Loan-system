@@ -1,0 +1,128 @@
+{% extends 'lesedi_base.html' %}
+{% load static %}
+
+{% block title %}Staff Login - Lesedi Cash Administration{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-5">
+            <div class="card shadow-lg">
+                <div class="card-header bg-dark text-white text-center py-3">
+                    <h4 class="mb-0">
+                        <i class="fas fa-user-shield me-2"></i>
+                        Staff Login
+                    </h4>
+                    <small>Lesedi Cash Administration Portal</small>
+                </div>
+                <div class="card-body p-4">
+                    <div class="text-center mb-4">
+                        <img src="{% static 'images/lesedi-logo.png' %}" alt="Lesedi Cash" height="50" class="mb-3">
+                        <h5 class="mb-2">Staff Login Redirect</h5>
+                        <p class="text-muted">All users now login through the unified login system</p>
+                    </div>
+
+                    <div class="alert alert-info" role="alert">
+                        <h6 class="alert-heading">
+                            <i class="fas fa-info-circle me-2"></i>
+                            Login System Updated
+                        </h6>
+                        <p class="mb-2">
+                            Staff members now use the unified login system. Click the button below to access the login page.
+                        </p>
+                        <hr>
+                        <p class="mb-0">
+                            <small>
+                                The unified login system will automatically detect your user type and redirect you to the appropriate dashboard.
+                            </small>
+                        </p>
+                    </div>
+
+                    <div class="d-grid">
+                        <a href="/account/login/" class="btn btn-dark btn-lg">
+                            <i class="fas fa-sign-in-alt me-2"></i>
+                            Go to Unified Login
+                        </a>
+                    </div>
+
+                    <hr class="my-4">
+                    
+                    <div class="text-center">
+                        <div class="mb-3">
+                            <a href="/admin/" class="btn btn-outline-secondary btn-sm me-2">
+                                <i class="fas fa-cogs me-1"></i>
+                                Django Admin
+                            </a>
+                            <a href="/account/login/" class="btn btn-outline-primary btn-sm">
+                                <i class="fas fa-user me-1"></i>
+                                Customer Login
+                            </a>
+                        </div>
+                        <p class="text-muted small">
+                            <i class="fas fa-question-circle me-1"></i>
+                            Need help? Contact IT support
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Security Notice -->
+            <div class="alert alert-warning mt-4" role="alert">
+                <h6 class="alert-heading">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    Security Notice
+                </h6>
+                <p class="mb-2">
+                    This system is for authorized Lesedi Cash staff members only. All login attempts are monitored and logged.
+                </p>
+                <hr>
+                <p class="mb-0">
+                    <small>
+                        By logging in, you agree to comply with company security policies and data protection regulations.
+                    </small>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.card {
+    border: none;
+    border-radius: 15px;
+}
+
+.card-header {
+    border-radius: 15px 15px 0 0 !important;
+}
+
+.form-control {
+    border-radius: 8px;
+    border: 1px solid #dee2e6;
+    padding: 12px;
+}
+
+.form-control:focus {
+    border-color: #343a40;
+    box-shadow: 0 0 0 0.2rem rgba(52, 58, 64, 0.25);
+}
+
+.btn-dark {
+    background: linear-gradient(135deg, #343a40 0%, #212529 100%);
+    border: none;
+    border-radius: 8px;
+    padding: 12px;
+}
+
+.btn-dark:hover {
+    background: linear-gradient(135deg, #212529 0%, #000000 100%);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(52, 58, 64, 0.3);
+}
+
+.alert {
+    border-radius: 8px;
+    border: none;
+}
+</style>
+{% endblock %}

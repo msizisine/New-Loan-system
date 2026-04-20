@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Agreement Already Accepted - {{ title }}{% endblock %}
+
+{% block extra_css %}
+<style>
+.accepted-card {
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    padding: 30px;
+    margin-bottom: 20px;
+    text-align: center;
+}
+.success-icon {
+    font-size: 4rem;
+    color: #28a745;
+    margin-bottom: 20px;
+}
+.info-box {
+    background: #f8f9fa;
+    border-left: 4px solid #007bff;
+    padding: 15px;
+    margin: 20px 0;
+    text-align: left;
+}
+.btn-back {
+    margin-top: 20px;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="accepted-card">
+                <div class="success-icon">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                
+                <h2 class="mb-4">Agreement Already Accepted</h2>
+                
+                <p class="lead text-muted mb-4">
+                    Your loan agreement has already been accepted and processed.
+                </p>
+                
+                <div class="info-box">
+                    <h5>Application Details</h5>
+                    <p><strong>Application ID:</strong> #{{ application.id }}</p>
+                    <p><strong>Applicant:</strong> {{ application.title }} {{ application.first_name }} {{ application.last_name }}</p>
+                    <p><strong>Requested Amount:</strong> R{{ application.required_loan|default:0|floatformat:2 }}</p>
+                    <p><strong>Acceptance Method:</strong> 
+                        {% if application.acceptance_method == 'OTP' %}
+                            <span class="badge bg-success"><i class="fas fa-mobile-alt"></i> OTP Verification</span>
+                        {% elif application.acceptance_method == 'SIGNATURE' %}
+                            <span class="badge bg-success"><i class="fas fa-signature"></i> Digital Signature</span>
+                        {% endif %}
+                    </p>
+                    <p><strong>Acceptance Date:</strong> {{ application.acceptance_date|date:"Y-m-d H:i" }}</p>
+                </div>
+                
+                {% if loan %}
+                <div class="info-box">
+                    <h5>Loan Information</h5>
+                    <p><strong>Loan ID:</strong> #{{ loan.id }}</p>
+                    <p><strong>Status:</strong> 
+                        <span class="badge bg-{{ loan.status|lower }}">{{ loan.get_status_display }}</span>
+                    </p>
+                    <p><strong>Principal Amount:</strong> R{{ loan.principal_amount|floatformat:2 }}</p>
+                    <p><strong>Monthly Payment:</strong> R{{ loan.monthly_payment|floatformat:2 }}</p>
+                    <p><strong>Approval Date:</strong> {{ loan.approval_date|date:"Y-m-d H:i" }}</p>
+                </div>
+                
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle"></i>
+                    <strong>Next Steps:</strong> Your loan is now being processed. You will receive notifications about the disbursement process via SMS and email.
+                </div>
+                {% else %}
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <strong>Note:</strong> Your loan is currently being created and will appear in the portfolio shortly.
+                </div>
+                {% endif %}
+                
+                <div class="btn-back">
+                    <a href="{% url 'loans_staff:loan_portfolio' %}" class="btn btn-primary">
+                        <i class="fas fa-arrow-left"></i> Back to Portfolio
+                    </a>
+                    {% if loan %}
+                    <a href="{% url 'loans_staff:loan_detail' loan.id %}" class="btn btn-outline-primary">
+                        <i class="fas fa-eye"></i> View Loan Details
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

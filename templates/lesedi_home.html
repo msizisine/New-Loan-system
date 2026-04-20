@@ -1,0 +1,289 @@
+{% extends 'lesedi_base.html' %}
+
+{% block title %}Lesedi Cash Advances - Your preferred loan partner{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section bg-primary text-white py-5">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <h1 class="display-4 fw-bold mb-4">Personal Loan to Suit Your Needs</h1>
+                <p class="lead mb-4">The low rate you need for the need you want! Get fast, easy, and reliable loan solutions tailored to your financial requirements.</p>
+                <div class="d-flex gap-3 flex-wrap">
+                    <a href="{% url 'loans_online:loan_application' %}" class="btn btn-warning btn-lg text-dark fw-bold">
+                        <i class="fas fa-rocket me-2"></i>Apply Now
+                    </a>
+                    <a href="tel:078-735-8888" class="btn btn-outline-light btn-lg">
+                        <i class="fas fa-phone-alt me-2"></i>Call (078) 735-8888
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="text-center">
+                    <i class="fas fa-hand-holding-usd display-1 opacity-75"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Loan Products Section -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="display-5 fw-bold">Find A Loan that Suit Your Needs</h2>
+            <p class="lead text-muted">Our loan products are designed to suit your particular need. Whether it be a cash advance, pay day or personal loan we are sure it will meet your needs.</p>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="mb-3">
+                            <i class="fas fa-user fa-3x text-primary"></i>
+                        </div>
+                        <h3 class="card-title fw-bold">Personal Loan</h3>
+                        <p class="card-text text-muted">The low rate you need for the need you want! Flexible repayment terms and competitive interest rates.</p>
+                        <a href="{% url 'loans_online:loan_application' %}" class="btn btn-primary">Learn More</a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="mb-3">
+                            <i class="fas fa-bolt fa-3x text-warning"></i>
+                        </div>
+                        <h3 class="card-title fw-bold">Cash Advances</h3>
+                        <p class="card-text text-muted">Get quick cash when you need it most. Fast approval and same-day disbursement available.</p>
+                        <a href="{% url 'loans_online:loan_application' %}" class="btn btn-primary">Apply Now</a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="mb-3">
+                            <i class="fas fa-calendar-day fa-3x text-success"></i>
+                        </div>
+                        <h3 class="card-title fw-bold">Pay Day Loan</h3>
+                        <p class="card-text text-muted">Get your pay day so that you can enjoy the remaining few days before month end.</p>
+                        <a href="{% url 'loans_online:loan_application' %}" class="btn btn-primary">Apply Now</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Process Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="display-5 fw-bold">Fast & Easy Application Process</h2>
+            <p class="lead text-muted">We removed the tedious hassle of the loan application process. All applications are done on-line in easy few steps.</p>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="text-center">
+                    <div class="mb-3">
+                        <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 80px; height: 80px;">
+                            <i class="fas fa-calculator fa-2x"></i>
+                        </div>
+                    </div>
+                    <h4 class="fw-bold">Choose Loan Amount</h4>
+                    <p class="text-muted">Select the loan amount that suits your needs with our flexible options.</p>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="text-center">
+                    <div class="mb-3">
+                        <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 80px; height: 80px;">
+                            <i class="fas fa-file-alt fa-2x"></i>
+                        </div>
+                    </div>
+                    <h4 class="fw-bold">Submit Your Application</h4>
+                    <p class="text-muted">Fill out our simple online application form in just a few minutes.</p>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="text-center">
+                    <div class="mb-3">
+                        <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 80px; height: 80px;">
+                            <i class="fas fa-money-bill-wave fa-2x"></i>
+                        </div>
+                    </div>
+                    <h4 class="fw-bold">Get Your Cash</h4>
+                    <p class="text-muted">Receive your approved loan amount quickly and securely.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Why Choose Us Section -->
+<section class="py-5 bg-light" id="about">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="display-5 fw-bold">Why People Choose Us</h2>
+            <p class="lead text-muted">Discover why Lesedi Cash is the preferred loan partner for thousands of South Africans.</p>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="text-center">
+                    <div class="mb-3">
+                        <i class="fas fa-headset fa-3x text-primary"></i>
+                    </div>
+                    <h4 class="fw-bold">Dedicated Specialists</h4>
+                    <p class="text-muted">We are always here to make you choose the correct loan. Our experienced team is ready to assist you.</p>
+                    <a href="#" class="btn btn-outline-primary">Meet the team</a>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="text-center">
+                    <div class="mb-3">
+                        <i class="fas fa-star fa-3x text-warning"></i>
+                    </div>
+                    <h4 class="fw-bold">Success Stories Rating</h4>
+                    <p class="text-muted">Hear what others say about how we help them during their time of need. Excellent customer satisfaction.</p>
+                    <a href="#" class="btn btn-outline-primary">View Client Reviews</a>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="text-center">
+                    <div class="mb-3">
+                        <i class="fas fa-hand-holding-usd fa-3x text-success"></i>
+                    </div>
+                    <h4 class="fw-bold">No Upfront Appraisal Fees!</h4>
+                    <p class="text-muted">Zero upfront fee is charged for all our loans. Transparent pricing with no hidden costs.</p>
+                    <a href="#" class="btn btn-outline-primary">Why Choose Us</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Existing Customer Login Section -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <h2 class="display-5 fw-bold mb-3">Existing Customer?</h2>
+                <p class="lead text-muted">Already have a loan with Lesedi Cash? Access your account to check your loan status, make payments, or apply for additional funds.</p>
+                <ul class="list-unstyled">
+                    <li class="mb-2">
+                        <i class="fas fa-check text-success me-2"></i>
+                        Check your loan application status
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-check text-success me-2"></i>
+                        View your loan details and payment history
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-check text-success me-2"></i>
+                        Apply for additional funds or refinancing
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-check text-success me-2"></i>
+                        Upload documents and manage your account
+                    </li>
+                </ul>
+            </div>
+            <div class="col-lg-6 text-center">
+                <div class="card shadow-sm">
+                    <div class="card-body p-4">
+                        <h4 class="card-title mb-3">
+                            <i class="fas fa-user-circle me-2"></i>
+                            Customer Portal
+                        </h4>
+                        <p class="card-text text-muted mb-4">Secure access to your loan account</p>
+                        <div class="d-grid gap-2">
+                            <a href="/account/login/" class="btn btn-primary btn-lg">
+                                <i class="fas fa-sign-in-alt me-2"></i>
+                                Login to Your Account
+                            </a>
+                            <a href="#contact" class="btn btn-outline-secondary">
+                                <i class="fas fa-question-circle me-2"></i>
+                                Need Help?
+                            </a>
+                        </div>
+                        <div class="mt-3">
+                            <small class="text-muted">
+                                <i class="fas fa-shield-alt me-1"></i>
+                                Secure login with 24/7 access
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="py-5 bg-primary text-white" id="contact">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <h2 class="display-5 fw-bold mb-3">We are Here to Help You</h2>
+                <p class="lead">Ready to get the financial assistance you need? Apply for a loan today or speak with our friendly advisors.</p>
+            </div>
+            <div class="col-lg-4 text-center">
+                <div class="d-grid gap-2">
+                    <a href="{% url 'loans_online:loan_application' %}" class="btn btn-warning btn-lg text-dark fw-bold">
+                        <i class="fas fa-rocket me-2"></i>Apply For Loan
+                    </a>
+                    <a href="tel:078-735-8888" class="btn btn-outline-light btn-lg">
+                        <i class="fas fa-phone-alt me-2"></i>Talk to Advisor
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Trust Badges Section -->
+<section class="py-4 bg-light border-top">
+    <div class="container">
+        <div class="row align-items-center text-center">
+            <div class="col-md-3">
+                <div class="mb-3">
+                    <i class="fas fa-shield-alt fa-2x text-primary mb-2"></i>
+                    <h6 class="fw-bold">NCR Compliant</h6>
+                    <small class="text-muted">Fully registered and regulated</small>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="mb-3">
+                    <i class="fas fa-lock fa-2x text-primary mb-2"></i>
+                    <h6 class="fw-bold">Secure & Safe</h6>
+                    <small class="text-muted">Your data is protected</small>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="mb-3">
+                    <i class="fas fa-clock fa-2x text-primary mb-2"></i>
+                    <h6 class="fw-bold">Quick Approval</h6>
+                    <small class="text-muted">Fast processing times</small>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="mb-3">
+                    <i class="fas fa-users fa-2x text-primary mb-2"></i>
+                    <h6 class="fw-bold">Trusted by Many</h6>
+                    <small class="text-muted">Thousands of satisfied customers</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

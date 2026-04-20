@@ -1,0 +1,301 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Loan Transactions - Lesedi Cash{% endblock %}
+
+{% block extra_css %}
+<style>
+.transaction-container {
+    background: #f8f9fa;
+    min-height: 100vh;
+}
+.transaction-card {
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+.loan-summary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 1.5rem;
+    border-radius: 10px;
+    margin-bottom: 1.5rem;
+}
+.summary-stat {
+    text-align: center;
+    padding: 1rem;
+}
+.summary-number {
+    font-size: 2rem;
+    font-weight: bold;
+}
+.summary-label {
+    font-size: 0.9rem;
+    opacity: 0.9;
+}
+.transaction-item {
+    background: white;
+    border-radius: 8px;
+    padding: 1rem;
+    margin-bottom: 0.5rem;
+    border-left: 4px solid #007bff;
+}
+.transaction-disbursement {
+    border-left-color: #28a745;
+}
+.transaction-payment {
+    border-left-color: #dc3545;
+}
+.transaction-charge {
+    border-left-color: #ffc107;
+}
+.transaction-amount {
+    font-weight: bold;
+    font-size: 1.1rem;
+}
+.amount-positive {
+    color: #28a745;
+}
+.amount-negative {
+    color: #dc3545;
+}
+.balance-amount {
+    color: #007bff;
+    font-weight: bold;
+}
+.type-badge {
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    font-weight: bold;
+}
+.type-disbursement {
+    background: #d4edda;
+    color: #155724;
+}
+.type-payment {
+    background: #f8d7da;
+    color: #721c24;
+}
+.type-charge {
+    background: #fff3cd;
+    color: #856404;
+}
+.filter-form {
+    background: white;
+    border-radius: 8px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+}
+.export-btn {
+    background: #28a745;
+    color: white;
+    border: none;
+    padding: 0.5rem 1rem;
+    border-radius: 4px;
+    cursor: pointer;
+}
+.export-btn:hover {
+    background: #218838;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="transaction-container">
+    <div class="container-fluid">
+        <!-- Header -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h1><i class="fas fa-list-alt"></i> Loan Transactions</h1>
+                        <p class="text-muted">Loan #{{ loan.id }} - {{ loan.customer.full_name }}</p>
+                    </div>
+                    <div>
+                        <a href="{% url 'loans_staff:loan_detail' loan.id %}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left"></i> Back to Loan
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Loan Summary -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="loan-summary">
+                    <h4><i class="fas fa-chart-pie"></i> Loan Summary</h4>
+                    <div class="row">
+                        <div class="col-md-2">
+                            <div class="summary-stat">
+                                <div class="summary-number">{{ summary.total_transactions }}</div>
+                                <div class="summary-label">Transactions</div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="summary-stat">
+                                <div class="summary-number">R{{ summary.total_disbursed|floatformat:2 }}</div>
+                                <div class="summary-label">Disbursed</div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="summary-stat">
+                                <div class="summary-number">R{{ summary.total_paid|floatformat:2 }}</div>
+                                <div class="summary-label">Paid</div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="summary-stat">
+                                <div class="summary-number">R{{ summary.total_charges|floatformat:2 }}</div>
+                                <div class="summary-label">Charges</div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="summary-stat">
+                                <div class="summary-number">R{{ summary.current_balance|floatformat:2 }}</div>
+                                <div class="summary-label">Current Balance</div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="summary-stat">
+                                <div class="summary-number">{{ loan.get_status_display }}</div>
+                                <div class="summary-label">Status</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="filter-form">
+                    <form method="get" class="row align-items-end">
+                        <div class="col-md-3">
+                            <label for="type" class="form-label">Transaction Type</label>
+                            <select name="type" id="type" class="form-select">
+                                {% for value, label in transaction_types %}
+                                <option value="{{ value }}" {% if current_type == value %}selected{% endif %}>{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label for="date_from" class="form-label">From Date</label>
+                            <input type="date" name="date_from" id="date_from" class="form-control" value="{{ date_from }}">
+                        </div>
+                        <div class="col-md-2">
+                            <label for="date_to" class="form-label">To Date</label>
+                            <input type="date" name="date_to" id="date_to" class="form-control" value="{{ date_to }}">
+                        </div>
+                        <div class="col-md-3">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-filter"></i> Apply Filters
+                            </button>
+                            <a href="{% url 'loans_staff:loan_transactions' loan.id %}" class="btn btn-outline-secondary">
+                                <i class="fas fa-times"></i> Clear
+                            </a>
+                        </div>
+                        <div class="col-md-2">
+                            <button type="button" class="btn btn-success" onclick="generateStatement()">
+                                <i class="fas fa-file-pdf"></i> PDF Statement
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Running Balance Summary -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="transaction-card">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h4><i class="fas fa-calculator"></i> Running Balance Summary</h4>
+                        <div class="badge bg-info">{{ total_transactions }} transactions</div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover table-striped">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th style="width: 15%;">Transaction Type</th>
+                                    <th style="width: 15%;" class="text-end">Amount</th>
+                                    <th style="width: 20%;" class="text-end">Running Balance</th>
+                                    <th style="width: 15%;">Date</th>
+                                    <th style="width: 15%;">Status</th>
+                                    <th style="width: 20%;">Description</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for transaction in transactions %}
+                                <tr>
+                                    <td>
+                                        {% if transaction.type == 'DISBURSEMENT' %}
+                                            <span class="badge bg-success">{{ transaction.type }}</span>
+                                        {% elif transaction.type == 'PAYMENT' %}
+                                            <span class="badge bg-primary">{{ transaction.type }}</span>
+                                        {% elif transaction.type == 'CHARGE' %}
+                                            <span class="badge bg-warning text-dark">{{ transaction.type }}</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">{{ transaction.type }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-end">
+                                        {% if transaction.amount > 0 %}
+                                            <span class="fw-bold text-success">+R{{ transaction.amount|floatformat:2 }}</span>
+                                        {% else %}
+                                            <span class="fw-bold text-danger">R{{ transaction.amount|floatformat:2 }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-end">
+                                        <span class="fw-bold {% if transaction.balance_after > 0 %}text-primary{% elif transaction.balance_after < 0 %}text-danger{% else %}text-muted{% endif %}">
+                                            R{{ transaction.balance_after|floatformat:2 }}
+                                        </span>
+                                    </td>
+                                    <td>{{ transaction.date|date:"Y-m-d" }}</td>
+                                    <td>
+                                        {% if transaction.status == 'COMPLETED' or transaction.status == 'APPLIED' %}
+                                            <span class="badge bg-success">{{ transaction.status }}</span>
+                                        {% elif transaction.status == 'PENDING' %}
+                                            <span class="badge bg-warning text-dark">{{ transaction.status }}</span>
+                                        {% elif transaction.status == 'FAILED' %}
+                                            <span class="badge bg-danger">{{ transaction.status }}</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">{{ transaction.status }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <small class="text-muted">{{ transaction.description|truncatechars:50 }}</small>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% if transactions %}
+                    <div class="mt-3">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <small class="text-muted">
+                                    <i class="fas fa-info-circle"></i> 
+                                    Green indicates money in (charges, disbursements) | Red indicates money out (payments)
+                                </small>
+                            </div>
+                            <div class="col-md-6 text-end">
+                                <small class="text-muted">
+                                    Balance: 
+                                    <span class="fw-bold text-primary">R{{ (transactions|last).balance_after|floatformat:2 }}</span>
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

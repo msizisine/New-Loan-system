@@ -1,0 +1,332 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Disbursements - {{ title }}{% endblock %}
+
+{% block extra_css %}
+<style>
+.dashboard-card {
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    padding: 20px;
+    margin-bottom: 20px;
+}
+.status-badge {
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    font-weight: bold;
+}
+.method-badge {
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    font-weight: bold;
+}
+.method-otp {
+    background-color: #d1ecf1;
+    color: #0c5460;
+}
+.method-electronic {
+    background-color: #d4edda;
+    color: #155724;
+}
+.method-email {
+    background-color: #fff3cd;
+    color: #856404;
+}
+.method-none {
+    background-color: #e2e3e5;
+    color: #383d41;
+}
+.stats-card {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-radius: 8px;
+    padding: 15px;
+    text-align: center;
+}
+.stat-number {
+    font-size: 1.8rem;
+    font-weight: bold;
+}
+.stat-label {
+    font-size: 0.8rem;
+    opacity: 0.9;
+}
+.section-header {
+    background: #f8f9fa;
+    padding: 10px 15px;
+    border-radius: 5px;
+    margin-bottom: 15px;
+    border-left: 4px solid #007bff;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1>Disbursements</h1>
+                <div>
+                    <a href="{% url 'loans_staff:staff_dashboard' %}" class="btn btn-outline-secondary">Back to Dashboard</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics -->
+    <div class="row mb-4">
+        <div class="col-md-2">
+            <div class="stats-card">
+                <div class="stat-number">{{ stats.total_pending }}</div>
+                <div class="stat-label">Pending</div>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="stats-card" style="background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);">
+                <div class="stat-number">R {{ stats.total_amount_pending|floatformat:2 }}</div>
+                <div class="stat-label">Pending Amount</div>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="stats-card" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                <div class="stat-number">{{ stats.total_completed }}</div>
+                <div class="stat-label">Completed</div>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="stats-card" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                <div class="stat-number">R {{ stats.total_amount_completed|floatformat:2 }}</div>
+                <div class="stat-label">Completed Amount</div>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="stats-card" style="background: linear-gradient(135deg, #ee0979 0%, #ff6a00 100%);">
+                <div class="stat-number">{{ stats.signature_method.OTP }}</div>
+                <div class="stat-label">OTP</div>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="stats-card" style="background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);">
+                <div class="stat-number">{{ stats.signature_method.Electronic }}</div>
+                <div class="stat-label">Electronic</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pending Disbursements -->
+    <div class="row">
+        <div class="col-12">
+            <div class="dashboard-card">
+                <div class="section-header">
+                    <h5><i class="fas fa-clock text-warning"></i> Pending Disbursements ({{ pending_applications|length }})</h5>
+                </div>
+                {% if pending_applications %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Application ID</th>
+                                <th>Customer Name</th>
+                                <th>Bank Details</th>
+                                <th>Loan Amount</th>
+                                <th>Term</th>
+                                <th>Acceptance Method</th>
+                                <th>Acceptance Date</th>
+                                <th>Confirmation</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for app in pending_applications %}
+                            <tr>
+                                <td><strong>#{{ app.id }}</strong></td>
+                                <td>
+                                    {% if app.customer %}
+                                    {{ app.customer.first_name }} {{ app.customer.last_name }}
+                                    {% else %}
+                                    {{ app.first_name }} {{ app.last_name }}
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <small>
+                                        {% if app.customer %}
+                                        {{ app.customer.bank_name }}<br>
+                                        {{ app.customer.bank_account_number }}<br>
+                                        {{ app.customer.bank_account_type }}
+                                        {% else %}
+                                        Account: {{ app.account_number|default:"N/A" }}
+                                        {% endif %}
+                                    </small>
+                                </td>
+                                <td><strong>R {% if app.approved_amount %}{{ app.approved_amount|floatformat:2 }}{% else %}{{ app.required_loan|floatformat:2 }}{% endif %}</strong></td>
+                                <td>{% if app.approved_term_months %}{{ app.approved_term_months }}{% else %}{{ app.Loan_period }}{% endif %} months</td>
+                                <td>
+                                    {% if app.acceptance_method == 'OTP' %}
+                                    <span class="method-badge method-otp">OTP Verified</span>
+                                    {% elif app.acceptance_method == 'Electronic' %}
+                                    <span class="method-badge method-electronic">Signed</span>
+                                    {% elif app.acceptance_method == 'Email' %}
+                                    <span class="method-badge method-email">Email Confirmed</span>
+                                    {% else %}
+                                    <span class="method-badge method-none">None</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if app.acceptance_date %}
+                                    {{ app.acceptance_date|date:"Y-m-d H:i" }}
+                                    {% else %}
+                                    <span class="text-muted">N/A</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if app.agreement_accepted %}
+                                    <span class="badge bg-success">Confirmed</span>
+                                    {% if app.acceptance_method == 'OTP' and app.otp_verified %}
+                                    <small class="text-muted d-block">OTP: {{ app.otp_verification_date|date:"Y-m-d H:i" }}</small>
+                                    {% elif app.acceptance_method == 'Electronic' and app.digital_signature_data %}
+                                    <small class="text-muted d-block">Signed</small>
+                                    {% endif %}
+                                    {% else %}
+                                    <span class="badge bg-warning">Not Confirmed</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="btn-group" role="group">
+                                        <a href="{% url 'loans_staff:application_detail' app.id %}" class="btn btn-sm btn-info" title="View Details">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        <a href="{% url 'loans_staff:loan_agreement' app.id %}" class="btn btn-sm btn-primary" title="View Agreement">
+                                            <i class="fas fa-file-contract"></i>
+                                        </a>
+                                        <a href="{% url 'loans_staff:loan_quotation' app.id %}" class="btn btn-sm btn-secondary" title="View Quotation">
+                                            <i class="fas fa-file-invoice"></i>
+                                        </a>
+                                        <a href="{% url 'loans_staff:process_disbursement' app.id %}" class="btn btn-sm btn-success" title="Disburse Funds">
+                                            <i class="fas fa-money-bill-wave"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <p class="text-muted">No pending disbursements</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Completed Disbursements -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="dashboard-card">
+                <div class="section-header" style="border-left-color: #28a745;">
+                    <h5><i class="fas fa-check-circle text-success"></i> Completed Disbursements ({{ completed_applications|length }})</h5>
+                </div>
+                {% if completed_applications %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Application ID</th>
+                                <th>Customer Name</th>
+                                <th>Bank Details</th>
+                                <th>Loan Amount</th>
+                                <th>Term</th>
+                                <th>Acceptance Method</th>
+                                <th>Acceptance Date</th>
+                                <th>Confirmation</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for app in completed_applications %}
+                            <tr>
+                                <td><strong>#{{ app.id }}</strong></td>
+                                <td>
+                                    {% if app.customer %}
+                                    {{ app.customer.first_name }} {{ app.customer.last_name }}
+                                    {% else %}
+                                    {{ app.first_name }} {{ app.last_name }}
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <small>
+                                        {% if app.customer %}
+                                        {{ app.customer.bank_name }}<br>
+                                        {{ app.customer.bank_account_number }}<br>
+                                        {{ app.customer.bank_account_type }}
+                                        {% else %}
+                                        Account: {{ app.account_number|default:"N/A" }}
+                                        {% endif %}
+                                    </small>
+                                </td>
+                                <td><strong>R {% if app.approved_amount %}{{ app.approved_amount|floatformat:2 }}{% else %}{{ app.required_loan|floatformat:2 }}{% endif %}</strong></td>
+                                <td>{% if app.approved_term_months %}{{ app.approved_term_months }}{% else %}{{ app.Loan_period }}{% endif %} months</td>
+                                <td>
+                                    {% if app.acceptance_method == 'OTP' %}
+                                    <span class="method-badge method-otp">OTP Verified</span>
+                                    {% elif app.acceptance_method == 'Electronic' %}
+                                    <span class="method-badge method-electronic">Signed</span>
+                                    {% elif app.acceptance_method == 'Email' %}
+                                    <span class="method-badge method-email">Email Confirmed</span>
+                                    {% else %}
+                                    <span class="method-badge method-none">None</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if app.acceptance_date %}
+                                    {{ app.acceptance_date|date:"Y-m-d H:i" }}
+                                    {% else %}
+                                    <span class="text-muted">N/A</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if app.agreement_accepted %}
+                                    <span class="badge bg-success">Confirmed</span>
+                                    {% if app.acceptance_method == 'OTP' and app.otp_verified %}
+                                    <small class="text-muted d-block">OTP: {{ app.otp_verification_date|date:"Y-m-d H:i" }}</small>
+                                    {% elif app.acceptance_method == 'Electronic' and app.digital_signature_data %}
+                                    <small class="text-muted d-block">Signed</small>
+                                    {% endif %}
+                                    {% else %}
+                                    <span class="badge bg-warning">Not Confirmed</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="btn-group" role="group">
+                                        <a href="{% url 'loans_staff:application_detail' app.id %}" class="btn btn-sm btn-info" title="View Details">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        <a href="{% url 'loans_staff:loan_agreement' app.id %}" class="btn btn-sm btn-primary" title="View Agreement">
+                                            <i class="fas fa-file-contract"></i>
+                                        </a>
+                                        <a href="{% url 'loans_staff:loan_quotation' app.id %}" class="btn btn-sm btn-secondary" title="View Quotation">
+                                            <i class="fas fa-file-invoice"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <p class="text-muted">No completed disbursements</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

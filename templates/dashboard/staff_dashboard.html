@@ -1,0 +1,479 @@
+{% extends 'lesedi_base.html' %}
+{% load static %}
+
+{% block title %}Staff Dashboard - Lesedi Cash Administration{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-3 col-lg-2 d-md-block bg-light sidebar collapse">
+            <div class="position-sticky pt-3">
+                <div class="text-center mb-4">
+                    <img src="{% static 'images/lesedi-logo.png' %}" alt="Lesedi Cash" height="40">
+                </div>
+                
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="{% url 'dashboard:staff_dashboard' %}">
+                            <i class="fas fa-tachometer-alt me-2"></i>
+                            Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'dashboard:applications' %}">
+                            <i class="fas fa-file-contract me-2"></i>
+                            Applications
+                        </a>
+                    </li>
+                    {% if request.user.is_superuser %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'admin_panel:dashboard' %}">
+                            <i class="fas fa-tachometer-alt me-2"></i>
+                            Admin Panel
+                        </a>
+                    </li>
+                    {% endif %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="/admin/">
+                            <i class="fas fa-cogs me-2"></i>
+                            Django Admin
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'admin_panel:normal_dashboard' %}">
+                            <i class="fas fa-sliders-h me-2"></i>
+                            System Config
+                        </a>
+                    </li>
+                    {% if request.user.is_superuser %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'dashboard:create_staff' %}">
+                            <i class="fas fa-user-plus me-2"></i>
+                            Create Staff
+                        </a>
+                    </li>
+                    {% endif %}
+                    <li class="nav-item">
+                        <a class="nav-link text-danger" href="{% url 'dashboard:staff_logout' %}">
+                            <i class="fas fa-sign-out-alt me-2"></i>
+                            Logout
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Main content -->
+        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                <div>
+                    {% if request.user.is_superuser %}
+                    <h1 class="h2">Superuser Dashboard</h1>
+                    <p class="text-muted">You have access to both Staff and Admin dashboards</p>
+                    {% else %}
+                    <h1 class="h2">Staff Dashboard</h1>
+                    {% endif %}
+                </div>
+                <div class="btn-toolbar mb-2 mb-md-0">
+                    {% if request.user.is_superuser %}
+                    <div class="btn-group me-2">
+                        <a href="{% url 'admin_panel:dashboard' %}" class="btn btn-sm btn-warning">
+                            <i class="fas fa-tachometer-alt me-1"></i>
+                            Admin Dashboard
+                        </a>
+                        <a href="/admin/" target="_blank" class="btn btn-sm btn-info">
+                            <i class="fas fa-database me-1"></i>
+                            Django Admin
+                        </a>
+                    </div>
+                    {% endif %}
+                    <div class="btn-group me-2">
+                        <button type="button" class="btn btn-sm btn-success" onclick="processMonthlyCharges()">
+                            <i class="fas fa-calculator me-1"></i>
+                            Process Monthly Charges
+                        </button>
+                    </div>
+                    <div class="btn-group me-2">
+                        <button type="button" class="btn btn-sm btn-outline-secondary">
+                            <i class="fas fa-download me-1"></i>
+                            Export
+                        </button>
+                    </div>
+                    <button type="button" class="btn btn-sm btn-primary">
+                        <i class="fas fa-sync me-1"></i>
+                        Refresh
+                    </button>
+                </div>
+            </div>
+
+            {% if request.user.is_superuser %}
+            <!-- Dashboard Selection for Superusers -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="alert alert-info" role="alert">
+                        <h4 class="alert-heading"><i class="fas fa-info-circle me-2"></i>Superuser Dashboard Access</h4>
+                        <p class="mb-3">As a superuser, you have access to multiple dashboards with different functionalities:</p>
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="card border-primary">
+                                    <div class="card-body text-center">
+                                        <h5 class="card-title text-primary">
+                                            <i class="fas fa-tachometer-alt me-2"></i>Admin Dashboard
+                                        </h5>
+                                        <p class="card-text">Complete system administration, user management, compliance reports, and system settings.</p>
+                                        <a href="{% url 'admin_panel:dashboard' %}" class="btn btn-primary">
+                                            <i class="fas fa-arrow-right me-1"></i>Go to Admin Dashboard
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="card border-success">
+                                    <div class="card-body text-center">
+                                        <h5 class="card-title text-success">
+                                            <i class="fas fa-users me-2"></i>Staff Dashboard
+                                        </h5>
+                                        <p class="card-text">Loan application management, customer interactions, and daily operational tasks.</p>
+                                        <a href="#" class="btn btn-success" disabled>
+                                            <i class="fas fa-check me-1"></i>Current Dashboard
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="card border-warning">
+                                    <div class="card-body text-center">
+                                        <h5 class="card-title text-warning">
+                                            <i class="fas fa-database me-2"></i>Django Admin
+                                        </h5>
+                                        <p class="card-text">Direct database management, model administration, and system configuration.</p>
+                                        <a href="/admin/" target="_blank" class="btn btn-warning">
+                                            <i class="fas fa-external-link-alt me-1"></i>Open Django Admin
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Statistics Cards -->
+            <div class="row mb-4">
+                <div class="col-xl-3 col-md-6 mb-4">
+                    <div class="card border-left-primary shadow h-100 py-2">
+                        <div class="card-body">
+                            <div class="row no-gutters align-items-center">
+                                <div class="col mr-2">
+                                    <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                                        Total Applications
+                                    </div>
+                                    <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                        {{ total_applications }}
+                                    </div>
+                                </div>
+                                <div class="col-auto">
+                                    <i class="fas fa-file-contract fa-2x text-gray-300"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-3 col-md-6 mb-4">
+                    <div class="card border-left-success shadow h-100 py-2">
+                        <div class="card-body">
+                            <div class="row no-gutters align-items-center">
+                                <div class="col mr-2">
+                                    <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                                        Today's Applications
+                                    </div>
+                                    <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                        {{ today_applications }}
+                                    </div>
+                                </div>
+                                <div class="col-auto">
+                                    <i class="fas fa-calendar-day fa-2x text-gray-300"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-3 col-md-6 mb-4">
+                    <div class="card border-left-warning shadow h-100 py-2">
+                        <div class="card-body">
+                            <div class="row no-gutters align-items-center">
+                                <div class="col mr-2">
+                                    <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                                        Pending Review
+                                    </div>
+                                    <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                        {{ pending_applications }}
+                                    </div>
+                                </div>
+                                <div class="col-auto">
+                                    <i class="fas fa-clock fa-2x text-gray-300"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-3 col-md-6 mb-4">
+                    <div class="card border-left-info shadow h-100 py-2">
+                        <div class="card-body">
+                            <div class="row no-gutters align-items-center">
+                                <div class="col mr-2">
+                                    <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                                        Approved
+                                    </div>
+                                    <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                        {{ approved_applications }}
+                                    </div>
+                                </div>
+                                <div class="col-auto">
+                                    <i class="fas fa-check-circle fa-2x text-gray-300"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Applications -->
+            <div class="row">
+                <div class="col-lg-8">
+                    <div class="card shadow mb-4">
+                        <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                            <h6 class="m-0 font-weight-bold text-primary">Recent Applications</h6>
+                            <a href="{% url 'dashboard:applications' %}" class="btn btn-sm btn-primary">
+                                View All
+                            </a>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-bordered" width="100%" cellspacing="0">
+                                    <thead>
+                                        <tr>
+                                            <th>Application #</th>
+                                            <th>Applicant</th>
+                                            <th>Amount</th>
+                                            <th>Status</th>
+                                            <th>Date</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for application in recent_applications %}
+                                        <tr>
+                                            <td>{{ application.account_number }}</td>
+                                            <td>{{ application.first_name }} {{ application.last_name }}</td>
+                                            <td>R {{ application.required_loan|floatformat:2 }}</td>
+                                            <td>
+                                                {% if application.loan_approval == 'Pending' %}
+                                                    <span class="badge bg-warning">Pending</span>
+                                                {% elif application.loan_approval == 'Approved' %}
+                                                    <span class="badge bg-success">Approved</span>
+                                                {% elif application.loan_approval == 'Rejected' %}
+                                                    <span class="badge bg-danger">Rejected</span>
+                                                {% else %}
+                                                    <span class="badge bg-info">{{ application.loan_approval }}</span>
+                                                {% endif %}
+                                            </td>
+                                            <td>{{ application.created_at|date:"d M Y" }}</td>
+                                            <td>
+                                                <a href="/admin/loans/onlineloanapplication/{{ application.id }}/change/" 
+                                                   class="btn btn-sm btn-outline-primary" target="_blank">
+                                                    <i class="fas fa-edit"></i>
+                                                </a>
+                                            </td>
+                                        </tr>
+                                        {% empty %}
+                                        <tr>
+                                            <td colspan="6" class="text-center">No applications found</td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Stats -->
+                <div class="col-lg-4">
+                    <div class="card shadow mb-4">
+                        <div class="card-header py-3">
+                            <h6 class="m-0 font-weight-bold text-primary">Quick Stats</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="row no-gutters align-items-center mb-3">
+                                <div class="col mr-2">
+                                    <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                                        Total Customers
+                                    </div>
+                                    <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                        {{ total_customers }}
+                                    </div>
+                                </div>
+                                <div class="col-auto">
+                                    <i class="fas fa-users fa-2x text-gray-300"></i>
+                                </div>
+                            </div>
+                            
+                            <div class="row no-gutters align-items-center mb-3">
+                                <div class="col mr-2">
+                                    <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                                        Total Loan Amount
+                                    </div>
+                                    <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                        R {{ total_loan_amount|floatformat:0 }}
+                                    </div>
+                                </div>
+                                <div class="col-auto">
+                                    <i class="fas fa-money-bill-wave fa-2x text-gray-300"></i>
+                                </div>
+                            </div>
+                            
+                            <div class="row no-gutters align-items-center">
+                                <div class="col mr-2">
+                                    <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                                        Avg. Loan Amount
+                                    </div>
+                                    <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                        R {{ avg_loan_amount|floatformat:0 }}
+                                    </div>
+                                </div>
+                                <div class="col-auto">
+                                    <i class="fas fa-chart-line fa-2x text-gray-300"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Welcome Message -->
+                    <div class="card shadow">
+                        <div class="card-header py-3">
+                            <h6 class="m-0 font-weight-bold text-primary">Welcome, {{ request.user.first_name }}!</h6>
+                        </div>
+                        <div class="card-body">
+                            <p class="text-muted">
+                                Welcome to the Lesedi Cash staff dashboard. You can manage loan applications, 
+                                view statistics, and access administrative tools from here.
+                            </p>
+                            <div class="text-center">
+                                <a href="{% url 'dashboard:applications' %}" class="btn btn-primary btn-sm">
+                                    <i class="fas fa-arrow-right me-1"></i>
+                                    Manage Applications
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<style>
+.sidebar {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 100;
+    padding: 48px 0 0;
+    box-shadow: inset -1px 0 0 rgba(0, 0, 0, .1);
+}
+
+.sidebar-sticky {
+    position: relative;
+    top: 0;
+    height: calc(100vh - 48px);
+    padding-top: .5rem;
+    overflow-x: hidden;
+    overflow-y: auto;
+}
+
+.border-left-primary {
+    border-left: 4px solid #4e73df !important;
+}
+
+.border-left-success {
+    border-left: 4px solid #1cc88a !important;
+}
+
+.border-left-warning {
+    border-left: 4px solid #f6c23e !important;
+}
+
+.border-left-info {
+    border-left: 4px solid #36b9cc !important;
+}
+
+@media (max-width: 768px) {
+    .sidebar {
+        position: static;
+        height: auto;
+    }
+}
+</style>
+
+<script>
+function processMonthlyCharges() {
+    if (confirm('Are you sure you want to process monthly charges? This will calculate and apply service fees, interest, and other recurring charges for all active loans.')) {
+        // Show loading state
+        const button = event.target;
+        const originalText = button.innerHTML;
+        button.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Processing...';
+        button.disabled = true;
+        
+        fetch('/staff/loans/process-monthly-charges/', {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': getCookie('csrftoken'),
+                'Content-Type': 'application/json'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('Monthly charges processed successfully!\n\nSummary:\n- ' + data.processed_loans + ' loans processed\n- R' + data.total_charges.toFixed(2) + ' in charges generated\n- ' + data.errors.length + ' errors');
+                if (data.errors.length > 0) {
+                    console.log('Processing errors:', data.errors);
+                }
+            } else {
+                alert('Error processing monthly charges: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('An error occurred while processing monthly charges');
+        })
+        .finally(() => {
+            // Restore button state
+            button.innerHTML = originalText;
+            button.disabled = false;
+        });
+    }
+}
+
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+</script>
+{% endblock %}

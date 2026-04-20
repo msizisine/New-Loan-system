@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Overdue Payment Notice - Lesedi Cash</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .header {
+            background: #dc3545;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            border-radius: 5px 5px 0 0;
+        }
+        .content {
+            background: #f8f9fa;
+            padding: 30px;
+            border: 1px solid #ddd;
+            border-top: none;
+        }
+        .alert {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+            border-left: 4px solid #dc3545;
+        }
+        .payment-details {
+            background: white;
+            padding: 20px;
+            border-radius: 5px;
+            margin: 20px 0;
+            border-left: 4px solid #dc3545;
+        }
+        .amount {
+            font-size: 24px;
+            font-weight: bold;
+            color: #dc3545;
+        }
+        .due-date {
+            font-size: 18px;
+            color: #dc3545;
+            font-weight: bold;
+        }
+        .late-fee {
+            color: #dc3545;
+            font-weight: bold;
+        }
+        .total-due {
+            font-size: 28px;
+            font-weight: bold;
+            color: #dc3545;
+        }
+        .btn {
+            display: inline-block;
+            padding: 12px 24px;
+            background: #dc3545;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        .footer {
+            background: #f8f9fa;
+            padding: 20px;
+            text-align: center;
+            border: 1px solid #ddd;
+            border-top: none;
+            border-radius: 0 0 5px 5px;
+            font-size: 12px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Lesedi Cash</h1>
+        <p>URGENT: Overdue Payment Notice</p>
+    </div>
+    
+    <div class="content">
+        <div class="alert">
+            <h3>IMPORTANT: Your Payment is Overdue</h3>
+            <p>Your payment was due on {{ due_date }} and is now {{ days_overdue }} days overdue.</p>
+        </div>
+        
+        <h2>Overdue Payment Notice</h2>
+        <p>Dear {{ customer_name }},</p>
+        
+        <p>We haven't received your payment that was due on {{ due_date }}. Your payment is now {{ days_overdue }} days overdue.</p>
+        
+        <div class="payment-details">
+            <h3>Payment Details</h3>
+            <p><strong>Loan Number:</strong> {{ loan_number }}</p>
+            <p><strong>Original Amount:</strong> R{{ amount_due|floatformat:2 }}</p>
+            <p><strong>Due Date:</strong> <span class="due-date">{{ due_date }}</span></p>
+            <p><strong>Days Overdue:</strong> {{ days_overdue }}</p>
+            {% if late_fee > 0 %}
+            <p><strong>Late Fee:</strong> <span class="late-fee">R{{ late_fee|floatformat:2 }}</span></p>
+            {% endif %}
+            <p><strong>Total Amount Due:</strong> <span class="total-due">R{{ total_due|floatformat:2 }}</span></p>
+            <p><strong>Installment Number:</strong> {{ installment_number }}</p>
+        </div>
+        
+        <p>Please make your payment as soon as possible to avoid additional late fees and negative impact on your credit profile.</p>
+        
+        <p>
+            <a href="{{ payment_url }}" class="btn">Make Payment Now</a>
+        </p>
+        
+        <p>If you're experiencing financial difficulties, please contact us immediately to discuss payment arrangements.</p>
+        
+        <p>You can make your payment by:</p>
+        <ul>
+            <li>Visiting our payment portal</li>
+            <li>Calling us at {{ contact_phone }}</li>
+            <li>Visiting any of our branches</li>
+            <li>Bank transfer (reference: {{ loan_number }})</li>
+        </ul>
+        
+        <p>If you have already made this payment, please accept our apologies and disregard this notice.</p>
+        
+        <p>Ignoring this notice may result in further action being taken to recover the outstanding amount.</p>
+    </div>
+    
+    <div class="footer">
+        <p><strong>{{ company_name }}</strong></p>
+        <p>{{ contact_phone }} | {{ contact_email }}</p>
+        <p>This is an automated message. Please do not reply to this email.</p>
+    </div>
+</body>
+</html>

@@ -1,0 +1,100 @@
+{% extends 'compliance/normal/base.html' %}
+{% load static %}
+
+{% block page_title %}FIC Reports{% endblock %}
+
+{% block content_area %}
+<div class="row">
+    <div class="col-12">
+        <div class="table-responsive">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5><i class="fas fa-exclamation-triangle"></i> FIC Reports</h5>
+                <span class="badge badge-info">{{ total_reports }} reports</span>
+            </div>
+            
+            <!-- Filters -->
+            <div class="filter-section mb-3">
+                <form method="get" class="form-inline">
+                    <div class="form-group mr-2">
+                        <label>Status:</label>
+                        <select name="status" class="form-control ml-2">
+                            <option value="">All</option>
+                            <option value="PENDING" {% if filters.status == 'PENDING' %}selected{% endif %}>Pending</option>
+                            <option value="SUBMITTED" {% if filters.status == 'SUBMITTED' %}selected{% endif %}>Submitted</option>
+                            <option value="ACKNOWLEDGED" {% if filters.status == 'ACKNOWLEDGED' %}selected{% endif %}>Acknowledged</option>
+                            <option value="REJECTED" {% if filters.status == 'REJECTED' %}selected{% endif %}>Rejected</option>
+                        </select>
+                    </div>
+                    <div class="form-group mr-2">
+                        <label>Type:</label>
+                        <select name="report_type" class="form-control ml-2">
+                            <option value="">All</option>
+                            <option value="CTR" {% if filters.report_type == 'CTR' %}selected{% endif %}>Cash Threshold Report</option>
+                            <option value="STR" {% if filters.report_type == 'STR' %}selected{% endif %}>Suspicious Transaction Report</option>
+                            <option value="TPR" {% if filters.report_type == 'TPR' %}selected{% endif %}>Terrorist Property Report</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Filter</button>
+                </form>
+            </div>
+            
+            <table class="table table-striped table-hover">
+                <thead class="thead-light">
+                    <tr>
+                        <th>Type</th>
+                        <th>Transaction Date</th>
+                        <th>Amount</th>
+                        <th>Account Holder</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for report in reports %}
+                    <tr>
+                        <td>
+                            {% if report.report_type == 'CTR' %}
+                                <span class="badge badge-info">CTR</span>
+                            {% elif report.report_type == 'STR' %}
+                                <span class="badge badge-warning">STR</span>
+                            {% elif report.report_type == 'TPR' %}
+                                <span class="badge badge-danger">TPR</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ report.transaction_date|date:"Y-m-d H:i" }}</td>
+                        <td>R {{ report.transaction_amount }}</td>
+                        <td>{{ report.account_holder_name }}</td>
+                        <td>
+                            {% if report.status == 'PENDING' %}
+                                <span class="badge badge-secondary">Pending</span>
+                            {% elif report.status == 'SUBMITTED' %}
+                                <span class="badge badge-primary">Submitted</span>
+                            {% elif report.status == 'ACKNOWLEDGED' %}
+                                <span class="badge badge-success">Acknowledged</span>
+                            {% elif report.status == 'REJECTED' %}
+                                <span class="badge badge-danger">Rejected</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="/api/compliance/fic-reports/{{ report.id }}/view/" class="btn btn-sm btn-info" target="_blank">
+                                <i class="fas fa-eye"></i> View
+                            </a>
+                            <a href="/api/compliance/fic-reports/{{ report.id }}/download_pdf/" class="btn btn-sm btn-primary">
+                                <i class="fas fa-file-pdf"></i> PDF
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-4">
+                            <i class="fas fa-inbox fa-2x mb-2"></i>
+                            <p>No FIC reports found</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

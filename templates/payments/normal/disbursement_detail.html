@@ -1,0 +1,151 @@
+{% extends 'payments/normal/base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2>{{ title }}</h2>
+            <a href="{% url 'payments:disbursements_list' %}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left me-2"></i>Back to Disbursements
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-info-circle me-2"></i>Disbursement Information</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>Reference Number:</strong> {{ disbursement.reference_number }}</p>
+                        <p><strong>Amount:</strong> R {{ disbursement.amount|floatformat:2 }}</p>
+                        <p><strong>Status:</strong> 
+                            <span class="badge {% if disbursement.status == 'COMPLETED' %}bg-success{% elif disbursement.status == 'FAILED' %}bg-danger{% elif disbursement.status == 'PROCESSING' %}bg-warning{% else %}bg-secondary{% endif %}">
+                                {{ disbursement.get_status_display }}
+                            </span>
+                        </p>
+                        <p><strong>Payment Method:</strong> {{ disbursement.payment_method.name }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Requested Date:</strong> {{ disbursement.requested_date|date:"d M Y H:i" }}</p>
+                        <p><strong>Processed Date:</strong> 
+                            {% if disbursement.processed_date %}{{ disbursement.processed_date|date:"d M Y H:i" }}{% else %}Not processed{% endif %}
+                        </p>
+                        <p><strong>Processed By:</strong> 
+                            {% if disbursement.processed_by %}{{ disbursement.processed_by.get_full_name|default:disbursement.processed_by.username }}{% else %}Not processed{% endif %}
+                        </p>
+                        <p><strong>Bank Reference:</strong> {{ disbursement.bank_reference|default:"Not available" }}</p>
+                    </div>
+                </div>
+                
+                {% if disbursement.notes %}
+                <div class="mt-3">
+                    <p><strong>Notes:</strong></p>
+                    <p class="text-muted">{{ disbursement.notes }}</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-user me-2"></i>Customer Information</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Name:</strong> {{ disbursement.loan.customer.get_full_name }}</p>
+                <p><strong>ID Number:</strong> {{ disbursement.loan.customer.id_number }}</p>
+                <p><strong>Account Number:</strong> {{ disbursement.loan.customer.account_number }}</p>
+                <p><strong>Bank:</strong> {{ disbursement.loan.customer.bank_name }}</p>
+            </div>
+        </div>
+        
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5><i class="fas fa-hand-holding-usd me-2"></i>Loan Information</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Loan ID:</strong> #{{ disbursement.loan.id }}</p>
+                <p><strong>Loan Amount:</strong> R {{ disbursement.loan.loan_amount|floatformat:2 }}</p>
+                <p><strong>Interest Rate:</strong> {{ disbursement.loan.interest_rate }}%</p>
+                <p><strong>Term:</strong> {{ disbursement.loan.loan_term }} months</p>
+                <a href="{% url 'loans_staff:loan_detail' disbursement.loan.id %}" class="btn btn-sm btn-outline-primary">
+                    <i class="fas fa-eye me-1"></i>View Loan
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if disbursement.status == 'PENDING' %}
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-cogs me-2"></i>Actions</h5>
+            </div>
+            <div class="card-body">
+                <button class="btn btn-success" onclick="processDisbursement('COMPLETED')">
+                    <i class="fas fa-check me-2"></i>Mark as Completed
+                </button>
+                <button class="btn btn-danger" onclick="processDisbursement('FAILED')">
+                    <i class="fas fa-times me-2"></i>Mark as Failed
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<script>
+function processDisbursement(status) {
+    if (confirm(`Are you sure you want to mark this disbursement as ${status}?`)) {
+        fetch(`/api/payments/disbursements/{{ disbursement.id }}/update/`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCookie('csrftoken')
+            },
+            body: JSON.stringify({
+                status: status
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                alert('Error: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('An error occurred while processing the disbursement');
+        });
+    }
+}
+
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+</script>
+{% endblock %}

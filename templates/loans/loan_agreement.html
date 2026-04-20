@@ -1,0 +1,478 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load loan_filters %}
+
+{% block title %}Loan Agreement - {{ title }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .agreement-container {
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 40px;
+        background: white;
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    .agreement-header {
+        text-align: center;
+        border-bottom: 2px solid #007bff;
+        padding-bottom: 20px;
+        margin-bottom: 30px;
+    }
+    .agreement-title {
+        font-size: 24px;
+        font-weight: bold;
+        color: #007bff;
+        margin-bottom: 10px;
+    }
+    .section {
+        margin-bottom: 30px;
+    }
+    .section-title {
+        font-size: 18px;
+        font-weight: bold;
+        color: #495057;
+        margin-bottom: 15px;
+        border-bottom: 1px solid #e9ecef;
+        padding-bottom: 10px;
+    }
+    .terms-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 20px;
+    }
+    .terms-table th,
+    .terms-table td {
+        border: 1px solid #dee2e6;
+        padding: 12px;
+        text-align: left;
+    }
+    .terms-table th {
+        background-color: #f8f9fa;
+        font-weight: bold;
+    }
+    .signature-section {
+        margin-top: 40px;
+        border-top: 2px solid #dee2e6;
+        padding-top: 20px;
+    }
+    .footer {
+        margin-top: 40px;
+        text-align: center;
+        font-size: 12px;
+        color: #6c757d;
+    }
+    .btn {
+        display: inline-block;
+        padding: 12px 24px;
+        background: #007bff;
+        color: white;
+        text-decoration: none;
+        border-radius: 4px;
+        margin: 10px 5px;
+    }
+    .btn-print {
+        background: #28a745;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="agreement-container">
+    <div class="agreement-header">
+        <div class="agreement-title">PRE-AGREEMENT STATEMENT AND QUOTATION</div>
+        <p><strong>NCRCP1651 | Registered Credit Provider</strong></p>
+        <p>Lesedi Cash (Pty) Ltd | Registration Number: 2023/123456</p>
+        <p class="text-muted">In terms of the National Credit Act 34 of 2005 (NCA)</p>
+    </div>
+
+    <div class="section">
+        <div class="section-title">Parties to the Agreement</div>
+        
+        <table class="terms-table">
+            <tr>
+                <th width="30%">Lender:</th>
+                <td width="70%">Lesedi Cash (Pty) Ltd<br>
+                    Company Registration: 2023/123456<br>
+                    Registered Credit Provider: NCRCP1651<br>
+                    Physical Address: 123 Main Street, Johannesburg, 2000<br>
+                    Contact: +27 11 234 5678<br>
+                    Email: support@lesedicash.co.za
+                </td>
+            </tr>
+            <tr>
+                <th width="30%">Borrower:</th>
+                <td width="70%">
+                    <strong>{{ application.title }} {{ application.first_name }} {{ application.last_name }}</strong><br>
+                    ID Number: {{ application.id_number }}<br>
+                    Contact: {{ application.cellphone_number }}<br>
+                    Email: {{ application.emailaddress }}<br>
+                    Address: {{ application.address_street }}, {{ application.address_town }}, {{ application.address_postcode }}
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="section">
+        <div class="section-title">Loan Details</div>
+        
+        <table class="terms-table">
+            <tr>
+                <th width="40%">Loan Amount:</th>
+                <td width="60%">R {{ application.required_loan|floatformat:2 }}</td>
+            </tr>
+            <tr>
+                <th width="40%">Loan Term:</th>
+                <td width="60%">{{ application.Loan_period }} months</td>
+            </tr>
+            <tr>
+                <th width="40%">Interest Rate:</th>
+                <td width="60%">25% per annum (NCR compliant maximum for unsecured loans)</td>
+            </tr>
+            <tr>
+                <th width="40%">Initiation Fee:</th>
+                <td width="60%">R {{ application.required_loan|mul:0.01|floatformat:2 }} (1% of loan amount - NCR compliant)</td>
+            </tr>
+            <tr>
+                <th width="40%">Service Fee:</th>
+                <td width="60%">R {{ application.required_loan|mul:0.005|floatformat:2 }} (0.5% of loan amount - NCR compliant)</td>
+            </tr>
+            <tr>
+                <th width="40%">Total Repayable Amount:</th>
+                <td width="60%">R {{ application.required_loan|add:application.required_loan|mul:0.01|add:application.required_loan|mul:0.005|floatformat:2 }}</td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="section">
+        <div class="section-title">Repayment Terms</div>
+        
+        <table class="terms-table">
+            <tr>
+                <th width="40%">Monthly Installment:</th>
+                <td width="60%">R {{ application.required_loan|mul:0.25|div:application.Loan_period|floatformat:2 }}</td>
+            </tr>
+            <tr>
+                <th width="40%">Payment Due Date:</th>
+                <td width="60%">1st day of each month</td>
+            </tr>
+            <tr>
+                <th width="40%">First Payment Due:</th>
+                <td width="60%">{% now "+30 days"|date:"F j, Y" %}</td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="section">
+        <div class="section-title">NCR Compliance Disclosures</div>
+        
+        <table class="terms-table">
+            <tr>
+                <th width="40%">Cooling-off Period:</th>
+                <td width="60%">5 business days from date of this agreement</td>
+            </tr>
+            <tr>
+                <th width="40%">Right to Cancel:</th>
+                <td width="60%">Borrower may cancel this agreement within the cooling-off period without penalty</td>
+            </tr>
+            <tr>
+                <th width="40%">Credit Life Insurance:</th>
+                <td width="60%">Optional - Borrower may arrange own insurance</td>
+            </tr>
+            <tr>
+                <th width="40%">Default Interest Rate:</th>
+                <td width="60%">5% per annum plus collection costs as permitted by NCR</td>
+            </tr>
+            <tr>
+                <th width="40%">Complaints:</th>
+                <td width="60%">Submit complaints to support@lesedicash.co.za or call +27 11 234 5678</td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="section">
+        <div class="section-title">NCA Legal Disclosure</div>
+        
+        <p><strong>Important Notice in Terms of the National Credit Act (NCA)</strong></p>
+        <p>This Pre-Agreement Statement and Quotation becomes a legally binding credit agreement when the borrower accepts it through any of the following methods:</p>
+        
+        <ul>
+            <li><strong>Electronic Signature</strong> - Digital signature via this platform</li>
+            <li><strong>OTP Verification</strong> - One-Time PIN sent via SMS and WhatsApp to registered mobile number</li>
+        </ul>
+        
+        <p><strong>Process Flow:</strong></p>
+        <ol>
+            <li><strong>Application</strong> - Borrower submits loan application</li>
+            <li><strong>Affordability Assessment</strong> - Lender assesses borrower's ability to repay</li>
+            <li><strong>Quotation Issuance</strong> - Pre-Agreement Statement and Quotation provided</li>
+            <li><strong>Acceptance</strong> - Borrower accepts via electronic means</li>
+            <li><strong>Disbursement</strong> - Funds transferred to borrower's account</li>
+        </ol>
+        
+        <p><strong>Borrower Acknowledgments:</strong></p>
+        <ol>
+            <li>I have received, read, and understood this Pre-Agreement Statement and Quotation</li>
+            <li>I understand the cost of credit, including all fees, charges, and interest rates</li>
+            <li>I understand my rights and obligations under the National Credit Act 34 of 2005</li>
+            <li>I confirm that all information provided is true, accurate, and complete</li>
+            <li>I understand that acceptance of this document creates a legally binding credit agreement</li>
+            <li>I acknowledge my 5-day cooling-off period as provided by the NCA</li>
+            <li>I understand that I have the right to cancel within the cooling-off period without penalty</li>
+        </ol>
+    </div>
+
+    <div class="section">
+        <div class="section-title">Debit Order Authorization</div>
+        
+        <p><strong>Payment Method - Debit Order Instruction</strong></p>
+        <p>I, <strong>{{ application.title }} {{ application.first_name }} {{ application.last_name }}</strong>, hereby authorize Lesedi Cash (Pty) Ltd to debit my bank account for the monthly loan repayments as specified in this Pre-Agreement Statement and Quotation.</p>
+        
+        <div class="alert alert-info" role="alert">
+            <h6><i class="fas fa-credit-card"></i> Debit Order Details</h6>
+            <p><strong>Bank Name:</strong> <input type="text" name="bank_name" class="form-control mb-2" placeholder="Enter your bank name" required></p>
+            <p><strong>Account Number:</strong> <input type="text" name="bank_account" class="form-control mb-2" placeholder="Enter your account number" required></p>
+            <p><strong>Account Type:</strong> 
+                <select name="account_type" class="form-control mb-2" required>
+                    <option value="">Select account type</option>
+                    <option value="cheque">Cheque Account</option>
+                    <option value="savings">Savings Account</option>
+                    <option value="transmission">Transmission Account</option>
+                </select>
+            </p>
+            <p><strong>Branch Code:</strong> <input type="text" name="branch_code" class="form-control mb-2" placeholder="Enter branch code" required></p>
+        </div>
+        
+        <div class="form-check mb-3">
+            <input type="checkbox" id="debit_order_auth" name="debit_order_auth" class="form-check-input" required>
+            <label class="form-check-label" for="debit_order_auth">
+                I authorize Lesedi Cash to process debit order instructions against my bank account for loan repayments
+            </label>
+        </div>
+        
+        <div class="form-check mb-3">
+            <input type="checkbox" id="debit_order_cancellation" name="debit_order_cancellation" class="form-check-input" required>
+            <label class="form-check-label" for="debit_order_cancellation">
+                I understand I can cancel this debit order by providing 30 days written notice to Lesedi Cash
+            </label>
+        </div>
+        
+        <div class="form-check mb-3">
+            <input type="checkbox" id="debit_order_nca" name="debit_order_nca" class="form-check-input" required>
+            <label class="form-check-label" for="debit_order_nca">
+                I understand this debit order authorization complies with Section 102(1) of the National Credit Act and that I have the right to dispute unauthorized debits
+            </label>
+        </div>
+        
+        <p class="text-muted"><small><strong>Important:</strong> This debit order authorization will only be processed upon your acceptance of this Pre-Agreement Statement and Quotation. You may cancel this authorization at any time by providing written notice to Lesedi Cash.</small></p>
+    </div>
+
+    <div class="signature-section">
+        <div class="section-title">Electronic Signatures</div>
+        
+        <!-- Borrower Electronic Acceptance -->
+        <div class="mb-4">
+            <div class="card">
+                <div class="card-body">
+                    <h6 class="card-title">Borrower Electronic Acceptance</h6>
+                    
+                    <!-- Acceptance Method Selection -->
+                    <div class="mb-3">
+                        <label class="form-label">Select Acceptance Method (NCA Compliant):</label>
+                        <select class="form-select mb-3" id="acceptance_method" name="acceptance_method" onchange="toggleAcceptanceMethod()">
+                            <option value="signature">Electronic Signature</option>
+                            <option value="otp">OTP Verification (SMS & WhatsApp)</option>
+                        </select>
+                        <small class="form-text text-muted">Any of these methods creates a legally binding agreement under NCA</small>
+                    </div>
+                    
+                    <!-- Electronic Signature Option -->
+                    <div id="signature_option" class="mb-3">
+                        <p class="mb-3">I, <strong>{{ application.title }} {{ application.first_name }} {{ application.last_name }}</strong>, hereby acknowledge that I have read, understood, and agree to the terms and conditions outlined in this loan agreement.</p>
+                        
+                        <div class="form-check mb-3">
+                            <input type="checkbox" id="borrower_acceptance" name="borrower_acceptance" class="form-check-input" required>
+                            <label class="form-check-label" for="borrower_acceptance">
+                                I have read and agree to terms and conditions of this loan agreement, including debit order authorization
+                            </label>
+                        </div>
+                        
+                        <div class="form-check mb-3">
+                            <input type="checkbox" id="debit_order_confirmation" name="debit_order_confirmation" class="form-check-input" required>
+                            <label class="form-check-label" for="debit_order_confirmation">
+                                I confirm that I have completed the debit order authorization section above
+                            </label>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="borrower_ip_address" class="form-label">IP Address:</label>
+                            <input type="text" id="borrower_ip_address" name="borrower_ip_address" 
+                                   class="form-control" readonly 
+                                   value="{{ request.META.REMOTE_ADDR|default:'Not captured' }}"
+                                   placeholder="Your IP address will be captured here">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="borrower_signature" class="form-label">Electronic Signature:</label>
+                            <div class="signature-container" style="border: 2px solid #007bff; border-radius: 8px; padding: 10px; background: #f8f9fa; position: relative;">
+                                <canvas id="borrower_signature_canvas" width="400" height="120" 
+                                        style="border: 1px solid #dee2e6; background: white; border-radius: 4px; cursor: crosshair; width: 100%; display: block;"></canvas>
+                                <div class="signature-watermark" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: #ccc; font-size: 14px; pointer-events: none; display: none;">
+                                    Sign here
+                                </div>
+                                <input type="hidden" id="borrower_signature_data" name="borrower_signature_data">
+                            </div>
+                            <small class="form-text text-muted">
+                                <i class="fas fa-pen"></i> Draw your signature above using mouse or touch. 
+                                <strong>Tip:</strong> Sign as you would on a physical document.
+                            </small>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="borrower_full_name" class="form-label">Full Name:</label>
+                            <input type="text" id="borrower_full_name" name="borrower_full_name" 
+                                   class="form-control" required
+                                   value="{{ application.title }} {{ application.first_name }} {{ application.last_name }}">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="borrower_acceptance_date" class="form-label">Acceptance Date:</label>
+                            <input type="date" id="borrower_acceptance_date" name="borrower_acceptance_date" 
+                                   class="form-control" required
+                                   value="{% now 'Y-m-d' %}">
+                        </div>
+                        
+                        <div class="d-flex gap-2">
+                            <button type="button" class="btn btn-secondary" onclick="clearBorrowerSignature()">
+                                Clear Signature
+                            </button>
+                            <button type="submit" class="btn btn-primary" onclick="saveBorrowerAcceptance()">
+                                Accept & Sign
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- OTP Verification Option -->
+                    <div id="otp_option" class="mb-3" style="display: none;">
+                        <p class="mb-3">I, <strong>{{ application.title }} {{ application.first_name }} {{ application.last_name }}</strong>, hereby acknowledge that I have read, understood, and agree to the terms and conditions outlined in this loan agreement.</p>
+                        
+                        <div class="alert alert-info" role="alert">
+                            <h6><i class="fas fa-shield-alt"></i> OTP Verification Process</h6>
+                            <p class="mb-2"><strong>Step 1:</strong> Click "Request OTP" to receive a 6-digit code</p>
+                            <p class="mb-2"><strong>Step 2:</strong> OTP will be sent via SMS and WhatsApp to your registered number</p>
+                            <p class="mb-2"><strong>Step 3:</strong> Enter the OTP to verify and accept the agreement</p>
+                            <p class="mb-0"><strong>Step 4:</strong> Your acceptance will be legally binding under NCA</p>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="borrower_phone_otp" class="form-label">Phone Number (OTP will be sent here):</label>
+                            <input type="tel" id="borrower_phone_otp" name="borrower_phone_otp" 
+                                   class="form-control" placeholder="+27 XX XXX XXXX" readonly
+                                   value="{{ application.cellphone_number }}">
+                            <small class="form-text text-muted">OTP will be sent via SMS and WhatsApp to this number</small>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="borrower_otp" class="form-label">Enter OTP:</label>
+                            <input type="text" id="borrower_otp" name="borrower_otp" 
+                                   class="form-control" placeholder="Enter 6-digit OTP" maxlength="6" pattern="[0-9]{6}">
+                            <small class="form-text text-muted">Check your SMS and WhatsApp for the 6-digit code</small>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="borrower_full_name_otp" class="form-label">Full Name:</label>
+                            <input type="text" id="borrower_full_name_otp" name="borrower_full_name_otp" 
+                                   class="form-control" required
+                                   value="{{ application.title }} {{ application.first_name }} {{ application.last_name }}">
+                        </div>
+                        
+                        <div class="form-check mb-3">
+                            <input type="checkbox" id="otp_acceptance_terms" name="otp_acceptance_terms" class="form-check-input" required>
+                            <label class="form-check-label" for="otp_acceptance_terms">
+                                I have read and agree to terms and conditions of this loan agreement, including debit order authorization
+                            </label>
+                        </div>
+                        
+                        <div class="form-check mb-3">
+                            <input type="checkbox" id="otp_debit_order_confirmation" name="otp_debit_order_confirmation" class="form-check-input" required>
+                            <label class="form-check-label" for="otp_debit_order_confirmation">
+                                I confirm that I have completed the debit order authorization section above
+                            </label>
+                        </div>
+                        
+                        <div class="d-flex gap-2">
+                            <button type="button" class="btn btn-secondary" onclick="requestOTP()">
+                                <i class="fas fa-mobile-alt"></i> Request OTP
+                            </button>
+                            <button type="button" class="btn btn-info" onclick="resendOTP()">
+                                <i class="fas fa-redo"></i> Resend OTP
+                            </button>
+                            <button type="submit" class="btn btn-primary" onclick="verifyOTP()">
+                                <i class="fas fa-check"></i> Verify & Accept
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Lender Signature -->
+        <div class="mb-4">
+            <div class="card">
+                <div class="card-body">
+                    <h6 class="card-title">Lender Representative</h6>
+                    <div class="mb-3">
+                        <label class="form-label">Name:</label>
+                        <div class="form-control-plaintext fw-bold">Thato Mokoena</div>
+                        <small class="form-text text-muted">Authorized Signatory - Lesedi Cash (Pty) Ltd</small>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Electronic Signature:</label>
+                        <div style="border: 1px solid #ccc; background: white; border-radius: 4px; padding: 20px; text-align: center;">
+                            <img src="{% static 'images/lender-signature.png' %}" alt="Lender Signature" style="height: 60px;" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                            <div style="display: none; font-family: 'Brush Script MT', cursive; font-size: 24px; color: #0066cc;">
+                                Thato Mokoena
+                            </div>
+                        </div>
+                        <small class="form-text text-muted">Digitally signed and verified</small>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Date:</label>
+                        <div class="form-control-plaintext">{% now "F j, Y" %}</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="alert alert-success" role="alert">
+                            <i class="fas fa-check-circle"></i> <strong>Signature Verified</strong><br>
+                            <small>This agreement has been electronically signed by an authorized representative of Lesedi Cash (Pty) Ltd in accordance with NCR guidelines.</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p><strong>Important:</strong> This is a legally binding document. Please read carefully before signing.</p>
+        <p><strong>Generated:</strong> {% now "Y-m-d H:i" %}</p>
+        <p><strong>Application ID:</strong> #{{ application.id }}</p>
+        
+        <div style="margin-top: 30px;">
+            <button class="btn btn-print" onclick="window.print()">
+                <i class="fas fa-print"></i> Print Agreement
+            </button>
+            <a href="{% url 'loans_staff:application_detail' application.id %}" class="btn">
+                <i class="fas fa-arrow-left"></i> Back to Application
+            </a>
+        </div>
+    </div>
+</div>
+
+{% block extra_js %}
+<script src="{% static 'js/loan_agreement.js' %}"></script>
+{% endblock %}
+{% endblock %}

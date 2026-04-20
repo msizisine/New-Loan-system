@@ -1,0 +1,127 @@
+{% extends "payments/normal/base.html" %}
+
+{% block title %}Payments - {{ title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">{{ title }}</h3>
+                    <div class="card-tools">
+                        <a href="{% url 'payments:process_payment' %}" class="btn btn-primary">
+                            <i class="fas fa-plus"></i> Process Payment
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <!-- Filters -->
+                    <form method="get" class="mb-3">
+                        <div class="row">
+                            <div class="col-md-3">
+                                <input type="text" name="search" class="form-control" placeholder="Search..." value="{{ filters.search }}">
+                            </div>
+                            <div class="col-md-2">
+                                <select name="status" class="form-control">
+                                    <option value="">All Status</option>
+                                    <option value="PENDING" {% if filters.status == 'PENDING' %}selected{% endif %}>Pending</option>
+                                    <option value="PROCESSING" {% if filters.status == 'PROCESSING' %}selected{% endif %}>Processing</option>
+                                    <option value="COMPLETED" {% if filters.status == 'COMPLETED' %}selected{% endif %}>Completed</option>
+                                    <option value="FAILED" {% if filters.status == 'FAILED' %}selected{% endif %}>Failed</option>
+                                </select>
+                            </div>
+                            <div class="col-md-2">
+                                <input type="date" name="date_from" class="form-control" value="{{ filters.date_from }}">
+                            </div>
+                            <div class="col-md-2">
+                                <input type="date" name="date_to" class="form-control" value="{{ filters.date_to }}">
+                            </div>
+                            <div class="col-md-2">
+                                <button type="submit" class="btn btn-secondary">Filter</button>
+                                <a href="{% url 'payments:payments_list' %}" class="btn btn-outline-secondary">Clear</a>
+                            </div>
+                        </div>
+                    </form>
+
+                    <!-- Payments Table -->
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Reference</th>
+                                    <th>Customer</th>
+                                    <th>Amount</th>
+                                    <th>Payment Date</th>
+                                    <th>Method</th>
+                                    <th>Status</th>
+                                    <th>Processed By</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for payment in payments %}
+                                <tr>
+                                    <td>{{ payment.reference_number }}</td>
+                                    <td>{{ payment.loan.customer.first_name }} {{ payment.loan.customer.last_name }}</td>
+                                    <td>R{{ payment.amount }}</td>
+                                    <td>{{ payment.payment_date|date:"Y-m-d H:i" }}</td>
+                                    <td>{{ payment.payment_method.name }}</td>
+                                    <td>
+                                        <span class="badge badge-{% if payment.status == 'COMPLETED' %}success{% elif payment.status == 'PENDING' %}warning{% elif payment.status == 'FAILED' %}danger{% else %}info{% endif %}">
+                                            {{ payment.get_status_display }}
+                                        </span>
+                                    </td>
+                                    <td>{{ payment.processed_by.get_full_name|default:"-" }}</td>
+                                    <td>
+                                        <a href="{% url 'payments:payment_detail' payment.id %}" class="btn btn-sm btn-info">View</a>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="8" class="text-center">No payments found</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Pagination -->
+                    {% if page_obj.has_other_pages %}
+                    <nav>
+                        <ul class="pagination">
+                            {% if page_obj.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a>
+                            </li>
+                            {% else %}
+                            <li class="page-item disabled">
+                                <span class="page-link">Previous</span>
+                            </li>
+                            {% endif %}
+                            
+                            <li class="page-item active">
+                                <span class="page-link">{{ page_obj.number }}</span>
+                            </li>
+                            
+                            {% if page_obj.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a>
+                            </li>
+                            {% else %}
+                            <li class="page-item disabled">
+                                <span class="page-link">Next</span>
+                            </li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                    {% endif %}
+                </div>
+                <div class="card-footer">
+                    <small>Total: {{ total_payments }} payments</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
